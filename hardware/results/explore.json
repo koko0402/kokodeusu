@@ -1,0 +1,364 @@
+{
+ "全部あり": {
+  "seed0": {
+   "collisions_per_min": 0.0,
+   "coverage": 0.15888888888888889,
+   "stopped_frac": 0.0365,
+   "touching_frac": 0.0,
+   "startle_hz": 5.065,
+   "wall_s": 47.85663963399975
+  },
+  "seed1": {
+   "collisions_per_min": 1.5,
+   "coverage": 0.18222222222222223,
+   "stopped_frac": 0.03866666666666667,
+   "touching_frac": 0.0005,
+   "startle_hz": 5.064166666666667,
+   "wall_s": 45.64954484500004
+  },
+  "seed2": {
+   "collisions_per_min": 0.0,
+   "coverage": 0.14888888888888888,
+   "stopped_frac": 0.022,
+   "touching_frac": 0.0,
+   "startle_hz": 2.72,
+   "wall_s": 47.34485022999979
+  },
+  "seed3": {
+   "collisions_per_min": 0.5,
+   "coverage": 0.1811111111111111,
+   "stopped_frac": 0.026,
+   "touching_frac": 0.0125,
+   "startle_hz": 3.4275,
+   "wall_s": 48.022306221000235
+  },
+  "seed4": {
+   "collisions_per_min": 0.0,
+   "coverage": 0.17222222222222222,
+   "stopped_frac": 0.0275,
+   "touching_frac": 0.0,
+   "startle_hz": 4.225,
+   "wall_s": 44.42036079199988
+  },
+  "mean": {
+   "collisions_per_min": 0.4,
+   "coverage": 0.16866666666666666,
+   "stopped_frac": 0.030133333333333328,
+   "touching_frac": 0.0026000000000000003,
+   "startle_hz": 4.100333333333333,
+   "wall_s": 46.65874034439994
+  }
+ },
+ "前の超音波なし": {
+  "seed0": {
+   "collisions_per_min": 8.0,
+   "coverage": 0.16555555555555557,
+   "stopped_frac": 0.035333333333333335,
+   "touching_frac": 0.019666666666666666,
+   "startle_hz": 5.226666666666667,
+   "wall_s": 46.04544391900026
+  },
+  "seed1": {
+   "collisions_per_min": 9.0,
+   "coverage": 0.16666666666666666,
+   "stopped_frac": 0.03783333333333333,
+   "touching_frac": 0.04133333333333333,
+   "startle_hz": 5.4575,
+   "wall_s": 47.09931150400007
+  },
+  "seed2": {
+   "collisions_per_min": 0.0,
+   "coverage": 0.18666666666666668,
+   "stopped_frac": 0.019,
+   "touching_frac": 0.0,
+   "startle_hz": 2.5541666666666667,
+   "wall_s": 46.062322269000106
+  },
+  "seed3": {
+   "collisions_per_min": 3.5,
+   "coverage": 0.15777777777777777,
+   "stopped_frac": 0.0315,
+   "touching_frac": 0.0036666666666666666,
+   "startle_hz": 4.1175,
+   "wall_s": 46.872991763999835
+  },
+  "seed4": {
+   "collisions_per_min": 1.0,
+   "coverage": 0.1622222222222222,
+   "stopped_frac": 0.035666666666666666,
+   "touching_frac": 0.0025,
+   "startle_hz": 3.9766666666666666,
+   "wall_s": 47.677350469999965
+  },
+  "mean": {
+   "collisions_per_min": 4.3,
+   "coverage": 0.16777777777777775,
+   "stopped_frac": 0.03186666666666667,
+   "touching_frac": 0.013433333333333334,
+   "startle_hz": 4.2665,
+   "wall_s": 46.751483985200046
+  }
+ },
+ "超音波なし": {
+  "seed0": {
+   "collisions_per_min": 20.5,
+   "coverage": 0.13333333333333333,
+   "stopped_frac": 0.0365,
+   "touching_frac": 0.1425,
+   "startle_hz": 5.369166666666667,
+   "wall_s": 45.508805718000076
+  },
+  "seed1": {
+   "collisions_per_min": 20.5,
+   "coverage": 0.14444444444444443,
+   "stopped_frac": 0.034833333333333334,
+   "touching_frac": 0.076,
+   "startle_hz": 4.88,
+   "wall_s": 49.36445416699962
+  },
+  "seed2": {
+   "collisions_per_min": 21.0,
+   "coverage": 0.15888888888888889,
+   "stopped_frac": 0.021,
+   "touching_frac": 0.024666666666666667,
+   "startle_hz": 2.9325,
+   "wall_s": 46.23682086000008
+  },
+  "seed3": {
+   "collisions_per_min": 14.0,
+   "coverage": 0.15777777777777777,
+   "stopped_frac": 0.029833333333333333,
+   "touching_frac": 0.020666666666666667,
+   "startle_hz": 3.8425,
+   "wall_s": 44.22417848400028
+  },
+  "seed4": {
+   "collisions_per_min": 24.5,
+   "coverage": 0.09777777777777778,
+   "stopped_frac": 0.032,
+   "touching_frac": 0.30566666666666664,
+   "startle_hz": 4.1,
+   "wall_s": 45.832815481000125
+  },
+  "mean": {
+   "collisions_per_min": 20.1,
+   "coverage": 0.13844444444444443,
+   "stopped_frac": 0.030833333333333334,
+   "touching_frac": 0.11389999999999997,
+   "startle_hz": 4.224833333333334,
+   "wall_s": 46.23341494200004
+  }
+ },
+ "バンパーなし": {
+  "seed0": {
+   "collisions_per_min": 1.0,
+   "coverage": 0.16555555555555557,
+   "stopped_frac": 0.03933333333333333,
+   "touching_frac": 0.0005,
+   "startle_hz": 5.465,
+   "wall_s": 47.91833164599984
+  },
+  "seed1": {
+   "collisions_per_min": 9.0,
+   "coverage": 0.17666666666666667,
+   "stopped_frac": 0.03716666666666667,
+   "touching_frac": 0.0011666666666666668,
+   "startle_hz": 5.206666666666667,
+   "wall_s": 45.713633704999665
+  },
+  "seed2": {
+   "collisions_per_min": 0.0,
+   "coverage": 0.14888888888888888,
+   "stopped_frac": 0.022,
+   "touching_frac": 0.0,
+   "startle_hz": 2.72,
+   "wall_s": 45.250401323000006
+  },
+  "seed3": {
+   "collisions_per_min": 0.5,
+   "coverage": 0.1811111111111111,
+   "stopped_frac": 0.026,
+   "touching_frac": 0.0125,
+   "startle_hz": 3.4275,
+   "wall_s": 45.90254769000012
+  },
+  "seed4": {
+   "collisions_per_min": 4.5,
+   "coverage": 0.16444444444444445,
+   "stopped_frac": 0.027,
+   "touching_frac": 0.041,
+   "startle_hz": 4.3725,
+   "wall_s": 44.75008332199968
+  },
+  "mean": {
+   "collisions_per_min": 3.0,
+   "coverage": 0.16733333333333333,
+   "stopped_frac": 0.0303,
+   "touching_frac": 0.011033333333333334,
+   "startle_hz": 4.238333333333333,
+   "wall_s": 45.906999537199866
+  }
+ },
+ "超音波もバンパーもなし": {
+  "seed0": {
+   "collisions_per_min": 15.5,
+   "coverage": 0.03333333333333333,
+   "stopped_frac": 0.030333333333333334,
+   "touching_frac": 0.8385,
+   "startle_hz": 4.128333333333333,
+   "wall_s": 46.55977833399993
+  },
+  "seed1": {
+   "collisions_per_min": 17.0,
+   "coverage": 0.03333333333333333,
+   "stopped_frac": 0.034833333333333334,
+   "touching_frac": 0.898,
+   "startle_hz": 4.68,
+   "wall_s": 47.7432420959999
+  },
+  "seed2": {
+   "collisions_per_min": 9.0,
+   "coverage": 0.03222222222222222,
+   "stopped_frac": 0.012333333333333333,
+   "touching_frac": 0.8703333333333333,
+   "startle_hz": 2.0,
+   "wall_s": 46.03446171099995
+  },
+  "seed3": {
+   "collisions_per_min": 16.0,
+   "coverage": 0.03333333333333333,
+   "stopped_frac": 0.026166666666666668,
+   "touching_frac": 0.8676666666666667,
+   "startle_hz": 3.4758333333333336,
+   "wall_s": 43.494243581999854
+  },
+  "seed4": {
+   "collisions_per_min": 17.0,
+   "coverage": 0.05444444444444444,
+   "stopped_frac": 0.028833333333333332,
+   "touching_frac": 0.8323333333333334,
+   "startle_hz": 3.79,
+   "wall_s": 42.8176712100003
+  },
+  "mean": {
+   "collisions_per_min": 14.9,
+   "coverage": 0.03733333333333333,
+   "stopped_frac": 0.026500000000000003,
+   "touching_frac": 0.8613666666666667,
+   "startle_hz": 3.6148333333333333,
+   "wall_s": 45.329879386599984
+  }
+ },
+ "首を固定": {
+  "seed0": {
+   "collisions_per_min": 5.0,
+   "coverage": 0.1288888888888889,
+   "stopped_frac": 0.041666666666666664,
+   "touching_frac": 0.2255,
+   "startle_hz": 5.13,
+   "wall_s": 43.22840522000024
+  },
+  "seed1": {
+   "collisions_per_min": 4.0,
+   "coverage": 0.17666666666666667,
+   "stopped_frac": 0.04783333333333333,
+   "touching_frac": 0.014,
+   "startle_hz": 5.39,
+   "wall_s": 43.37411913599999
+  },
+  "seed2": {
+   "collisions_per_min": 11.0,
+   "coverage": 0.18444444444444444,
+   "stopped_frac": 0.028166666666666666,
+   "touching_frac": 0.0915,
+   "startle_hz": 2.7383333333333333,
+   "wall_s": 41.71491095800002
+  },
+  "seed3": {
+   "collisions_per_min": 1.5,
+   "coverage": 0.17444444444444446,
+   "stopped_frac": 0.034333333333333334,
+   "touching_frac": 0.003,
+   "startle_hz": 3.720833333333333,
+   "wall_s": 43.474084476999906
+  },
+  "seed4": {
+   "collisions_per_min": 4.0,
+   "coverage": 0.17555555555555555,
+   "stopped_frac": 0.03883333333333333,
+   "touching_frac": 0.0026666666666666666,
+   "startle_hz": 4.91,
+   "wall_s": 43.03302407299998
+  },
+  "mean": {
+   "collisions_per_min": 5.1,
+   "coverage": 0.16799999999999998,
+   "stopped_frac": 0.03816666666666667,
+   "touching_frac": 0.06733333333333333,
+   "startle_hz": 4.377833333333333,
+   "wall_s": 42.96490877280003
+  }
+ },
+ "随伴発射なし": {
+  "seed0": {
+   "collisions_per_min": 0.5,
+   "coverage": 0.1411111111111111,
+   "stopped_frac": 0.03266666666666666,
+   "touching_frac": 0.00016666666666666666,
+   "startle_hz": 5.475833333333333,
+   "wall_s": 42.52416889599999
+  },
+  "seed1": {
+   "collisions_per_min": 0.0,
+   "coverage": 0.16666666666666666,
+   "stopped_frac": 0.039,
+   "touching_frac": 0.0,
+   "startle_hz": 5.404166666666667,
+   "wall_s": 44.59747569199999
+  },
+  "seed2": {
+   "collisions_per_min": 0.0,
+   "coverage": 0.18888888888888888,
+   "stopped_frac": 0.024666666666666667,
+   "touching_frac": 0.0,
+   "startle_hz": 3.4691666666666667,
+   "wall_s": 44.5643003539999
+  },
+  "seed3": {
+   "collisions_per_min": 0.0,
+   "coverage": 0.17333333333333334,
+   "stopped_frac": 0.0325,
+   "touching_frac": 0.0,
+   "startle_hz": 4.508333333333334,
+   "wall_s": 42.187508823999906
+  },
+  "seed4": {
+   "collisions_per_min": 4.5,
+   "coverage": 0.16333333333333333,
+   "stopped_frac": 0.0345,
+   "touching_frac": 0.014666666666666666,
+   "startle_hz": 4.719166666666666,
+   "wall_s": 44.24173198200015
+  },
+  "mean": {
+   "collisions_per_min": 1.0,
+   "coverage": 0.16666666666666666,
+   "stopped_frac": 0.03266666666666666,
+   "touching_frac": 0.002966666666666667,
+   "startle_hz": 4.715333333333333,
+   "wall_s": 43.62303714959999
+  }
+ },
+ "_meta": {
+  "seconds": 120.0,
+  "keys": {
+   "全部あり": "c0",
+   "前の超音波なし": "c1",
+   "超音波なし": "c2",
+   "バンパーなし": "c3",
+   "超音波もバンパーもなし": "c4",
+   "首を固定": "c5",
+   "随伴発射なし": "c6"
+  }
+ }
+}

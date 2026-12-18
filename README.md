@@ -28,6 +28,7 @@ experiments/
   p2_sleep.py       P2：睡眠あり/なしで翌日の思い出しを比べる
   plot_p2.py        P2 の結果の図
 results/            実験結果（数値・図）
+hardware/           P3 の先行準備：身体（センサー・サーボ）と反射の回路。中身は hardware/README.md
 ```
 
 動かすのに必要なのは numpy と matplotlib（図だけ）です。
@@ -132,4 +133,4 @@ python experiments/plot_r1.py
 2. 1日の流れ（起きる→経験→考える→眠る）をつなげ、毎日続けて動かす
 3. 独り言に助詞をつける（擬似アマデウスの言語野とつなぐ）
 4. M1 での速度測定
-5. P3：Raspberry Pi 4 とセンサーで身体を持たせる
+5. P3：Raspberry Pi 4 とセンサーで身体を持たせる（先行準備は [hardware/](hardware/README.md)：部品リスト・配線図・反射の回路・仮想ロボットでの実験）
