@@ -41,7 +41,7 @@ class Monologue:
     stable_ms: int = 200
     log: list[Utterance] = field(default_factory=list)
 
-    def run(self, ms: int, on_say=None) -> list[Utterance]:
+    def run(self, ms: int, on_say=None, on_step=None) -> list[Utterance]:
         th = self.th
         t = 0
         cur: set[int] = set()
@@ -60,7 +60,9 @@ class Monologue:
                     if q_left <= 0:
                         queue.pop(0)
                         q_left = self.hear_ms
-                _, sg = th.step(ext)
+                sc, sg = th.step(ext)
+                if on_step:
+                    on_step(sc, sg)
                 if sg.any():
                     cnt += np.bincount(th.of_g[sg], minlength=th.m)
                 t += 1
