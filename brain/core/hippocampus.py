@@ -187,8 +187,8 @@ class MemoryBrain(Thinker):
         """海馬の記憶を消す（数日たって薄れた、または新しい出来事で上書きされた状態）。"""
         self.hproj.w[:] = 0
 
-    def recall(self, cue: str, cue_ms: int = 150, after_ms: int = 300, ach: float | None = None) -> np.ndarray:
-        """手がかりの概念を外から押して、皮質でほかの概念がどれだけ発火したかを返す。"""
+    def recall(self, cue: str | list[str], cue_ms: int = 150, after_ms: int = 300, ach: float | None = None) -> np.ndarray:
+        """手がかりの概念（1つ、または複数）を外から押して、皮質でほかの概念がどれだけ発火したかを返す。"""
         ws, self.workspace = self.workspace, False
         old_ach = self.ach
         if ach is not None:
@@ -196,7 +196,9 @@ class MemoryBrain(Thinker):
         self.reset_activity()
         self.H.reset()
         self.res_h[:] = 1
-        ext = np.where(self.of_c == self.index[cue], self.cfg.drive_mv, 0.0).astype(np.float32)
+        cues = [cue] if isinstance(cue, str) else cue
+        on = np.isin(self.of_c, [self.index[w] for w in cues])
+        ext = np.where(on, self.cfg.drive_mv, 0.0).astype(np.float32)
         act = np.zeros(self.m)
         for t in range(cue_ms + after_ms):
             sc, _ = self.step(ext if t < cue_ms else 0.0)

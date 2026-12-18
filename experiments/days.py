@@ -136,12 +136,14 @@ def main() -> None:
         row = {"day": d, "recall_by_day": by_day, "old": P.recall_score(b, old),
                "old_shared_cue": P.recall_score(b, old_shared), "old_alone_cue": P.recall_score(b, old_alone),
                "cortex_by_day": [cortex_only(s) for s in seen], "cortex_old": cortex_only(old),
+               "old_shared_cue2": P.recall_score2(b, old_shared), "old_alone_cue2": P.recall_score2(b, old_alone),
                "talk_new_word_frac": frac_new, "talk": [" ".join(u.words) for u in talk[:8]]}
         log.append(row)
         print(f"{d}日目の翌朝  各日の出来事を思い出せた割合: "
               + " ".join(f"{i + 1}日目 {v:.0%}" for i, v in enumerate(by_day))
               + f" / 昔 {row['old']:.0%}（手がかりが新しい日と重なる {row['old_shared_cue']:.0%}・重ならない {row['old_alone_cue']:.0%}）"
               + f" / 昼の独り言のうち今日の新しい言葉 {frac_new:.0%}")
+        print(f"   昔・手がかり2語で: 重なる {row['old_shared_cue2']:.0%}・重ならない {row['old_alone_cue2']:.0%}")
         print("   皮質だけで: " + " ".join(f"{i + 1}日目 {v:.0%}" for i, v in enumerate(row["cortex_by_day"]))
               + f" / 昔 {row['cortex_old']:.0%}")
         print("   昼の独り言: " + " / ".join(row["talk"][:5]))

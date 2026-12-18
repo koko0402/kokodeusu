@@ -53,6 +53,21 @@ def recall_score(b: MemoryBrain, episodes: list[list[str]]) -> float:
     return float(np.mean(scores))
 
 
+def recall_score2(b: MemoryBrain, episodes: list[list[str]]) -> float:
+    """最初の2語を手がかりにして、残りの語を思い出せた割合（4語以上の出来事だけ）。"""
+    scores = []
+    for ep in episodes:
+        if len(ep) < 4:
+            continue
+        act = b.recall(ep[:2], ach=RECALL_ACH)
+        for w in ep[:2]:
+            act[b.index[w]] = -1
+        partners = {b.index[w] for w in ep[2:]}
+        top = set(np.argsort(-act)[: len(partners)].tolist())
+        scores.append(len(top & partners) / len(partners))
+    return float(np.mean(scores)) if scores else float("nan")
+
+
 def run_seed(seed: int, sleep_ms: int, base_epochs: int) -> dict:
     base = R.load_episodes(ROOT / "data" / "experiences.txt")
     today = R.load_episodes(ROOT / "data" / "today.txt")
