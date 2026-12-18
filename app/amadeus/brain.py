@@ -302,8 +302,24 @@ class Brain:
             self.episodes.append((list(heard), list(reply), emotion or ""))
             self.episodes = self.episodes[-300:]
 
+    def thought_gain(self, words: list[str], strength: float) -> np.ndarray | None:
+        """いま考えている言葉のニューロンほど、文脈からの入力が強く効くようにする。
+
+        感情の印と同じく、足すのではなく掛け算で効かせる（仮説）。
+        文脈に合わない言葉は増幅されないので、関係のない返事には割り込まない。
+        """
+        # 「……風。」のように句読点がくっついたことばも、同じ概念のことばとして扱う
+        want = set(words)
+        idx = [a for t, a in self.assembly.items() if t.strip("。、!?….") in want]
+        if not idx or strength <= 0:
+            return None
+        g = np.ones(self.cfg.n)
+        g[np.concatenate(idx)] += strength
+        return g
+
     def respond(self, heard: list[str], emotion: str | None = None,
-                arousal: float | None = None) -> tuple[list[str], list[float]]:
+                arousal: float | None = None,
+                thought: np.ndarray | None = None) -> tuple[list[str], list[float]]:
         """返事を作る。heard が空なら、自分から話しかける（感情だけを手がかりにする）。"""
         c = self.cfg
         self.hear(heard)
@@ -321,6 +337,8 @@ class Brain:
         # 文脈の結合で下地ができていることばが、いちばん先に発火する
         self._load_context(heard, emotion)
         self.gain = self._emotion_gain(emotion)
+        if thought is not None:
+            self.gain = thought if self.gain is None else self.gain * thought
         # 「話す」集団を発火させる。そこからの順番の結合（言い始めの言葉の候補）と、
         # 作業記憶からの文脈の結合が重なったところが、最初に発火する
         counts = self._present(START, "trace", noise)

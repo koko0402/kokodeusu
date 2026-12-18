@@ -16,6 +16,8 @@
                     それをそのまま口に出すことがある（二語文の段階の「ひとりごと」）。
   ・覚えておく     聞いた概念を作業記憶に数秒残し、その連想に近い概念ほど
                     皮質から舞台へ届きやすくする（上から下へのひいき）。
+  ・考える → 返事   返事を作るとき、いま燃えている概念の言葉ほど文脈からの入力を
+                    掛け算で強める（感情と同じ方式）。「何考えてるの?」に考えで答えられる。
   ・気分 → 考える   覚醒が高いほど、考えの舞台のゆらぎを少し強める（仮説）。
 """
 
@@ -54,6 +56,9 @@ HEAR_MS = 250          # 1つの概念を入れる時間 [ms]
 HEAR_CORTEX_MV = 20.0  # 皮質の集団への駆動 [mV]
 HEAR_STAGE = 10.0      # 舞台の集団へ毎ミリ秒足す電流
 HEAR_SUPPRESS = 6.0    # 最初の100ms、ほかの概念の舞台から引く電流
+
+# 考え → 返事：いま燃えている概念の言葉ほど、文脈からの入力が強く効く（tools/thought_reply_test.py）
+THOUGHT_GAIN = 1.5
 
 # 作業記憶（聞いた話題を数秒覚えておく）。tools/wm_test.py で決めた値
 WM_GAIN = 12.0         # 話題に近い概念の「皮質 → 舞台」の通りやすさをどれだけ上げるか
@@ -114,6 +119,7 @@ class Settings:
     hear_to_think: bool = True    # 聞いた言葉で考えを動かす
     mood_to_think: bool = True    # 気分で考えのゆらぎを変える
     working_memory: bool = True   # 聞いた話題を数秒覚えておく
+    thought_to_speech: bool = True  # いま考えていることを返事に生かす
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)
@@ -260,6 +266,7 @@ class Mind:
         self.bus.publish("event", e)
 
     def _message(self, role: str, text: str, **extra) -> dict:
+        text = text.replace("......", "……")   # 文字の正規化で「…」が「...」になるのを戻す
         m = {"id": f"{time.time():.4f}", "t": time.time(), "role": role, "text": text, **extra}
         self.messages.append(m)
         try:
@@ -286,8 +293,11 @@ class Mind:
             unknown = sum(t not in self.brain.assembly for t in heard)
             self.affect.on_heard(heard, unknown)
             emo = self.emotion()
+            thinking = self.current_thought()
+            gain = (self.brain.thought_gain(thinking, THOUGHT_GAIN)
+                    if self.settings.thought_to_speech else None)
             t0 = time.time()
-            reply, conf = self.brain.respond(heard, emotion=emo, arousal=self.affect.arousal)
+            reply, conf = self.brain.respond(heard, emotion=emo, arousal=self.affect.arousal, thought=gain)
             took = time.time() - t0
             self.affect.on_spoke(bool(reply))
             self.last_heard, self.last_reply = heard, reply
@@ -298,7 +308,16 @@ class Mind:
         elif self.affect.energy < 0.25:
             hint = "疲れてきたようです。「育てる」から眠らせると元気が戻ります。"
         return self._message("ai", join(reply) if reply else "", emotion=emo, kind="reply",
-                             candidates=cands, took=round(took, 2), hint=hint)
+                             candidates=cands, took=round(took, 2), hint=hint, thinking=thinking)
+
+    def current_thought(self) -> list[str]:
+        """いま考えの舞台で燃えている概念（なければ、直前にまとまった考え）。"""
+        if not self.th_ready:
+            return []
+        words = [self.th.concepts[c] for c in self.topic]
+        if not words and self.thoughts and time.time() - self.thoughts[-1]["t"] < 2:
+            words = list(self.thoughts[-1]["words"])
+        return words
 
     def feedback(self, good: bool) -> str:
         with self.lang_lock:
@@ -411,17 +430,21 @@ class Mind:
         return out
 
     def read_file(self, name: str, reps: int = 5) -> str:
-        path = (DATA / Path(name).name)
-        if not path.exists():
-            return f"{name} が見つかりません"
+        names = [n.strip() for n in name.split(",") if n.strip()]
         if "read" in self.jobs:
             return "いま別のファイルを聞かせています"
-        try:
-            pairs = corpus.load(path)
-        except ValueError as e:
-            return str(e)
+        pairs = []
+        for n in names:
+            path = DATA / Path(n).name
+            if not path.exists():
+                return f"{n} が見つかりません"
+            try:
+                pairs += corpus.load(path)
+            except ValueError as e:
+                return str(e)
         if not pairs:
             return "「言われたこと => 返すこと」の行が見つかりませんでした"
+        path = Path("・".join(Path(n).name for n in names))
         reps = max(1, min(20, int(reps)))
         job = self.jobs["read"] = Job("read", f"{path.name} を聞かせています", 0, len(pairs) * reps)
 
@@ -432,8 +455,9 @@ class Mind:
                     for i in order:
                         if self.stop.is_set():
                             return
+                        h, r, emo = pairs[i]
                         with self.lang_lock:
-                            self.brain.teach(*pairs[i], store=(rep == 0))
+                            self.brain.teach(h, r, emotion=emo or None, store=(rep == 0))
                         job.done += 1
                         time.sleep(0.001)
                 self._event("read", f"{path.name} の {len(pairs)} 組を {reps} 回ずつ聞かせました"

@@ -222,7 +222,7 @@ function renderChat() {
       ${noWords ? `<button class="btn primary" id="btn-first">最初の言葉を聞かせる</button>` : ""}
     </div>`;
     const b = $("#btn-first");
-    if (b) b.onclick = async () => { b.disabled = true; toast((await api("/api/read", { file: "first_words.txt", reps: 5 })).message); };
+    if (b) b.onclick = async () => { b.disabled = true; toast((await api("/api/read", { file: "first_words.txt,thoughts.txt", reps: 5 })).message); };
   } else {
     box.innerHTML = S.messages.map(msgHtml).join("");
   }
@@ -244,7 +244,7 @@ function msgHtml(m) {
   return `<div class="msg ai${silent ? " silent" : ""}${m.kind === "thought" ? " thought" : ""}">
     <div class="meta"><span class="emo-dot" style="background:${col}"></span>${esc(S.profile.name || "")}・${esc(m.emotion || "")}　${hhmm(m.t)} ${kindTag}</div>
     <div class="bubble">${silent ? "……" : esc(m.text)}</div>
-    ${m.hint ? `<div class="hint">${esc(m.hint)}</div>` : ""}${cands}
+    ${m.hint ? `<div class="hint">${esc(m.hint)}</div>` : ""}${m.thinking && m.thinking.length ? `<div class="hint">そのとき考えていたこと：${m.thinking.map(esc).join("・")}</div>` : ""}${cands}
   </div>`;
 }
 
@@ -642,6 +642,7 @@ const SETTINGS = [
   ["voice_thoughts", "考えていたことを口に出す", "話しかけるとき、考えの舞台で燃えている話題をそのまま言うことがあります（二語文の段階）。"],
   ["hear_to_think", "聞いた言葉で考えを動かす", "話しかけた文に知っている概念があれば、その概念を考えの舞台に入れます。聞いた概念は燃えやすくなりますが、話題は長くは続きません。"],
   ["working_memory", "聞いた話題を覚えておく", "聞いた概念を数秒間作業記憶に残し、その連想に近い概念を考えの舞台に上がりやすくします。話題に沿って考え続けやすくなります。"],
+  ["thought_to_speech", "考えていることを返事に生かす", "返事を作るとき、考えの舞台で燃えている概念の言葉を選びやすくします。「何考えてるの?」と聞くと、そのとき考えていることで答えます。"],
   ["mood_to_think", "気分で考えのゆらぎを変える", "覚醒が高いほど、考えの舞台のゆらぎを少し強めます（仮説）。"],
 ];
 function renderSettings() {
