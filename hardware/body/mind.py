@@ -37,6 +37,7 @@ from .motor import MotorDecoder  # noqa: E402
 from .world import World  # noqa: E402
 
 CONCEPTS = ["赤", "青", "壁", "近い", "広い", "痛い", "うれしい"]
+SIDE_CONCEPTS = CONCEPTS + ["左", "右"]   # 実験D（隠れた物を覚えて探す）で使う
 N_SECT = 8      # 色の方向は8つに分ける（上丘と同じ）
 K_COL = 10      # 1方向・1色あたりの色細胞の数
 
@@ -80,11 +81,17 @@ class MindSwitches:
     curiosity: bool = True       # 色の付いた物に近づく好奇心
     gate_by_emotion: bool = True # 覚えるのは痛い・心地よいが来ている間だけ（False なら物が見えている間ずっと）
     think: bool = True           # 考えの舞台（P1 のワークスペース）を動かす
+    hold: bool = False           # 見ていた物が見えなくなったら、舞台の考えを疲れさせずに燃やし続ける（実験D）
+    hold_refresh: bool = True    # ゲートを閉じる瞬間に、燃えている考えを入れ直す
 
 
 class Mind:
     def __init__(self, sw: MindSwitches | None = None, seed: int = 0,
-                 bs_sw: Switches | None = None) -> None:
+                 bs_sw: Switches | None = None, side_memory: bool = False) -> None:
+        """side_memory=True で〈左〉〈右〉（色の付いた物が見えた側）の概念を足し、
+        その発火で「その側へ寄る」ようにする（実験D）。"""
+        self.side_memory = side_memory
+        concepts = SIDE_CONCEPTS if side_memory else CONCEPTS
         self.sw = sw or MindSwitches()
         self.rng = np.random.default_rng(seed + 1000)
         self.color = ColorEncoder(self.rng)
@@ -95,15 +102,25 @@ class Mind:
         # P1 の設定は「短い経験を何度も聞かせる」ためのもの。身体では同じ物を何秒も見続けるので、
         # 学習を 1/30 にゆっくりにし、1本・合計の上限も下げる（上げたままだと皮質全体が発火し続けた）
         cfg = ThinkerConfig(seed=seed, k=20, kg=10, lr=0.0015, w_max=2.0, col_cap=40.0, g_inh_c=0.45)
-        self.th = Thinker(CONCEPTS, cfg)
+        self.th = Thinker(concepts, cfg)
         if not self.sw.recall:
             self.th.assoc.propagate = lambda pre: 0.0   # 覚えはするが、思い出す道を切る
-        self.ci = {w: i for i, w in enumerate(CONCEPTS)}
+        self.ci = {w: i for i, w in enumerate(concepts)}
         self.lr_base = cfg.lr
         self.lr_pain = cfg.lr * 4.0
         self.hetero = 0.002
-        self.drive = np.zeros(len(CONCEPTS), dtype=np.float32)   # 概念ごとの感覚からの駆動 [mV]
-        self.c_rate = np.zeros(len(CONCEPTS), dtype=np.float32)  # 皮質の概念ごとの発火率 [Hz]（なめらかにした値）
+        self.side_gain = 6.0
+        self.hold_max = 6.0
+        self._seen_ms = 1
+        self._hold_ms = -1
+        self._u_std = cfg.u_std
+        self._w_cg = cfg.w_cg
+        self._w_self_g = cfg.w_self_g
+        self.holding = False
+        self.held = None
+        self.g_rate = np.zeros(len(concepts))
+        self.drive = np.zeros(len(concepts), dtype=np.float32)   # 概念ごとの感覚からの駆動 [mV]
+        self.c_rate = np.zeros(len(concepts), dtype=np.float32)  # 皮質の概念ごとの発火率 [Hz]（なめらかにした値）
         self.fear = 0.0
         self.joy = 0.0
         self.pain_in = False
@@ -160,6 +177,10 @@ class Mind:
         # 大きく見えるほど強く（遠くの小さな赤でも少しは〈赤〉が発火する）
         self.drive[self.ci["赤"]] = 30.0 * min(1.0, np.sqrt(r / 0.3))
         self.drive[self.ci["青"]] = 30.0 * min(1.0, np.sqrt(b / 0.3))
+        if self.side_memory:   # 色の付いた物が画面の左端・右端（8方向のうち端の3つ）にあるか
+            f = self.color.frac.sum(axis=0)
+            self.drive[self.ci["左"]] = 30.0 * min(1.0, np.sqrt(f[:3].mean() / 0.3))
+            self.drive[self.ci["右"]] = 30.0 * min(1.0, np.sqrt(f[5:].mean() / 0.3))
 
     def ping(self, d: float | None) -> None:
         self.bs.ping(d)
@@ -182,6 +203,43 @@ class Mind:
         self.drive[self.ci["痛い"]] = 35.0 if self.pain_in else (-20.0 if self.soft_in else 0.0)
         self.drive[self.ci["うれしい"]] = 35.0 if self.soft_in else (-20.0 if self.pain_in else 0.0)
 
+    def _update_hold(self) -> None:
+        """作業記憶のゲート（仮説。前頭前野と基底核の「入れる／保つ」の切り替えを単純にしたもの）。
+
+        色の付いた物が見えている間はゲートが開いていて、舞台の考えはふつうに疲れて移り変わる。
+        見えていた物が見えなくなった瞬間にゲートを閉じ、舞台で燃えている考えの疲れと伝達物質の減りを止め、
+        皮質から舞台への入力も止める（閉じている間は書きかえない）。
+        すると、そのとき燃えていた考え（〈左〉など）が燃え続ける。また見えたら開く。最長 hold_max 秒。
+        """
+        vis = float(self.color.total.max()) > 0.005
+        th = self.th
+        if vis:
+            self._seen_ms = 0
+            self._hold_ms = -1
+        elif self._hold_ms < 0 and self._seen_ms == 0:
+            self._hold_ms = 0                 # いま見えなくなった
+            # 閉じる瞬間に、いま舞台でいちばん燃えている考えを「入れ直す」（基底核が視床を通して
+            # 前頭前野にもう一度書き込む、という PBWM モデルの考えを単純にしたもの）。
+            # 見えている間に溜まった疲れを消さないと、閉じても 0.1 秒ほどで消えてしまった
+            win = int(np.argmax(self.g_rate))
+            if self.sw.hold_refresh:
+                sel = th.of_g == win
+                th.G.a[sel] = 0.0
+                th.res_g[sel] = 1.0
+            self.held = th.concepts[win]
+        if not vis:
+            self._seen_ms += 1
+        holding = 0 <= self._hold_ms < self.hold_max * 1000
+        if holding:
+            self._hold_ms += 1
+        th.G.p.a_inc = 0.0 if holding else th.cfg.a_inc_g
+        th.cfg.u_std = 0.0 if holding else self._u_std
+        # ゲートを閉じている間は、皮質から舞台への入力も止める（新しい感覚で上書きされないように）
+        th.cfg.w_cg = 0.0 if holding else self._w_cg
+        # 保っている間は舞台の中の結合を強める（ドーパミン D1 が前頭前野の持続発火を安定させる、という説の単純化）
+        th.cfg.w_self_g = self._w_self_g * (1.6 if holding else 1.0)
+        self.holding = holding
+
     # ---- 1ms ----
     def step(self) -> np.ndarray:
         th = self.th
@@ -197,7 +255,10 @@ class Mind:
         # 覚えている間は考えの舞台を止める（thinker.experience と同じ。「感じている最中は考えない」）。
         # 舞台に上っていた別の概念が、たまたま今の体験と結びつくのを防ぐ
         th.workspace = self.sw.think and not learn
-        sc, _ = th.step(ext, learn=learn)
+        if self.sw.hold:
+            self._update_hold()
+        sc, sg = th.step(ext, learn=learn)
+        self.g_rate = self.g_rate * 0.95 + np.bincount(th.of_g[sg], minlength=th.m)
         if learn and self.hetero > 0:
             # ヘテロシナプス抑圧：後ろのニューロンが発火したとき、そのとき弱くしか発火していなかった
             # 前のニューロンからの結合を少し弱める。ヘッブ則だけだと「たまたま視野の端に少し映っていた物」
@@ -221,6 +282,10 @@ class Mind:
         # 何も見えていないときにふと痛みを思い出しても（考えの舞台に〈痛い〉が上っても）動きは変わらない
         ed["近づく"] = 10.0 * good
         ed["寄る左"] = ed["寄る右"] = cur + 8.0 * good
+        if self.side_memory:
+            # 〈左〉〈右〉が皮質で燃えていれば、何も見えていなくてもその側へ寄る（覚えている方へ探しに行く）
+            ed["寄る左"] += self.side_gain * max(self.c_rate[self.ci["左"]] - 2.0, 0.0) / 10.0
+            ed["寄る右"] += self.side_gain * max(self.c_rate[self.ci["右"]] - 2.0, 0.0) / 10.0
         ed["逃げる左"] = ed["逃げる右"] = -25.0 + 40.0 * bad
         out = self.bs.step(0.001, extra_in={"color": self.color.step()})
         g = lambda k: self.bs.c.get(k, out)  # noqa: E731

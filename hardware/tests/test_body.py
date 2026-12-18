@@ -138,6 +138,17 @@ def test_mind_learns_red_pain():
     assert A[ci["赤"], ci["痛い"]] > A[ci["赤"], ci["うれしい"]] + 1.0, A
 
 
+def test_hold_gate_keeps_left():
+    """左に見せて隠すと、ゲートありなら1秒後も〈左〉が燃えている。"""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    from body.mind import Mind, MindSwitches
+    import sim_hidden
+    m = Mind(MindSwitches(learn=False, hold=True), seed=0, side_memory=True)
+    r = sim_hidden.trial(m, +1, 1.0, k=0)
+    late = np.array(r["side_rate"])[int((0.6 + 0.9) / 0.05)]
+    assert late[0] > 10 and late[0] > 3 * late[1], late
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
