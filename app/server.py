@@ -177,6 +177,8 @@ def make_handler(mind, bus):
                 return self._json({"message": mind.add_experience(str(b.get("text", "")).strip()[:200])})
             if p == "/api/rebuild":
                 return self._json({"message": mind.rebuild_thinker()})
+            if p == "/api/sentences":
+                return self._json({"message": mind.learn_sentences()})
             if p == "/api/speak":
                 return self._json({"ok": _say(str(b.get("text", ""))[:200], float(b.get("rate", 1.0)))})
             if p == "/api/initiate":

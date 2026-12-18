@@ -657,6 +657,7 @@ $("#settings").addEventListener("change", async (e) => {
   if (S.state) S.state.settings = s;
 });
 $("#btn-rebuild").onclick = async () => toast((await api("/api/rebuild", {})).message);
+$("#btn-sentences").onclick = async () => toast((await api("/api/sentences", {})).message);
 $("#reset-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   try {

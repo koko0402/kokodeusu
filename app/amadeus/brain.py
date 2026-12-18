@@ -112,6 +112,7 @@ class Brain:
         self.ctx_drive = np.zeros(n)
         self.ctx_t = 0.0
         self.gain = None
+        self.tgain = None   # 考えによる増幅（順番の結合の入力に掛ける。thought_mode='sequence' のとき）
 
     def _ensure(self, token: str) -> np.ndarray:
         if token not in self.assembly:
@@ -171,7 +172,13 @@ class Brain:
         pre = np.flatnonzero(spk)
         prec = np.flatnonzero(spk_c)
         if pre.size:
-            self.i_syn += self.W[pre].sum(axis=0)
+            seq_in = self.W[pre].sum(axis=0)
+            if self.tgain is not None:
+                # 考えによる増幅を「順番の結合からの入力」に掛ける（文を作るとき）。
+                # 次に来られる言葉の中から、いま考えている言葉が選ばれやすくなる。
+                # 語順そのもの（どの言葉の次に何が来られるか）は変えない
+                seq_in = seq_in * self.tgain
+            self.i_syn += seq_in
         if prec.size:
             ctx_in = self.Wc[prec].sum(axis=0)
             if self.gain is not None:
@@ -319,7 +326,9 @@ class Brain:
 
     def respond(self, heard: list[str], emotion: str | None = None,
                 arousal: float | None = None,
-                thought: np.ndarray | None = None) -> tuple[list[str], list[float]]:
+                thought: np.ndarray | None = None,
+                thought_mode: str = "context",
+                prefix: list[str] | None = None) -> tuple[list[str], list[float]]:
         """返事を作る。heard が空なら、自分から話しかける（感情だけを手がかりにする）。"""
         c = self.cfg
         self.hear(heard)
@@ -337,8 +346,12 @@ class Brain:
         # 文脈の結合で下地ができていることばが、いちばん先に発火する
         self._load_context(heard, emotion)
         self.gain = self._emotion_gain(emotion)
-        if thought is not None:
+        if thought is not None and thought_mode == "context":
+            # 文脈の入力だけに掛ける（「何考えてるの?」に1語で答えるとき）
             self.gain = thought if self.gain is None else self.gain * thought
+        elif thought is not None:
+            # 順番の入力に掛ける（文を作るとき。語順は順番の結合で決まり、中身は考えで決まる）
+            self.tgain = thought
         # 「話す」集団を発火させる。そこからの順番の結合（言い始めの言葉の候補）と、
         # 作業記憶からの文脈の結合が重なったところが、最初に発火する
         counts = self._present(START, "trace", noise)
@@ -361,6 +374,15 @@ class Brain:
         out, conf = [], []
         self.last_thoughts = []   # 各時点で発火していた候補（「考え」の表示用）
         spoken_recent: list[int] = []
+        # 言い始めを決めてから話す（独り言の「話題」）。話題のことばを口に出し、その続きを回路が作る。
+        # 言い始めの瞬間は、文脈から全部の言葉に同時に入力が届いて同点になり、
+        # 考えで増幅しても最初の一語を選び分けられなかったため（実験で確認）
+        for w in prefix or []:
+            if w in self.assembly:
+                out.append(w)
+                conf.append(1.0)
+                spoken_recent.append(self.vocab.index(w))
+                counts = self._present(w, "trace", noise)
         for _ in range(c.max_len):
             score = counts[table].mean(axis=1).astype(float)
             score[hidden] = -1                  # 感情の集団は口に出さない
@@ -383,6 +405,7 @@ class Brain:
 
         self._last = (list(heard), list(out), emotion or "")
         self.gain = None
+        self.tgain = None
         self._reset_state()
         self.stats["spoken"] += 1
         return out, conf

@@ -48,6 +48,7 @@ from amadeus.tokenizer import join, tokenize  # noqa: E402
 from brain.core.thinker import Thinker, ThinkerConfig  # noqa: E402
 
 from core.bus import Bus  # noqa: E402
+from core.sentences import CUE, NOUNS, ADJECTIVES, make_pairs, sentence  # noqa: E402
 
 EXPERIENCES = ROOT / "data" / "experiences.txt"
 
@@ -154,6 +155,7 @@ class Mind:
         self.meta: dict = {}
         self.th: Thinker | None = None
         self.th_ready = False
+        self.inner: Brain | None = None     # 独り言の回路（「もの は ようす。」の文を作る）
         self.jobs: dict[str, Job] = {}
         self.messages: deque = deque(maxlen=400)
         self.thoughts: deque = deque(maxlen=200)
@@ -187,6 +189,8 @@ class Mind:
     @property
     def assoc_path(self) -> Path: return self.home / "thinker.npz"
     @property
+    def inner_path(self) -> Path: return self.home / "inner.npz"
+    @property
     def chat_path(self) -> Path: return self.home / "chat.jsonl"
     @property
     def exp_path(self) -> Path: return self.home / "experiences.txt"
@@ -202,7 +206,7 @@ class Mind:
     def birth(self, name: str) -> None:
         with self.lang_lock, self.think_lock:
             self.home.mkdir(parents=True, exist_ok=True)
-            for p in (self.lang_path, self.assoc_path, self.chat_path):
+            for p in (self.lang_path, self.assoc_path, self.inner_path, self.chat_path):
                 p.unlink(missing_ok=True)
             shutil.copy(EXPERIENCES, self.exp_path)
             self.brain = Brain()
@@ -215,12 +219,14 @@ class Mind:
             self.mood_hist.clear()
             self.last_heard = self.last_reply = None
             self.th, self.th_ready = None, False
+            self.inner = None
             self._save()
         self._event("birth", f"{self.name}が生まれました。気質：{'、'.join(self.affect.temperament.describe())}")
 
     def _load(self) -> None:
         self.meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
         self.brain = Brain.load(self.lang_path)
+        self.inner = Brain.load(self.inner_path) if self.inner_path.exists() else None
         self.affect = Affect.from_dict(self.meta["affect"]) if "affect" in self.meta \
             else Affect(temperament=Temperament.born())
         s = self.meta.get("settings", {})
@@ -407,6 +413,10 @@ class Mind:
             if not use_thought:
                 words, _ = self.brain.respond([], emotion=emo, arousal=self.affect.arousal)
             kind = "initiative"
+            if use_thought:
+                sent = self.inner_sentence(topic)
+                if sent:
+                    words, kind = sent, "sentence"
             if not words and self.settings.voice_thoughts and len(topic) >= 2:
                 words, kind = topic, "thought"
             self.next_initiative = now + 60 + 120 * (1 - self.affect.temperament.sociability)
@@ -415,8 +425,12 @@ class Mind:
             self.initiative_at = now
             self.last_heard, self.last_reply = [], (words if kind == "initiative" else [])
             self.affect.on_spoke(True)
-        text = join(words) if kind == "initiative" else "……" + "、".join(words)
-        return self._message("ai", text, emotion=emo, kind=kind)
+        if kind == "thought":
+            text = "……" + "、".join(words)
+        else:
+            text = join(words)
+        return self._message("ai", text, emotion=emo, kind="thought" if kind == "sentence" else kind,
+                             **({"topic": topic} if kind == "sentence" else {}))
 
     # ---- 育てる -------------------------------------------------------------
     def data_files(self) -> list[dict]:
@@ -563,6 +577,60 @@ class Mind:
         self._update_assoc()
         self.th_ready = True
         self.bus.publish("graph", self.graph())
+        if self.inner is None:
+            self.learn_sentences()
+
+    # ---- 独り言の文 -----------------------------------------------------------
+    def learn_sentences(self, reps: int = 5) -> str:
+        """経験で一緒に出てきた「もの」と「ようす」から「猫 は かわいい。」の文を作り、独り言の回路に聞かせる。
+
+        会話の回路とは別の回路にしている。同じ回路に教えると、ふつうの会話が 64% → 44% に崩れたため
+        （app/tools/mixed_sentence_test.py。脳では同じ言語野のはずなので、ここは簡略化）。
+        """
+        if "inner" in self.jobs:
+            return "いま独り言の文を覚えています"
+        pairs = make_pairs(self.exp_path if self.exp_path.exists() else EXPERIENCES)
+        if not pairs:
+            return "経験の中に「もの」と「ようす」の組が見つかりませんでした"
+        job = self.jobs["inner"] = Job("inner", "独り言の文を覚えています", 0, len(pairs) * reps)
+
+        def work():
+            try:
+                inner = Brain()
+                for _ in range(reps):
+                    for i in inner.rng.permutation(len(pairs)):
+                        if self.stop.is_set():
+                            return
+                        n, a = pairs[i]
+                        inner.teach([CUE], sentence(n, a), store=False)
+                        job.done += 1
+                        time.sleep(0.001)
+                inner.save(self.inner_path)
+                with self.lang_lock:
+                    self.inner = inner
+                self._event("inner", f"独り言の文を {len(pairs)} 組覚えました（{time.time() - job.started:.0f}秒）")
+            finally:
+                self.jobs.pop("inner", None)
+        threading.Thread(target=work, daemon=True).start()
+        return "独り言の文を覚え始めました"
+
+    def inner_sentence(self, concepts: list[str]) -> list[str] | None:
+        """いま舞台で燃えている概念から、文を1つ作る。
+
+        話題（燃えている「もの」のうちいちばん強いもの）を言い始めにして、続きは独り言の回路が作る。
+        順番の結合（もの → は → ようす）に、考えによる増幅を掛けて「ようす」を選ぶ。
+        言い始めまで回路に選ばせる方式は、最初の一語で全部の言葉が同点になり、うまくいかなかった。
+        """
+        if self.inner is None:
+            return None
+        nouns = [c for c in concepts if c in NOUNS and c in self.inner.assembly]
+        if not nouns or not any(c in ADJECTIVES for c in concepts):
+            return None
+        words, _ = self.inner.respond([CUE], thought=self.inner.thought_gain(concepts, THOUGHT_GAIN),
+                                      thought_mode="sequence", prefix=[nouns[0]])
+        if len(words) == 3 and words[1] == "は" and words[2].rstrip("。") in ADJECTIVES:
+            return words
+        return None
 
     def _update_assoc(self) -> None:
         A = self.th.concept_assoc()
@@ -702,7 +770,7 @@ class Mind:
             "affect": snap, "urge": round(self.urge(), 3), "sleeping": self.sleeping,
             "waiting_reply": self.initiative_at is not None,
             "jobs": [j.to_dict() for j in self.jobs.values()],
-            "thinker_ready": self.th_ready, "speed": round(self.speed, 2),
+            "thinker_ready": self.th_ready, "inner_ready": self.inner is not None, "speed": round(self.speed, 2),
             "settings": self.settings.to_dict(),
         }
 
