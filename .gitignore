@@ -2,3 +2,4 @@ results/assoc_seed*.npz
 __pycache__/
 *.pyc
 .DS_Store
+results/days_base_*.pkl

@@ -36,6 +36,13 @@ class HippoConfig:
     g_inh: float = 0.4
     noise: float = 2.5
     noise_sleep: float = 6.0  # 眠っている間は海馬が興奮しやすくなり、勝手に再生が起きる
+    gate_sleep: bool = False  # True: 睡眠中は海馬が再生している概念だけ皮質が学習する
+    gate_tau: float = 20.0    # その「再生中」の印が残る時間（ms）
+    gate_thr: float = 5.0     # 再生中とみなす強さ（1概念10細胞で、約25Hz以上）
+    w_hg: float = 0.0         # 海馬 → 考えの舞台（起きている間）。0 でつながない
+    nov_mv: float = 0.0       # 新しさの信号の強さ（mV）。0 で使わない
+    nov_keep: float = 0.5     # 一晩で新しさが残る割合
+    noise_rest: float = 7.0   # 起きてぼんやりしている間の海馬（覚醒時のリプレイ）。rest() で使う
     a_inc: float = 0.3
     u_std: float = 0.03
     tau_rec: float = 600.0
@@ -59,6 +66,11 @@ class MemoryBrain(Thinker):
         # アセチルコリンの量（0〜1）。Hasselmo の説では、注意して起きているときに多く、
         # 皮質の再帰結合を弱めて海馬からの信号を優先させる。眠っているときは少ない。
         self.ach = 0.0   # wake / encode / sleep
+        self.h_tr = np.zeros(self.m, dtype=np.float32)   # 概念ごとの海馬の最近の活動
+        # 新しさ（仮説, Lisman & Grace 2005 の海馬-ドーパミン回路をもとに）：
+        # 初めて出会った概念ほど強く印がつき、起きている間その概念の細胞を少し興奮させる。
+        self.seen = np.zeros(self.m, dtype=np.float32)
+        self.novelty = np.zeros(self.m, dtype=np.float32)
 
     def step(self, ext_c=0.0, learn: bool = False):
         c, h = self.cfg, self.hc
@@ -71,6 +83,8 @@ class MemoryBrain(Thinker):
         cnt_h = np.bincount(self.of_h[sh], weights=self.res_h[sh], minlength=self.m).astype(np.float32)
         self.res_h[sh] -= h.u_std * self.res_h[sh]
         self.res_h += (1.0 - self.res_h) / h.tau_rec
+        self.h_tr *= np.float32(np.exp(-1.0 / h.gate_tau))
+        self.h_tr += cnt_h
 
         cur_c = c.w_self_c * cnt_c[self.of_c]
         if mode != "encode":
@@ -82,9 +96,15 @@ class MemoryBrain(Thinker):
             cur_c = cur_c + c.w_gc * cnt_g[self.of_c]
         if self.hippo:
             cur_c = cur_c + h.w_hc * cnt_h[self.of_c]
+        if mode == "wake" and h.nov_mv > 0:
+            cur_c = cur_c + h.nov_mv * self.novelty[self.of_c]
         self.C.receive(cur_c)
         if self.workspace:
-            self.G.receive(c.w_self_g * cnt_g[self.of_g] + c.w_cg * cnt_c[self.of_g])
+            cur_g = c.w_self_g * cnt_g[self.of_g] + c.w_cg * cnt_c[self.of_g]
+            if self.hippo and h.w_hg > 0:
+                # 海馬も舞台に候補を出す処理系の1つ（グローバル・ワークスペース説）
+                cur_g = cur_g + h.w_hg * cnt_h[self.of_g]
+            self.G.receive(cur_g)
         if self.hippo:
             cur_h = h.w_self * cnt_h[self.of_h] + h.w_ch * cnt_c[self.of_h]
             if mode != "encode":
@@ -101,11 +121,20 @@ class MemoryBrain(Thinker):
             self.assoc.learn(new_c, new_c)
             if self.hippo:
                 self.hproj.learn(new_h, new_h)
+        elif mode == "sleep" and h.gate_sleep:
+            # 仮説：皮質の可塑性は海馬のリプル（再生）の間だけ開く。海馬が再生している
+            # 概念の細胞だけ学習させ、皮質が勝手に燃えた組み合わせは覚えない。
+            g = new_c & (self.h_tr[self.of_c] > h.gate_thr)
+            self.assoc.learn(g, g)
         elif mode in ("sleep", "rehearse"):
             self.assoc.learn(new_c, new_c)   # 眠っている間の再生で皮質が育つ
         return new_c, new_g
 
     def experience(self, episode: list[str]) -> None:
+        for w in episode:
+            i = self.index[w]
+            self.novelty[i] = max(self.novelty[i], 1.0 / (1.0 + self.seen[i]))
+            self.seen[i] += 1
         super().experience(episode)
         # 出来事の区切りで海馬の活動を消す。消さないと、前の出来事の集団が
         # 燃え残って次の出来事とも結びつき、全部が1つの記憶に混ざってしまう。
@@ -141,9 +170,18 @@ class MemoryBrain(Thinker):
                 replayed += np.bincount(self.of_h[self.H.spikes], minlength=self.m)
         self.workspace, self.mode, self.hippo = ws, "wake", hip
         self.H.p.noise = nz
+        self.novelty *= self.hc.nov_keep
         self.assoc.x[:] = 0
         self.assoc.y[:] = 0
         return replayed
+
+    def rest(self, on: bool = True) -> None:
+        """起きたまま、ぼんやり考えている状態にする（または戻す）。
+
+        仮説：起きて休んでいる間にも海馬は最近の出来事を短く再生する（awake replay）。
+        その再生が皮質を通して考えの舞台に届き、今日あったことが独り言に混ざる。
+        """
+        self.H.p.noise = self.hc.noise_rest if on else self.hc.noise
 
     def forget_hippocampus(self) -> None:
         """海馬の記憶を消す（数日たって薄れた、または新しい出来事で上書きされた状態）。"""
