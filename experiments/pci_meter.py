@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments"))
 from brain.core.thinker import Thinker, ThinkerConfig  # noqa: E402
-from brain.measure.pci import measure  # noqa: E402
+from brain.measure.pci import diversity, measure  # noqa: E402
 import r1_spontaneous as r1  # noqa: E402
 
 STATES = ["完全版", "ループなし", "舞台なし", "疲れなし", "ゆらぎ1/3"]
@@ -57,6 +57,7 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--pulse", type=float, default=30.0, help="刺激の強さ [mV]")
     ap.add_argument("--states", type=str, default=",".join(STATES))
+    ap.add_argument("--spont-s", type=float, default=60.0, help="多様さを測る自発活動の長さ [秒]")
     ap.add_argument("--tag", type=str, default="")
     a = ap.parse_args()
     eps = r1.load_episodes(ROOT / "data" / "experiences.txt")
@@ -66,11 +67,15 @@ def main() -> None:
     for name in a.states.split(","):
         t0 = time.perf_counter()
         th = build(base, name, a.seed)
+        spont = th.run(int(a.spont_s * 1000))  # 刺激なしで動かして、考えの流れの多様さを測る
+        div = diversity(spont["winner"], th.m)
         res = measure(th, a.trials, np.random.default_rng(1000 + a.seed), pulse_mv=a.pulse)
+        res["diversity"] = div
+        res["ignited_fraction"] = float((spont["winner"] >= 0).mean())
         res["wall_s"] = time.perf_counter() - t0
         out[name] = res
         print(f"[{name}] 刺激{a.pulse:g}mV seed{a.seed}  PCI {res['pci']:.3f}（±{res['pci_sd']:.3f}）  "
-              f"届いた概念 {res['spread']:.1f}/{th.m}  反応の長さ {res['duration_ms']:.0f}ms  "
+              f"多様さ {res['diversity']:.3f}  届いた概念 {res['spread']:.1f}/{th.m}  反応の長さ {res['duration_ms']:.0f}ms  "
               f"計算 {res['wall_s']:.0f}秒", flush=True)
     (ROOT / "results" / f"pci{a.tag}_seed{a.seed}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
 

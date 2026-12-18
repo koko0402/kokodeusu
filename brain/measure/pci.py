@@ -20,9 +20,12 @@ import copy
 import numpy as np
 
 
-def lz76(s: np.ndarray) -> int:
-    """0/1 の列の Lempel-Ziv（1976）複雑度。新しい部分列が何回現れたかを数える。"""
-    s = "".join("1" if x else "0" for x in s)
+def lz76(s) -> int:
+    """Lempel-Ziv（1976）複雑度。列の中に「新しい部分列」が何回現れたかを数える。
+
+    0/1 の列でも、概念番号の列のような多種類の記号の列でも使える。
+    """
+    s = list(s)
     n = len(s)
     if n == 0:
         return 0
@@ -49,7 +52,7 @@ def lz76(s: np.ndarray) -> int:
 
 def pci_of(mat: np.ndarray) -> float:
     """0/1 の表（行=チャンネル, 列=時間）から PCI を出す。Casali ほか 2013 と同じ正規化。"""
-    flat = mat.T.reshape(-1)  # 時間ごとに全チャンネルを並べる
+    flat = mat.T.reshape(-1).astype(np.int8)  # 時間ごとに全チャンネルを並べる
     L = flat.size
     p = flat.mean()
     if p == 0 or p == 1:
@@ -105,3 +108,22 @@ def measure(th, n_trials: int, rng: np.random.Generator, gap_ms: int = 500, ext_
     out["pci_sd"] = float(np.std([r["pci"] for r in rows]))
     out["trials"] = rows
     return out
+
+
+def diversity(winner: np.ndarray, n_symbols: int) -> float:
+    """自発的な考えの流れの多様さ（2軸目）。
+
+    PCI は「刺激が全体に広がるか（統合）」を見るが、1つの考えに固まった回路でも
+    刺激で別の固まり方に移れば高く出てしまう。そこで、刺激を与えずに動かしたときの
+    「舞台にいる概念の列」（20msごと、燃えていなければ空き記号）の Lempel-Ziv
+    複雑度も測る。考えが固まっていれば0に近く、でたらめに飛べば1に近い。
+    自発活動の LZ 複雑度は、麻酔で意識が落ちると下がることが人間でも知られている
+    （Schartner ほか 2015）。
+
+    正規化は c · log_k(n) / n（k は記号の種類 = 概念数 + 空き）。
+    """
+    seq = np.where(winner >= 0, winner, n_symbols).astype(int)
+    n = len(seq)
+    if n < 2:
+        return 0.0
+    return float(lz76(seq) * np.log(n) / np.log(n_symbols + 1) / n)
