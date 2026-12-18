@@ -1,0 +1,1252 @@
+{
+ "完全版": {
+  "pci": 0.66466439018196,
+  "spread": 14.0,
+  "duration_ms": 299.625,
+  "active_fraction": 0.02550847457627119,
+  "pci_sd": 0.1600117985035237,
+  "trials": [
+   {
+    "pci": 0.7114414370803005,
+    "spread": 12,
+    "duration_ms": 300,
+    "active_fraction": 0.021892655367231638
+   },
+   {
+    "pci": 0.8748225100375647,
+    "spread": 10,
+    "duration_ms": 300,
+    "active_fraction": 0.0069915254237288135
+   },
+   {
+    "pci": 0.6183930385667985,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.0356638418079096
+   },
+   {
+    "pci": 0.2828216792778257,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.05819209039548023
+   },
+   {
+    "pci": 0.7743655967010422,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.007203389830508475
+   },
+   {
+    "pci": 0.20556190632412585,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.07747175141242937
+   },
+   {
+    "pci": 0.6951119370736552,
+    "spread": 13,
+    "duration_ms": 300,
+    "active_fraction": 0.02076271186440678
+   },
+   {
+    "pci": 0.5591488759044432,
+    "spread": 18,
+    "duration_ms": 300,
+    "active_fraction": 0.034392655367231635
+   },
+   {
+    "pci": 0.6523931843190455,
+    "spread": 14,
+    "duration_ms": 300,
+    "active_fraction": 0.037641242937853106
+   },
+   {
+    "pci": 0.772434108967821,
+    "spread": 19,
+    "duration_ms": 300,
+    "active_fraction": 0.016666666666666666
+   },
+   {
+    "pci": 0.7627940382345892,
+    "spread": 9,
+    "duration_ms": 295,
+    "active_fraction": 0.00557909604519774
+   },
+   {
+    "pci": 0.6089696421733117,
+    "spread": 17,
+    "duration_ms": 300,
+    "active_fraction": 0.02365819209039548
+   },
+   {
+    "pci": 0.7830459687203366,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.016807909604519774
+   },
+   {
+    "pci": 0.672985143184068,
+    "spread": 13,
+    "duration_ms": 300,
+    "active_fraction": 0.021892655367231638
+   },
+   {
+    "pci": 0.23066960010395968,
+    "spread": 23,
+    "duration_ms": 300,
+    "active_fraction": 0.08453389830508475
+   },
+   {
+    "pci": 0.7893176631982732,
+    "spread": 11,
+    "duration_ms": 300,
+    "active_fraction": 0.015395480225988701
+   },
+   {
+    "pci": 0.8065550886985394,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.01038135593220339
+   },
+   {
+    "pci": 0.8221868198758232,
+    "spread": 14,
+    "duration_ms": 290,
+    "active_fraction": 0.011228813559322034
+   },
+   {
+    "pci": 0.7658002513458445,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.011652542372881356
+   },
+   {
+    "pci": 0.7436747146180662,
+    "spread": 12,
+    "duration_ms": 300,
+    "active_fraction": 0.015042372881355933
+   },
+   {
+    "pci": 0.39377706040971083,
+    "spread": 18,
+    "duration_ms": 300,
+    "active_fraction": 0.048375706214689264
+   },
+   {
+    "pci": 0.6427889839975621,
+    "spread": 11,
+    "duration_ms": 300,
+    "active_fraction": 0.026059322033898304
+   },
+   {
+    "pci": 0.6926855158692045,
+    "spread": 11,
+    "duration_ms": 300,
+    "active_fraction": 0.019350282485875708
+   },
+   {
+    "pci": 0.6597744810500392,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.027471751412429378
+   },
+   {
+    "pci": 0.7954927922188411,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.012076271186440678
+   },
+   {
+    "pci": 0.6898536259965603,
+    "spread": 14,
+    "duration_ms": 300,
+    "active_fraction": 0.022245762711864406
+   },
+   {
+    "pci": 0.575932843721899,
+    "spread": 12,
+    "duration_ms": 300,
+    "active_fraction": 0.022245762711864406
+   },
+   {
+    "pci": 0.6281890655497632,
+    "spread": 14,
+    "duration_ms": 300,
+    "active_fraction": 0.032062146892655366
+   },
+   {
+    "pci": 0.6987605532011824,
+    "spread": 11,
+    "duration_ms": 300,
+    "active_fraction": 0.020127118644067795
+   },
+   {
+    "pci": 0.5517601859669498,
+    "spread": 23,
+    "duration_ms": 300,
+    "active_fraction": 0.04300847457627119
+   },
+   {
+    "pci": 0.3977006646480155,
+    "spread": 20,
+    "duration_ms": 300,
+    "active_fraction": 0.046045197740112995
+   },
+   {
+    "pci": 0.7449523415697001,
+    "spread": 20,
+    "duration_ms": 300,
+    "active_fraction": 0.02401129943502825
+   },
+   {
+    "pci": 0.7101939075097392,
+    "spread": 25,
+    "duration_ms": 300,
+    "active_fraction": 0.025
+   },
+   {
+    "pci": 0.5775400378465241,
+    "spread": 21,
+    "duration_ms": 300,
+    "active_fraction": 0.032627118644067796
+   },
+   {
+    "pci": 0.7695034501046858,
+    "spread": 7,
+    "duration_ms": 300,
+    "active_fraction": 0.015466101694915255
+   },
+   {
+    "pci": 0.7352585008097222,
+    "spread": 7,
+    "duration_ms": 300,
+    "active_fraction": 0.017725988700564972
+   },
+   {
+    "pci": 0.7667178198137522,
+    "spread": 10,
+    "duration_ms": 300,
+    "active_fraction": 0.015112994350282486
+   },
+   {
+    "pci": 0.8188920923159653,
+    "spread": 11,
+    "duration_ms": 300,
+    "active_fraction": 0.01751412429378531
+   },
+   {
+    "pci": 0.7921366826189772,
+    "spread": 8,
+    "duration_ms": 300,
+    "active_fraction": 0.011370056497175141
+   },
+   {
+    "pci": 0.8121717976541686,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.009392655367231639
+   }
+  ],
+  "wall_s": 53.435671961000025
+ },
+ "ループなし": {
+  "pci": 0.18620871535959765,
+  "spread": 28.8,
+  "duration_ms": 300.0,
+  "active_fraction": 0.06506885593220339,
+  "pci_sd": 0.035613427140148826,
+  "trials": [
+   {
+    "pci": 0.225044268552094,
+    "spread": 33,
+    "duration_ms": 300,
+    "active_fraction": 0.0693502824858757
+   },
+   {
+    "pci": 0.20346342289210037,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.06942090395480226
+   },
+   {
+    "pci": 0.1652633420394486,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.06984463276836159
+   },
+   {
+    "pci": 0.1722665698394817,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.07040960451977402
+   },
+   {
+    "pci": 0.2240375867426058,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.06073446327683616
+   },
+   {
+    "pci": 0.20566510551044306,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.06588983050847458
+   },
+   {
+    "pci": 0.2540894662741011,
+    "spread": 35,
+    "duration_ms": 300,
+    "active_fraction": 0.06546610169491525
+   },
+   {
+    "pci": 0.15974531497366706,
+    "spread": 33,
+    "duration_ms": 300,
+    "active_fraction": 0.08891242937853107
+   },
+   {
+    "pci": 0.18033919280072938,
+    "spread": 20,
+    "duration_ms": 300,
+    "active_fraction": 0.06186440677966102
+   },
+   {
+    "pci": 0.19839974250143633,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.0653954802259887
+   },
+   {
+    "pci": 0.20554532585276672,
+    "spread": 32,
+    "duration_ms": 300,
+    "active_fraction": 0.07097457627118645
+   },
+   {
+    "pci": 0.2522890504556092,
+    "spread": 33,
+    "duration_ms": 300,
+    "active_fraction": 0.0681497175141243
+   },
+   {
+    "pci": 0.19934009814606346,
+    "spread": 24,
+    "duration_ms": 300,
+    "active_fraction": 0.0701271186440678
+   },
+   {
+    "pci": 0.1700494117051536,
+    "spread": 23,
+    "duration_ms": 300,
+    "active_fraction": 0.04731638418079096
+   },
+   {
+    "pci": 0.21172343051504644,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.0644774011299435
+   },
+   {
+    "pci": 0.25766909023582824,
+    "spread": 32,
+    "duration_ms": 300,
+    "active_fraction": 0.059392655367231637
+   },
+   {
+    "pci": 0.15233593131920012,
+    "spread": 23,
+    "duration_ms": 300,
+    "active_fraction": 0.04731638418079096
+   },
+   {
+    "pci": 0.15414154176331124,
+    "spread": 22,
+    "duration_ms": 300,
+    "active_fraction": 0.0586864406779661
+   },
+   {
+    "pci": 0.20513925524721172,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.07245762711864406
+   },
+   {
+    "pci": 0.1788504001460865,
+    "spread": 38,
+    "duration_ms": 300,
+    "active_fraction": 0.07867231638418079
+   },
+   {
+    "pci": 0.19016845286926443,
+    "spread": 27,
+    "duration_ms": 300,
+    "active_fraction": 0.06137005649717514
+   },
+   {
+    "pci": 0.1861316837334499,
+    "spread": 28,
+    "duration_ms": 300,
+    "active_fraction": 0.06730225988700565
+   },
+   {
+    "pci": 0.1477301956819626,
+    "spread": 23,
+    "duration_ms": 300,
+    "active_fraction": 0.06391242937853107
+   },
+   {
+    "pci": 0.23670444705434282,
+    "spread": 28,
+    "duration_ms": 300,
+    "active_fraction": 0.053319209039548024
+   },
+   {
+    "pci": 0.17829317878495432,
+    "spread": 38,
+    "duration_ms": 300,
+    "active_fraction": 0.08213276836158193
+   },
+   {
+    "pci": 0.15636112433257085,
+    "spread": 23,
+    "duration_ms": 300,
+    "active_fraction": 0.044279661016949155
+   },
+   {
+    "pci": 0.14149000494633326,
+    "spread": 21,
+    "duration_ms": 300,
+    "active_fraction": 0.04583333333333333
+   },
+   {
+    "pci": 0.16070178817205868,
+    "spread": 26,
+    "duration_ms": 300,
+    "active_fraction": 0.0661723163841808
+   },
+   {
+    "pci": 0.18445528305999928,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.06956214689265537
+   },
+   {
+    "pci": 0.19197397943303446,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.06186440677966102
+   },
+   {
+    "pci": 0.12850321445816865,
+    "spread": 26,
+    "duration_ms": 300,
+    "active_fraction": 0.06942090395480226
+   },
+   {
+    "pci": 0.12721779073602954,
+    "spread": 28,
+    "duration_ms": 300,
+    "active_fraction": 0.06836158192090395
+   },
+   {
+    "pci": 0.10851141955079964,
+    "spread": 26,
+    "duration_ms": 300,
+    "active_fraction": 0.0681497175141243
+   },
+   {
+    "pci": 0.2182129306544643,
+    "spread": 26,
+    "duration_ms": 300,
+    "active_fraction": 0.0748587570621469
+   },
+   {
+    "pci": 0.15353633006640702,
+    "spread": 24,
+    "duration_ms": 300,
+    "active_fraction": 0.05586158192090396
+   },
+   {
+    "pci": 0.14967725648631663,
+    "spread": 26,
+    "duration_ms": 300,
+    "active_fraction": 0.057838983050847455
+   },
+   {
+    "pci": 0.16270628913870788,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.06504237288135593
+   },
+   {
+    "pci": 0.2233753549662427,
+    "spread": 34,
+    "duration_ms": 300,
+    "active_fraction": 0.06546610169491525
+   },
+   {
+    "pci": 0.21990063719560574,
+    "spread": 36,
+    "duration_ms": 300,
+    "active_fraction": 0.06574858757062146
+   },
+   {
+    "pci": 0.20729970555080857,
+    "spread": 37,
+    "duration_ms": 300,
+    "active_fraction": 0.07139830508474576
+   }
+  ],
+  "wall_s": 16.270739981000133
+ },
+ "舞台なし": {
+  "pci": 0.1968078863064587,
+  "spread": 28.825,
+  "duration_ms": 300.0,
+  "active_fraction": 0.03814265536723164,
+  "pci_sd": 0.03838901363267145,
+  "trials": [
+   {
+    "pci": 0.1933783310916037,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.04209039548022599
+   },
+   {
+    "pci": 0.21768598481320248,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.04180790960451977
+   },
+   {
+    "pci": 0.18207319662126314,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.04081920903954802
+   },
+   {
+    "pci": 0.1555889197757439,
+    "spread": 28,
+    "duration_ms": 300,
+    "active_fraction": 0.0403954802259887
+   },
+   {
+    "pci": 0.222999715380432,
+    "spread": 27,
+    "duration_ms": 300,
+    "active_fraction": 0.03580508474576271
+   },
+   {
+    "pci": 0.29008960327296324,
+    "spread": 35,
+    "duration_ms": 300,
+    "active_fraction": 0.0384180790960452
+   },
+   {
+    "pci": 0.23107830914424315,
+    "spread": 36,
+    "duration_ms": 300,
+    "active_fraction": 0.03954802259887006
+   },
+   {
+    "pci": 0.14596592762650507,
+    "spread": 27,
+    "duration_ms": 300,
+    "active_fraction": 0.051694915254237285
+   },
+   {
+    "pci": 0.21413032652065841,
+    "spread": 26,
+    "duration_ms": 300,
+    "active_fraction": 0.03679378531073446
+   },
+   {
+    "pci": 0.26359649004903546,
+    "spread": 43,
+    "duration_ms": 300,
+    "active_fraction": 0.037146892655367234
+   },
+   {
+    "pci": 0.13799321842159523,
+    "spread": 20,
+    "duration_ms": 300,
+    "active_fraction": 0.041031073446327684
+   },
+   {
+    "pci": 0.2235705868292226,
+    "spread": 28,
+    "duration_ms": 300,
+    "active_fraction": 0.0413135593220339
+   },
+   {
+    "pci": 0.21486295470362632,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.040536723163841805
+   },
+   {
+    "pci": 0.2590301604664684,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.027259887005649717
+   },
+   {
+    "pci": 0.21673538327416172,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.03156779661016949
+   },
+   {
+    "pci": 0.2314943557261129,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.037641242937853106
+   },
+   {
+    "pci": 0.16662680863952606,
+    "spread": 22,
+    "duration_ms": 300,
+    "active_fraction": 0.026271186440677965
+   },
+   {
+    "pci": 0.20440640531566698,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.03114406779661017
+   },
+   {
+    "pci": 0.20832206454992633,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.042231638418079094
+   },
+   {
+    "pci": 0.13620138178361002,
+    "spread": 32,
+    "duration_ms": 300,
+    "active_fraction": 0.048234463276836156
+   },
+   {
+    "pci": 0.2065353058836441,
+    "spread": 26,
+    "duration_ms": 300,
+    "active_fraction": 0.037570621468926556
+   },
+   {
+    "pci": 0.19053825490841103,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.03954802259887006
+   },
+   {
+    "pci": 0.1902197200588182,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.03742937853107345
+   },
+   {
+    "pci": 0.2690160121000877,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.03389830508474576
+   },
+   {
+    "pci": 0.155268253891269,
+    "spread": 32,
+    "duration_ms": 300,
+    "active_fraction": 0.05501412429378531
+   },
+   {
+    "pci": 0.18078072039895984,
+    "spread": 27,
+    "duration_ms": 300,
+    "active_fraction": 0.025706214689265535
+   },
+   {
+    "pci": 0.14913332156848663,
+    "spread": 19,
+    "duration_ms": 300,
+    "active_fraction": 0.025211864406779663
+   },
+   {
+    "pci": 0.192788693390483,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.03785310734463277
+   },
+   {
+    "pci": 0.1939475355313455,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.04081920903954802
+   },
+   {
+    "pci": 0.18733980098296021,
+    "spread": 22,
+    "duration_ms": 300,
+    "active_fraction": 0.037076271186440676
+   },
+   {
+    "pci": 0.14150750493729045,
+    "spread": 25,
+    "duration_ms": 300,
+    "active_fraction": 0.03968926553672317
+   },
+   {
+    "pci": 0.16553445063141178,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.03848870056497175
+   },
+   {
+    "pci": 0.12757899457787536,
+    "spread": 26,
+    "duration_ms": 300,
+    "active_fraction": 0.038771186440677965
+   },
+   {
+    "pci": 0.22016340869088713,
+    "spread": 30,
+    "duration_ms": 300,
+    "active_fraction": 0.04922316384180791
+   },
+   {
+    "pci": 0.18723868755736994,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.030649717514124295
+   },
+   {
+    "pci": 0.14443898711091063,
+    "spread": 20,
+    "duration_ms": 300,
+    "active_fraction": 0.030225988700564973
+   },
+   {
+    "pci": 0.22204628229595658,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.03693502824858757
+   },
+   {
+    "pci": 0.21994643327974664,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.03834745762711864
+   },
+   {
+    "pci": 0.22370559965908826,
+    "spread": 31,
+    "duration_ms": 300,
+    "active_fraction": 0.04032485875706215
+   },
+   {
+    "pci": 0.18875736079777944,
+    "spread": 29,
+    "duration_ms": 300,
+    "active_fraction": 0.04117231638418079
+   }
+  ],
+  "wall_s": 14.820288042999891
+ },
+ "疲れなし": {
+  "pci": 0.7380616352837615,
+  "spread": 8.575,
+  "duration_ms": 280.625,
+  "active_fraction": 0.007528248587570621,
+  "pci_sd": 0.2162570237125112,
+  "trials": [
+   {
+    "pci": 0.7542438928591453,
+    "spread": 7,
+    "duration_ms": 300,
+    "active_fraction": 0.00480225988700565
+   },
+   {
+    "pci": 0.6856279464220263,
+    "spread": 9,
+    "duration_ms": 295,
+    "active_fraction": 0.010240112994350282
+   },
+   {
+    "pci": 0.4819741230860245,
+    "spread": 13,
+    "duration_ms": 300,
+    "active_fraction": 0.018573446327683617
+   },
+   {
+    "pci": 0.8043865128815545,
+    "spread": 6,
+    "duration_ms": 300,
+    "active_fraction": 0.0044491525423728815
+   },
+   {
+    "pci": 1.0254245890229248,
+    "spread": 6,
+    "duration_ms": 285,
+    "active_fraction": 0.001694915254237288
+   },
+   {
+    "pci": 0.0,
+    "spread": 0,
+    "duration_ms": 0,
+    "active_fraction": 0.0
+   },
+   {
+    "pci": 0.6633846850870588,
+    "spread": 7,
+    "duration_ms": 300,
+    "active_fraction": 0.007415254237288136
+   },
+   {
+    "pci": 1.0394482910902376,
+    "spread": 6,
+    "duration_ms": 215,
+    "active_fraction": 0.0019774011299435027
+   },
+   {
+    "pci": 0.7536577615363932,
+    "spread": 6,
+    "duration_ms": 300,
+    "active_fraction": 0.004307909604519774
+   },
+   {
+    "pci": 0.8085684583451218,
+    "spread": 6,
+    "duration_ms": 300,
+    "active_fraction": 0.0038135593220338985
+   },
+   {
+    "pci": 0.8153217114124266,
+    "spread": 6,
+    "duration_ms": 300,
+    "active_fraction": 0.004378531073446328
+   },
+   {
+    "pci": 0.8628679932968383,
+    "spread": 7,
+    "duration_ms": 295,
+    "active_fraction": 0.00423728813559322
+   },
+   {
+    "pci": 0.7881931050697532,
+    "spread": 8,
+    "duration_ms": 300,
+    "active_fraction": 0.005861581920903955
+   },
+   {
+    "pci": 0.327779030290668,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.02401129943502825
+   },
+   {
+    "pci": 0.8039814052699457,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.00826271186440678
+   },
+   {
+    "pci": 0.6913474491316651,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.011652542372881356
+   },
+   {
+    "pci": 0.6629894395434135,
+    "spread": 9,
+    "duration_ms": 295,
+    "active_fraction": 0.0125
+   },
+   {
+    "pci": 0.8043143907721448,
+    "spread": 10,
+    "duration_ms": 295,
+    "active_fraction": 0.007909604519774011
+   },
+   {
+    "pci": 0.5120642703541521,
+    "spread": 22,
+    "duration_ms": 300,
+    "active_fraction": 0.02620056497175141
+   },
+   {
+    "pci": 0.0,
+    "spread": 0,
+    "duration_ms": 0,
+    "active_fraction": 0.0
+   },
+   {
+    "pci": 0.823601304191439,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.0057203389830508475
+   },
+   {
+    "pci": 0.8359527894586603,
+    "spread": 8,
+    "duration_ms": 295,
+    "active_fraction": 0.005155367231638418
+   },
+   {
+    "pci": 0.7932047192622035,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.008757062146892656
+   },
+   {
+    "pci": 0.89842281058712,
+    "spread": 9,
+    "duration_ms": 290,
+    "active_fraction": 0.004872881355932204
+   },
+   {
+    "pci": 0.8532980168918238,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.006567796610169491
+   },
+   {
+    "pci": 0.8332276870909232,
+    "spread": 8,
+    "duration_ms": 300,
+    "active_fraction": 0.00692090395480226
+   },
+   {
+    "pci": 0.9440281587409725,
+    "spread": 8,
+    "duration_ms": 285,
+    "active_fraction": 0.0031779661016949155
+   },
+   {
+    "pci": 0.8625835510359183,
+    "spread": 13,
+    "duration_ms": 295,
+    "active_fraction": 0.004096045197740113
+   },
+   {
+    "pci": 0.7397417414175799,
+    "spread": 7,
+    "duration_ms": 300,
+    "active_fraction": 0.00614406779661017
+   },
+   {
+    "pci": 0.8251995316748676,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.004166666666666667
+   },
+   {
+    "pci": 0.7188631025882474,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.00692090395480226
+   },
+   {
+    "pci": 0.8879814051840299,
+    "spread": 9,
+    "duration_ms": 285,
+    "active_fraction": 0.005084745762711864
+   },
+   {
+    "pci": 0.840464124703751,
+    "spread": 8,
+    "duration_ms": 300,
+    "active_fraction": 0.004519774011299435
+   },
+   {
+    "pci": 0.9238385463994496,
+    "spread": 9,
+    "duration_ms": 295,
+    "active_fraction": 0.004307909604519774
+   },
+   {
+    "pci": 0.823601304191439,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.0057203389830508475
+   },
+   {
+    "pci": 0.7125827436622346,
+    "spread": 19,
+    "duration_ms": 300,
+    "active_fraction": 0.017019774011299435
+   },
+   {
+    "pci": 0.5470507680582287,
+    "spread": 16,
+    "duration_ms": 300,
+    "active_fraction": 0.025423728813559324
+   },
+   {
+    "pci": 0.779367244130596,
+    "spread": 7,
+    "duration_ms": 300,
+    "active_fraction": 0.005437853107344633
+   },
+   {
+    "pci": 0.7278337106808066,
+    "spread": 7,
+    "duration_ms": 300,
+    "active_fraction": 0.0057203389830508475
+   },
+   {
+    "pci": 0.8660470959286696,
+    "spread": 6,
+    "duration_ms": 300,
+    "active_fraction": 0.0031073446327683617
+   }
+  ],
+  "wall_s": 57.772178924999935
+ },
+ "ゆらぎ1/3": {
+  "pci": 0.10167352395879377,
+  "spread": 14.1,
+  "duration_ms": 300.0,
+  "active_fraction": 0.06603990112994351,
+  "pci_sd": 0.027326482242679622,
+  "trials": [
+   {
+    "pci": 0.10822425596204979,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.06603107344632768
+   },
+   {
+    "pci": 0.10536824707634179,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.06610169491525424
+   },
+   {
+    "pci": 0.06961461047408579,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.07704802259887006
+   },
+   {
+    "pci": 0.09323264674226958,
+    "spread": 11,
+    "duration_ms": 300,
+    "active_fraction": 0.06172316384180791
+   },
+   {
+    "pci": 0.11474989047094927,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.05875706214689266
+   },
+   {
+    "pci": 0.13643549666486865,
+    "spread": 18,
+    "duration_ms": 300,
+    "active_fraction": 0.06949152542372881
+   },
+   {
+    "pci": 0.17258348822743902,
+    "spread": 20,
+    "duration_ms": 300,
+    "active_fraction": 0.059957627118644066
+   },
+   {
+    "pci": 0.13216850269786778,
+    "spread": 17,
+    "duration_ms": 300,
+    "active_fraction": 0.08728813559322034
+   },
+   {
+    "pci": 0.08921276483436977,
+    "spread": 12,
+    "duration_ms": 300,
+    "active_fraction": 0.06278248587570621
+   },
+   {
+    "pci": 0.1098360459901502,
+    "spread": 17,
+    "duration_ms": 300,
+    "active_fraction": 0.06468926553672316
+   },
+   {
+    "pci": 0.11169070377662065,
+    "spread": 14,
+    "duration_ms": 300,
+    "active_fraction": 0.06320621468926553
+   },
+   {
+    "pci": 0.09951700155563248,
+    "spread": 16,
+    "duration_ms": 300,
+    "active_fraction": 0.06638418079096045
+   },
+   {
+    "pci": 0.141013725060778,
+    "spread": 18,
+    "duration_ms": 300,
+    "active_fraction": 0.06278248587570621
+   },
+   {
+    "pci": 0.1326351708815067,
+    "spread": 18,
+    "duration_ms": 300,
+    "active_fraction": 0.07838983050847458
+   },
+   {
+    "pci": 0.11336745037184337,
+    "spread": 17,
+    "duration_ms": 300,
+    "active_fraction": 0.06412429378531073
+   },
+   {
+    "pci": 0.10981428230404751,
+    "spread": 13,
+    "duration_ms": 300,
+    "active_fraction": 0.06016949152542373
+   },
+   {
+    "pci": 0.08135187990786011,
+    "spread": 10,
+    "duration_ms": 300,
+    "active_fraction": 0.05021186440677966
+   },
+   {
+    "pci": 0.06586234570913968,
+    "spread": 8,
+    "duration_ms": 300,
+    "active_fraction": 0.0557909604519774
+   },
+   {
+    "pci": 0.14199874558655703,
+    "spread": 18,
+    "duration_ms": 300,
+    "active_fraction": 0.0711864406779661
+   },
+   {
+    "pci": 0.08458229770357799,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.0737994350282486
+   },
+   {
+    "pci": 0.08928545102026796,
+    "spread": 12,
+    "duration_ms": 300,
+    "active_fraction": 0.06271186440677966
+   },
+   {
+    "pci": 0.08224254362108367,
+    "spread": 15,
+    "duration_ms": 300,
+    "active_fraction": 0.07351694915254238
+   },
+   {
+    "pci": 0.08505756445251735,
+    "spread": 12,
+    "duration_ms": 300,
+    "active_fraction": 0.06115819209039548
+   },
+   {
+    "pci": 0.11516288849279384,
+    "spread": 13,
+    "duration_ms": 300,
+    "active_fraction": 0.054307909604519776
+   },
+   {
+    "pci": 0.08212347519979814,
+    "spread": 17,
+    "duration_ms": 300,
+    "active_fraction": 0.0836864406779661
+   },
+   {
+    "pci": 0.10149926116270667,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.04809322033898305
+   },
+   {
+    "pci": 0.09060357142170337,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.048375706214689264
+   },
+   {
+    "pci": 0.15350920747262412,
+    "spread": 24,
+    "duration_ms": 300,
+    "active_fraction": 0.08290960451977401
+   },
+   {
+    "pci": 0.10037306308448966,
+    "spread": 14,
+    "duration_ms": 300,
+    "active_fraction": 0.0681497175141243
+   },
+   {
+    "pci": 0.0799944660858681,
+    "spread": 11,
+    "duration_ms": 300,
+    "active_fraction": 0.0634180790960452
+   },
+   {
+    "pci": 0.10379539134710675,
+    "spread": 13,
+    "duration_ms": 300,
+    "active_fraction": 0.06504237288135593
+   },
+   {
+    "pci": 0.05994761518514933,
+    "spread": 10,
+    "duration_ms": 300,
+    "active_fraction": 0.06348870056497175
+   },
+   {
+    "pci": 0.05891089779160113,
+    "spread": 10,
+    "duration_ms": 300,
+    "active_fraction": 0.06504237288135593
+   },
+   {
+    "pci": 0.10861395224677271,
+    "spread": 17,
+    "duration_ms": 300,
+    "active_fraction": 0.08036723163841808
+   },
+   {
+    "pci": 0.06203248545977659,
+    "spread": 9,
+    "duration_ms": 300,
+    "active_fraction": 0.052824858757062144
+   },
+   {
+    "pci": 0.06555845313316809,
+    "spread": 8,
+    "duration_ms": 300,
+    "active_fraction": 0.05614406779661017
+   },
+   {
+    "pci": 0.062115789207259575,
+    "spread": 12,
+    "duration_ms": 300,
+    "active_fraction": 0.07711864406779662
+   },
+   {
+    "pci": 0.11634786632305119,
+    "spread": 14,
+    "duration_ms": 300,
+    "active_fraction": 0.06186440677966102
+   },
+   {
+    "pci": 0.14321364152701455,
+    "spread": 19,
+    "duration_ms": 300,
+    "active_fraction": 0.08361581920903954
+   },
+   {
+    "pci": 0.09329382211904354,
+    "spread": 14,
+    "duration_ms": 300,
+    "active_fraction": 0.06984463276836159
+   }
+  ],
+  "wall_s": 11.519613568000068
+ }
+}
