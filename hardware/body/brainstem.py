@@ -56,7 +56,10 @@ class Brainstem:
     PAN_LIMIT = 70.0      # 首を振ってよい範囲 [deg]
     PAN_SPEED = 80.0      # 首の集団が最大に発火したときの回る速さ [deg/s]
 
-    def __init__(self, sw: Switches | None = None, seed: int = 0, sc_gain: float = 9.0) -> None:
+    def __init__(self, sw: Switches | None = None, seed: int = 0, sc_gain: float = 9.0,
+                 extra_inputs: dict[str, int] | None = None, extend=None) -> None:
+        """extra_inputs と extend は、上の階（body/mind.py）が入力と集団を足すための口。
+        extend(circuit, self) は build() の直前に呼ばれる。"""
         self.sw = sw or Switches()
         self.rng = np.random.default_rng(seed)
         self.retina = RetinaEncoder(32, 24, rng=self.rng)
@@ -68,7 +71,7 @@ class Brainstem:
         self.bump = (False, False)
         c = Circuit({"sonar": self.sonar.n, "sonar_body": self.sonar_body.n, "retina": self.retina.n,
                      "cochlea": self.cochlea.n, "proprio": 2 * self.n_prop,
-                     "bumper": 2 * self.n_bump}, rng=self.rng)
+                     "bumper": 2 * self.n_bump, **(extra_inputs or {})}, rng=self.rng)
         lif = dict(noise=1.0)
         # ---- 首振りのリズム（CPG） ----
         cpg = dict(noise=1.5, a_inc=0.3, tau_a=1500.0)
@@ -147,6 +150,8 @@ class Brainstem:
             c.connect("驚き", "前進", -4.0)
         if self.sw.efference_copy:
             c.connect("前進", "驚き", -1.5)   # 自分で動いているときの音には驚かない
+        if extend is not None:
+            extend(c, self)
         c.build()
         self.c = c
         self.neck = MotorDecoder(N, max_rate_hz=80.0)
@@ -159,6 +164,8 @@ class Brainstem:
         self._last_pan = 0.0
         self.head_rate = 0.0
         self.gate_k = 0.1    # 回る速さ 1 deg/s あたりの上丘への抑制 [mV]
+        self.sc_bias = 0.0   # 上の階から上丘への足し引き [mV]（怖いときに目をそらす、など）
+        self.steer_bias = 0.0
         self.u_neck = 0.0
         self.u_l = self.u_r = 0.0
         self.p_prop = np.zeros(2 * self.n_prop, dtype=np.float32)
@@ -189,7 +196,7 @@ class Brainstem:
         self.bump = (bool(left), bool(right))
 
     # ---- 1ms 進める ----
-    def step(self, dt_s: float = 0.001) -> np.ndarray:
+    def step(self, dt_s: float = 0.001, extra_in: dict[str, np.ndarray] | None = None) -> np.ndarray:
         # 前庭感覚：首と体がどれだけの速さで回っているか [deg/s]。回っている間は景色が流れるので
         # 上丘を抑える（「目を動かしている間は見えにくい」サッカード抑制と同じ考え）
         pan_rate = (self.pan_servo.angle - self._last_pan) / dt_s
@@ -197,7 +204,9 @@ class Brainstem:
         body_rate = np.rad2deg((self.right.speed - self.left.speed) * 0.41 / 0.10)
         self.head_rate = 0.9 * self.head_rate + 0.1 * abs(pan_rate + body_rate)
         if self.sw.vestibular_gate:
-            self.c.extra_drive["上丘"] = -self.head_rate * self.gate_k
+            self.c.extra_drive["上丘"] = -self.head_rate * self.gate_k + self.sc_bias
+        elif self.sc_bias:
+            self.c.extra_drive["上丘"] = self.sc_bias
         ang = self.pan_servo.angle / self.PAN_LIMIT
         self.p_prop[: self.n_prop] = np.clip(ang, 0, 1) * 0.15     # 首が左ほど「左」細胞が発火
         self.p_prop[self.n_prop:] = np.clip(-ang, 0, 1) * 0.15
@@ -206,7 +215,7 @@ class Brainstem:
         bump = self.rng.random(pb.size) < pb
         s = self.c.step({"sonar": self.sonar.step(), "sonar_body": self.sonar_body.step(), "retina": self.retina.step(),
                          "cochlea": self.cochlea.step(), "proprio": prop,
-                         "bumper": bump})
+                         "bumper": bump, **(extra_in or {})})
         g = lambda name: self.c.get(name, s)  # noqa: E731
         self.u_neck = self.neck.step(g("首左"), g("首右"))
         # 神経積分器：首の命令（速さ）を足し合わせて目標角度にする
@@ -216,6 +225,9 @@ class Brainstem:
         fwd, tl, tr, back = g("前進"), g("曲がる左"), g("曲がる右"), g("下がる")
         self.u_l = self.wheel_l.step(np.concatenate([fwd, tr]), np.concatenate([tl, back]))
         self.u_r = self.wheel_r.step(np.concatenate([fwd, tl]), np.concatenate([tr, back]))
+        if self.steer_bias:   # 上の階からの「こっちへ行きたい」（左が正）。運動ニューロンで足し合わさる
+            self.u_l = float(np.clip(self.u_l - self.steer_bias, -1, 1))
+            self.u_r = float(np.clip(self.u_r + self.steer_bias, -1, 1))
         if not self.sw.wheels:
             self.u_l = self.u_r = 0.0
         self.left.command(self.u_l, dt_s)

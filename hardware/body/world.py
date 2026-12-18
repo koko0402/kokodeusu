@@ -7,6 +7,9 @@
   ・バンパー：前の左右にマイクロスイッチ（超音波は首の向きしか見えないので、横からぶつかったとき用）
   ・マイク：16kHz。人の声（の代わりの音）と、車輪サーボの「ウィーン」という自分の音
   ・部屋：3m 四方の壁と箱。部屋の中を「人」が歩き回り、ときどき声を出す
+  ・色つきの物（体験の実験用）：「硬い物」はぶつかるとバンパーが押される（痛い）。
+    「柔らかい物」はバンパーを押すほどの力がかからず、前の感圧センサーだけが反応する（心地よい）。
+    どちらの色を硬くするかは color_kind で入れ替えられる
 
 座標は m、角度はラジアン（左回りが正）。描画は numpy だけで行う（光線を飛ばす方式）。
 """
@@ -24,6 +27,8 @@ FS90R_RPM = 130.0        # FS90R の最高回転数（秋月の仕様）
 V_MAX = FS90R_RPM / 60.0 * np.pi * WHEEL_DIAM  # 約 0.41 m/s
 ROBOT_R = 0.08           # ロボットの半径 [m]（ぶつかり判定に使う）
 CAM_FOV = np.deg2rad(66.0)
+COLOR_RGB = {"red": (200.0, 45.0, 40.0), "blue": (40.0, 70.0, 210.0)}
+LUMA = np.array([0.299, 0.587, 0.114])
 SONAR_CONE = np.deg2rad(15.0)
 
 
@@ -54,7 +59,8 @@ class RobotState:
 
 class World:
     def __init__(self, seed: int = 0, size: float = 3.0, n_boxes: int = 5,
-                 with_person: bool = True, cam_w: int = 64, cam_h: int = 48) -> None:
+                 with_person: bool = True, cam_w: int = 64, cam_h: int = 48,
+                 n_colored: int = 0, color_kind: dict | None = None) -> None:
         self.rng = np.random.default_rng(seed)
         self.size = size
         self.cam_w, self.cam_h = cam_w, cam_h
@@ -77,8 +83,38 @@ class World:
             segs += [(x0, y0, x0 + w, y0), (x0 + w, y0, x0 + w, y0 + h),
                      (x0 + w, y0 + h, x0, y0 + h), (x0, y0 + h, x0, y0)]
             shade += [c, c * 0.85, c, c * 0.85]
+        rgb = [(v, v, v) for v in shade]
+        self.box_kind = ["gray"] * len(self.boxes)
+        self.box_color = ["gray"] * len(self.boxes)
+        self.color_kind = color_kind or {"red": "hard", "blue": "soft"}
+        if n_colored:
+            colors = [c for _ in range(n_colored) for c in ("red", "blue")]
+            for col in colors:
+                for _ in range(500):
+                    w = float(self.rng.uniform(0.18, 0.26))
+                    x0, y0 = self.rng.uniform(0.35, s - 0.35 - w, 2)
+                    if x0 < 0.9 and y0 < 0.9:
+                        continue
+                    if any(not (x0 > b[2] + 0.35 or x0 + w < b[0] - 0.35 or y0 > b[3] + 0.35 or y0 + w < b[1] - 0.35)
+                           for b in self.boxes):
+                        continue
+                    self.boxes.append((x0, y0, x0 + w, y0 + w))
+                    self.box_kind.append(self.color_kind[col])
+                    self.box_color.append(col)
+                    c = COLOR_RGB[col]
+                    segs += [(x0, y0, x0 + w, y0), (x0 + w, y0, x0 + w, y0 + w),
+                             (x0 + w, y0 + w, x0, y0 + w), (x0, y0 + w, x0, y0)]
+                    for f in (1.0, 0.85, 1.0, 0.85):
+                        rgb.append(tuple(v * f for v in c))
+                        shade.append(float(np.dot(c, LUMA)) * f)
+                    break
         self.segs = np.array(segs, dtype=np.float64)
         self.shade = np.array(shade, dtype=np.float64)
+        self.rgb = np.array(rgb, dtype=np.float64)
+        self.contacts = {"wall": 0, "gray": 0, "hard": 0, "soft": 0}
+        self.contact_kind: str | None = None
+        self.soft_cool = np.zeros(len(self.boxes))   # 柔らかい物ごとの「ごほうび」の休み時間 [s]
+        self.soft_left = 0.0
         self.robot = RobotState()
         self.person = None
         if with_person:
@@ -87,6 +123,19 @@ class World:
                                  f0=float(self.rng.uniform(150, 250)))
         self.t = 0.0
         self.audio_phase = 0.0
+
+    def add_box(self, x0: float, y0: float, w: float, color: str) -> None:
+        """色つきの箱を1つ置く（テスト用）。硬いか柔らかいかは color_kind に従う。"""
+        self.boxes.append((x0, y0, x0 + w, y0 + w))
+        self.box_kind.append(self.color_kind[color])
+        self.box_color.append(color)
+        c = COLOR_RGB[color]
+        segs = [(x0, y0, x0 + w, y0), (x0 + w, y0, x0 + w, y0 + w), (x0 + w, y0 + w, x0, y0 + w), (x0, y0 + w, x0, y0)]
+        rgb = [tuple(v * f for v in c) for f in (1.0, 0.85, 1.0, 0.85)]
+        self.segs = np.vstack([self.segs, np.array(segs)])
+        self.rgb = np.vstack([self.rgb, np.array(rgb)])
+        self.shade = np.concatenate([self.shade, [float(np.dot(c, LUMA)) * f for f in (1.0, 0.85, 1.0, 0.85)]])
+        self.soft_cool = np.append(self.soft_cool, 0.0)
 
     # ---------- 部屋の形 ----------
     def _inside_box(self, x: float, y: float, margin: float) -> bool:
@@ -116,6 +165,7 @@ class World:
         t = np.where(ok, t, np.inf)
         k = np.argmin(t, axis=1)
         dist = t[np.arange(ang.size), k]
+        self._last_seg = k
         bright = self.shade[k].copy()
         if with_person and self.person is not None:
             p = self.person
@@ -126,6 +176,7 @@ class World:
             tp = np.where(disc >= 0, -b - np.sqrt(np.maximum(disc, 0)), np.inf)
             tp = np.where(tp > 1e-6, tp, np.inf)
             hit = tp < dist
+            self._last_seg = np.where(hit, -1, k)
             dist = np.where(hit, tp, dist)
             bright = np.where(hit, 235.0, bright)
         return dist, bright
@@ -170,6 +221,28 @@ class World:
         img += self.rng.normal(0, 2.0, img.shape)            # カメラのノイズ
         return np.clip(img, 0, 255).astype(np.uint8)
 
+    def camera_rgb(self) -> np.ndarray:
+        """首の向きに 64×48 のカラー画像を描く（uint8, 高さ×幅×3）。picamera2 の RGB888 と同じ並び。"""
+        r = self.robot
+        w, h = self.cam_w, self.cam_h
+        rel = np.linspace(CAM_FOV / 2, -CAM_FOV / 2, w)
+        ang = self.head_angle() + rel
+        hx, hy = r.x + 0.04 * np.cos(r.th), r.y + 0.04 * np.sin(r.th)
+        d, _ = self._ray(hx, hy, ang)
+        k = self._last_seg
+        col = np.where(k[:, None] >= 0, self.rgb[np.maximum(k, 0)], 235.0)   # 人は明るい灰色
+        d = d * np.cos(rel)
+        f = (h / 2) / np.tan(np.deg2rad(41.0) / 2)
+        top = np.clip(h / 2 - f * 0.30 / np.maximum(d, 1e-3), 0, h)
+        bot = np.clip(h / 2 + f * 0.08 / np.maximum(d, 1e-3), 0, h)
+        rows = np.arange(h)[:, None]
+        img = np.where(rows < h / 2, 175.0, 60.0)[:, :, None] * np.ones((1, w, 3))
+        obj = (rows >= top[None, :]) & (rows < bot[None, :])
+        lit = col / (1.0 + 0.15 * d)[:, None]
+        img = np.where(obj[:, :, None], lit[None, :, :], img)
+        img += self.rng.normal(0, 2.0, img.shape)
+        return np.clip(img, 0, 255).astype(np.uint8)
+
     def microphone(self, n: int = 256, fs: int = 16000) -> np.ndarray:
         """16ms ぶんの音。人の声（倍音のある音）＋車輪の音＋背景のざわざわ。"""
         t = (np.arange(n) + self.audio_phase) / fs
@@ -196,12 +269,44 @@ class World:
         p = self.person
         return p is not None and np.hypot(p.x - x, p.y - y) < p.r + ROBOT_R
 
-    def _solid(self, x: float, y: float) -> bool:
+    def _box_at(self, x: float, y: float, margin: float) -> int:
+        for i, b in enumerate(self.boxes):
+            if b[0] - margin < x < b[2] + margin and b[1] - margin < y < b[3] + margin:
+                return i
+        return -1
+
+    def _solid(self, x: float, y: float, hard_only: bool = False) -> bool:
         s = self.size
-        if x <= 0 or y <= 0 or x >= s or y >= s or self._inside_box(x, y, 0.0):
+        if x <= 0 or y <= 0 or x >= s or y >= s:
+            return True
+        i = self._box_at(x, y, 0.0)
+        if i >= 0 and not (hard_only and self.box_kind[i] == "soft"):
             return True
         p = self.person
         return p is not None and np.hypot(p.x - x, p.y - y) < p.r
+
+    def _front_box(self) -> int:
+        r = self.robot
+        for a in (0.0, 0.3, -0.3, 0.6, -0.6):   # 前の感圧センサーの幅（左右 約35°まで）
+            i = self._box_at(r.x + (ROBOT_R + 0.02) * np.cos(r.th + a),
+                             r.y + (ROBOT_R + 0.02) * np.sin(r.th + a), 0.0)
+            if i >= 0:
+                return i
+        return -1
+
+    def soft_touch(self) -> bool:
+        """前に付けた感圧センサー（柔らかい物に触れたとき）。
+
+        同じ物から続けて「心地よい」は来ない：1回 1.5 秒まで、その物は 15 秒お休み
+        （なでられ続けると慣れる、の代わり。実機では人がごほうびボタンを押す運用でもよい）。
+        """
+        i = self._front_box()
+        if i < 0 or self.box_kind[i] != "soft":
+            return False                       # 離れたらすぐ止む
+        if self.soft_cool[i] <= 0:
+            self.soft_left = 1.5
+            self.soft_cool[i] = 16.5
+        return self.soft_left > 0
 
     def bumpers(self) -> tuple[bool, bool]:
         """前の左右に付けたマイクロスイッチ（バンパー）。何かに押されていれば True。"""
@@ -212,7 +317,7 @@ class World:
             for a in (side * 0.4, side, side * 1.6, side * 2.2):   # 左右それぞれ 14°〜76° を見張る
                 px = r.x + (ROBOT_R + 0.012) * np.cos(r.th + a)
                 py = r.y + (ROBOT_R + 0.012) * np.sin(r.th + a)
-                ok |= self._solid(px, py)
+                ok |= self._solid(px, py, hard_only=True)   # 柔らかい物ではスイッチは押されない
             out.append(bool(ok))
         return out[0], out[1]
 
@@ -231,6 +336,9 @@ class World:
         if self._hits(nx, ny):
             if not r.touching:
                 r.collisions += 1
+                i = self._box_at(nx, ny, ROBOT_R)
+                self.contact_kind = "wall" if i < 0 else self.box_kind[i]
+                self.contacts[self.contact_kind] = self.contacts.get(self.contact_kind, 0) + 1
             r.touching = True
             r.th = nth                 # その場で向きは変えられる
             # 壁にこすれながら滑る（x だけ・y だけ動けるなら動く。本物の車輪も少し滑る）
@@ -240,7 +348,10 @@ class World:
                 r.y = r.y + 0.5 * (ny - r.y)
         else:
             r.touching = False
+            self.contact_kind = None
             r.x, r.y, r.th = nx, ny, nth
+        self.soft_cool -= dt
+        self.soft_left -= dt
         r.path.append((r.x, r.y))
         p = self.person
         if p is not None:

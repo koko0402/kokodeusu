@@ -102,6 +102,42 @@ def test_link_loopback():
     assert res["steps"] >= 1500, "2秒ぶん（2000 ステップ）のうち大半は回るはず"
 
 
+def test_color_world_and_touch():
+    from body.mind import ColorEncoder
+    from body.world import World
+    w = World(seed=0, size=2.2, n_boxes=0, with_person=False)
+    w.robot.x, w.robot.y, w.robot.th = 0.5, 1.1, 0.0
+    w.add_box(0.9, 1.15, 0.2, "red")          # 少し左に赤い箱
+    enc = ColorEncoder(np.random.default_rng(0))
+    enc.update(w.camera_rgb())
+    assert enc.frac[0, :4].sum() > enc.frac[0, 4:].sum(), "赤は画面の左側に見えるはず"
+    assert enc.frac[1].sum() == 0, "青い物はない"
+    # 硬い赤に押しつける → バンパー（痛い）。柔らかい青 → 感圧センサーだけ
+    w2 = World(seed=0, size=2.2, n_boxes=0, with_person=False)
+    w2.add_box(0.6, 0.4, 0.2, "red")
+    w2.add_box(1.4, 0.4, 0.2, "blue")
+    w2.robot.x, w2.robot.y, w2.robot.th = 0.6 - 0.085, 0.5, 0.0
+    assert any(w2.bumpers()) and not w2.soft_touch()
+    w2.robot.x = 1.4 - 0.085
+    assert not any(w2.bumpers()) and w2.soft_touch()
+
+
+def test_mind_learns_red_pain():
+    from body.mind import Mind
+    m = Mind(seed=0)
+    rgb = np.zeros((48, 64, 3), np.uint8)
+    rgb[:, 16:48] = (200, 45, 40)              # 真ん中に赤
+    m.see(rgb)
+    m.ping(10.0)
+    for _ in range(1500):                     # 赤を見ながら 1.5 秒痛い
+        m.touch(True, True, False)
+        m.step()
+    A = m.th.concept_assoc()
+    ci = m.ci
+    assert A[ci["赤"], ci["痛い"]] > 3 * A[ci["青"], ci["痛い"]] + 1.0, A
+    assert A[ci["赤"], ci["痛い"]] > A[ci["赤"], ci["うれしい"]] + 1.0, A
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

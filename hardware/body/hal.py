@@ -89,9 +89,11 @@ class PiBody:
     TRIG, ECHO = 23, 24              # 首の HC-SR04（ECHO は抵抗で 5V→3.3V に下げてから）
     TRIG2, ECHO2 = 16, 20            # 車体の前の HC-SR04（同じく抵抗を入れる）
     BUMP_L, BUMP_R = 5, 6            # バンパー（左・右）
+    REWARD = 26                      # ごほうびボタン（実験C用。人が押す。配線図にはまだ描いていない）
     CH = {"pan": 0, "left": 1, "right": 2}  # PCA9685 のチャンネル
 
-    def __init__(self, cam_size=(320, 240), fs: int = 16000, audio_device=None) -> None:
+    def __init__(self, cam_size=(320, 240), fs: int = 16000, audio_device=None, color: bool = False) -> None:
+        """color=True でカメラをカラーにする（body/mind.py の色の細胞を使うとき）。"""
         from adafruit_servokit import ServoKit   # PCA9685（I2C アドレス 0x40）
         from gpiozero import Button, DistanceSensor
         from picamera2 import Picamera2
@@ -108,8 +110,13 @@ class PiBody:
         self.bump_l = Button(self.BUMP_L, pull_up=True, bounce_time=0.01)
         self.bump_r = Button(self.BUMP_R, pull_up=True, bounce_time=0.01)
         self.cam = Picamera2()
-        cfg = self.cam.create_video_configuration(main={"size": cam_size, "format": "YUV420"},
+        self.color = color
+        fmt = "RGB888" if color else "YUV420"
+        cfg = self.cam.create_video_configuration(main={"size": cam_size, "format": fmt},
                                                   controls={"FrameRate": 30})
+        # 実験C：柔らかい物に触れたことを知らせる「ごほうびボタン」。安い部品で柔らかい・硬いを
+        # 見分けるのは難しいので、最初は人が見ていて、青い物に触れたらボタンを押す運用にする
+        self.reward = Button(self.REWARD, pull_up=True, bounce_time=0.01)
         self.cam.configure(cfg)
         self.cam.start()
         self.cam_h = cam_size[1]
@@ -124,8 +131,12 @@ class PiBody:
 
     def _cam_loop(self) -> None:
         while not self._stop.is_set():
-            yuv = self.cam.capture_array("main")
-            self._q.put(("frame", yuv[: self.cam_h]))   # Y（明るさ）の面だけ使う
+            img = self.cam.capture_array("main")
+            if self.color:
+                # picamera2 の "RGB888" は、配列では B, G, R の順に並ぶ（公式マニュアルの記載）
+                self._q.put(("frame_rgb", np.ascontiguousarray(img[..., :3][..., ::-1])))
+            else:
+                self._q.put(("frame", img[: self.cam_h]))   # Y（明るさ）の面だけ使う
 
     def _sonar_loop(self) -> None:
         # 2個を 30ms ずらして交互に測る（同時に鳴らすと互いの音を拾う）
@@ -136,7 +147,8 @@ class PiBody:
                 time.sleep(0.03)
 
     def poll(self) -> dict:
-        out: dict = {"audio": [], "bumper": (self.bump_l.is_pressed, self.bump_r.is_pressed)}
+        out: dict = {"audio": [], "bumper": (self.bump_l.is_pressed, self.bump_r.is_pressed),
+                     "soft": self.reward.is_pressed}
         while True:
             try:
                 k, v = self._q.get_nowait()
