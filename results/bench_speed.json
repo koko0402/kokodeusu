@@ -1,0 +1,68 @@
+{
+ "machine": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39",
+ "rows": [
+  {
+   "neurons": 1000,
+   "out_per_neuron": 100,
+   "wall_s_per_sim_s": 0.05124631699999327,
+   "realtime": true,
+   "mean_rate_hz": 47.877
+  },
+  {
+   "neurons": 3000,
+   "out_per_neuron": 100,
+   "wall_s_per_sim_s": 0.11647506100000271,
+   "realtime": true,
+   "mean_rate_hz": 46.98133333333333
+  },
+  {
+   "neurons": 10000,
+   "out_per_neuron": 100,
+   "wall_s_per_sim_s": 0.47713863399999923,
+   "realtime": true,
+   "mean_rate_hz": 48.9846
+  },
+  {
+   "neurons": 30000,
+   "out_per_neuron": 100,
+   "wall_s_per_sim_s": 1.4983868859999916,
+   "realtime": false,
+   "mean_rate_hz": 48.66983333333334
+  },
+  {
+   "neurons": 100000,
+   "out_per_neuron": 100,
+   "wall_s_per_sim_s": 5.474167785000006,
+   "realtime": false,
+   "mean_rate_hz": 48.87077
+  },
+  {
+   "neurons": 1000,
+   "out_per_neuron": 1000,
+   "wall_s_per_sim_s": 0.13311433900000225,
+   "realtime": true,
+   "mean_rate_hz": 48.072
+  },
+  {
+   "neurons": 3000,
+   "out_per_neuron": 1000,
+   "wall_s_per_sim_s": 0.5252986720000052,
+   "realtime": true,
+   "mean_rate_hz": 47.74666666666667
+  },
+  {
+   "neurons": 10000,
+   "out_per_neuron": 1000,
+   "wall_s_per_sim_s": 2.0806091150000015,
+   "realtime": false,
+   "mean_rate_hz": 47.7743
+  },
+  {
+   "neurons": 30000,
+   "out_per_neuron": 1000,
+   "wall_s_per_sim_s": 7.895580606999985,
+   "realtime": false,
+   "mean_rate_hz": 47.9266
+  }
+ ]
+}
