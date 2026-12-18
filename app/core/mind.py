@@ -42,7 +42,7 @@ for p in (str(ROOT), str(APP)):
         sys.path.insert(0, p)
 
 from amadeus import corpus  # noqa: E402
-from amadeus.brain import Brain  # noqa: E402
+from amadeus.brain import Brain, BrainConfig  # noqa: E402
 from amadeus.emotion import Affect, Temperament  # noqa: E402
 from amadeus.tokenizer import join, tokenize  # noqa: E402
 from brain.core.thinker import Thinker, ThinkerConfig  # noqa: E402
@@ -60,6 +60,8 @@ HEAR_SUPPRESS = 6.0    # 最初の100ms、ほかの概念の舞台から引く�
 
 # 考え → 返事：いま燃えている概念の言葉ほど、文脈からの入力が強く効く（tools/thought_reply_test.py）
 THOUGHT_GAIN = 1.5
+LANG_N = 4500          # ことばの回路のニューロン数（3,000 だと覚えられる言葉が約250語で、会話だけでほぼ満杯だった）
+INNER_BIAS_MV = 6.0    # 独り言を話すときの「話そうとする構え」[mV]
 
 # 作業記憶（聞いた話題を数秒覚えておく）。tools/wm_test.py で決めた値
 WM_GAIN = 12.0         # 話題に近い概念の「皮質 → 舞台」の通りやすさをどれだけ上げるか
@@ -209,9 +211,10 @@ class Mind:
             for p in (self.lang_path, self.assoc_path, self.inner_path, self.chat_path):
                 p.unlink(missing_ok=True)
             shutil.copy(EXPERIENCES, self.exp_path)
-            self.brain = Brain()
+            self.brain = Brain(BrainConfig(n=LANG_N))
             self.affect = Affect(temperament=Temperament.born())
             self.meta = {"name": name or "アマデウス", "born": time.strftime("%Y-%m-%d %H:%M"),
+                         "inner": "shared",
                          "settings": self.settings.to_dict()}
             self.messages.clear()
             self.thoughts.clear()
@@ -577,15 +580,26 @@ class Mind:
         self._update_assoc()
         self.th_ready = True
         self.bus.publish("graph", self.graph())
-        if self.inner is None:
+        if not self.inner_ready:
             self.learn_sentences()
+
+    @property
+    def shared_inner(self) -> bool:
+        """独り言を会話と同じことばの回路で話す個体か（2026-12-18 以降に生まれた個体）。"""
+        return self.meta.get("inner") == "shared"
+
+    @property
+    def inner_ready(self) -> bool:
+        return bool(self.meta.get("sentences")) if self.shared_inner else self.inner is not None
 
     # ---- 独り言の文 -----------------------------------------------------------
     def learn_sentences(self, reps: int = 5) -> str:
-        """経験で一緒に出てきた「もの」と「ようす」から「猫 は かわいい。」の文を作り、独り言の回路に聞かせる。
+        """経験で一緒に出てきた「もの」と「ようす」から「猫 は かわいい。」の文を作り、ことばの回路に覚えさせる。
 
-        会話の回路とは別の回路にしている。同じ回路に教えると、ふつうの会話が 64% → 44% に崩れたため
-        （app/tools/mixed_sentence_test.py。脳では同じ言語野のはずなので、ここは簡略化）。
+        新しい個体では、会話と同じ回路に「語順だけ」を覚えさせる（文脈とは結びつけない）。
+        合図を文脈にして教えると、その合図がほかの文脈の結合の取り分を独り占めし、
+        会話の返事の最初や最後が抜けるようになったため（app/tools/mixed_sentence_test.py）。
+        古い個体（回路が 3,000 個）は言葉の空きがないので、別の独り言の回路に覚えさせる。
         """
         if "inner" in self.jobs:
             return "いま独り言の文を覚えています"
@@ -593,6 +607,23 @@ class Mind:
         if not pairs:
             return "経験の中に「もの」と「ようす」の組が見つかりませんでした"
         job = self.jobs["inner"] = Job("inner", "独り言の文を覚えています", 0, len(pairs) * reps)
+
+        def work_shared():
+            try:
+                for _ in range(reps):
+                    for i in self.brain.rng.permutation(len(pairs)):
+                        if self.stop.is_set():
+                            return
+                        n, a = pairs[i]
+                        with self.lang_lock:
+                            self.brain.learn_sequence(sentence(n, a))
+                        job.done += 1
+                        time.sleep(0.001)
+                self.meta["sentences"] = len(pairs)
+                self.save()
+                self._event("inner", f"独り言の文を {len(pairs)} 組覚えました（{time.time() - job.started:.0f}秒）")
+            finally:
+                self.jobs.pop("inner", None)
 
         def work():
             try:
@@ -611,7 +642,7 @@ class Mind:
                 self._event("inner", f"独り言の文を {len(pairs)} 組覚えました（{time.time() - job.started:.0f}秒）")
             finally:
                 self.jobs.pop("inner", None)
-        threading.Thread(target=work, daemon=True).start()
+        threading.Thread(target=work_shared if self.shared_inner else work, daemon=True).start()
         return "独り言の文を覚え始めました"
 
     def inner_sentence(self, concepts: list[str]) -> list[str] | None:
@@ -621,13 +652,20 @@ class Mind:
         順番の結合（もの → は → ようす）に、考えによる増幅を掛けて「ようす」を選ぶ。
         言い始めまで回路に選ばせる方式は、最初の一語で全部の言葉が同点になり、うまくいかなかった。
         """
-        if self.inner is None:
+        if not self.inner_ready:
             return None
-        nouns = [c for c in concepts if c in NOUNS and c in self.inner.assembly]
+        b = self.brain if self.shared_inner else self.inner
+        nouns = [c for c in concepts if c in NOUNS and c in b.assembly]
         if not nouns or not any(c in ADJECTIVES for c in concepts):
             return None
-        words, _ = self.inner.respond([CUE], thought=self.inner.thought_gain(concepts, THOUGHT_GAIN),
-                                      thought_mode="sequence", prefix=[nouns[0]])
+        if self.shared_inner:
+            # 聞いたことの文脈は使わず、語順と考えだけで話す。語順の結合だけではしきい値に届かないので、
+            # 全体を少しだけ持ち上げる（話そうとする構え）
+            words, _ = b.respond([], thought=b.thought_gain(concepts, THOUGHT_GAIN), thought_mode="sequence",
+                                 prefix=[nouns[0]], context=False, bias_mv=INNER_BIAS_MV)
+        else:
+            words, _ = b.respond([CUE], thought=b.thought_gain(concepts, THOUGHT_GAIN),
+                                 thought_mode="sequence", prefix=[nouns[0]])
         if len(words) == 3 and words[1] == "は" and words[2].rstrip("。") in ADJECTIVES:
             return words
         return None
@@ -770,7 +808,7 @@ class Mind:
             "affect": snap, "urge": round(self.urge(), 3), "sleeping": self.sleeping,
             "waiting_reply": self.initiative_at is not None,
             "jobs": [j.to_dict() for j in self.jobs.values()],
-            "thinker_ready": self.th_ready, "inner_ready": self.inner is not None, "speed": round(self.speed, 2),
+            "thinker_ready": self.th_ready, "inner_ready": self.inner_ready, "speed": round(self.speed, 2),
             "settings": self.settings.to_dict(),
         }
 

@@ -42,7 +42,7 @@ def measure(b, talk, th):
     return round(float(np.mean(normal)), 3), round(float(np.mean(one)), 3)
 
 
-def run(seed: int) -> dict:
+def run(seed: int, method: str, n: int = 3000, bias: float = 0.0) -> dict:
     rng = np.random.default_rng(seed)
     talk = [(h, r, (e[0] if e else None)) for h, r, *e in corpus.load(APP / "data" / "first_words.txt")]
     th = [(h, r, None) for h, r, *_ in corpus.load(APP / "data" / "thoughts.txt")]
@@ -51,13 +51,27 @@ def run(seed: int) -> dict:
     n_train = int(len(pairs) * 0.7)
     train = [pairs[i] for i in order[:n_train]]
     test = [pairs[i] for i in order[n_train:]]
-    b = Brain(BrainConfig(seed=seed))
+    b = Brain(BrainConfig(seed=seed, n=n))
     teach(b, talk + th, rng)
     before = measure(b, talk, th)
-    teach(b, [([CUE], sentence(n, a), None) for n, a in train], rng)
+    if method == "sequence":
+        # 文脈と結びつけず、ことばの並びだけを覚える
+        for _ in range(5):
+            for i in rng.permutation(len(train)):
+                n, a = train[i]
+                b.learn_sequence(sentence(n, a))
+        outs = [b.respond([], thought=b.thought_gain([n, a], 1.5), thought_mode="sequence", prefix=[n],
+                          context=False, bias_mv=bias)[0] for n, a in test]
+    else:
+        # 合図「<思う>」を文脈にして、ふつうの会話と同じように教える
+        # （cue_noend：「終わり」だけは合図と結びつけない）
+        for _ in range(5):
+            for i in rng.permutation(len(train)):
+                n, a = train[i]
+                b.teach([CUE], sentence(n, a), store=False, end_context=(method != "cue_noend"))
+        outs = [b.respond([CUE], thought=b.thought_gain([n, a], 1.5), thought_mode="sequence", prefix=[n])[0]
+                for n, a in test]
     after = measure(b, talk, th)
-    outs = [b.respond([CUE], thought=b.thought_gain([n, a], 1.5), thought_mode="sequence", prefix=[n])[0]
-            for n, a in test]
     novel = round(float(np.mean([o == sentence(n, a) for o, (n, a) in zip(outs, test)])), 3)
     res = {"ふつうの会話（前→後）": [before[0], after[0]], "考え→1語（前→後）": [before[1], after[1]],
            "独り言・聞かせていない組": novel}
@@ -68,8 +82,11 @@ def run(seed: int) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    ap.add_argument("--method", default="sequence", help="sequence：並びだけ覚える / cue：合図を文脈にして教える / cue_noend：合図を文脈にし、「終わり」だけは結びつけない")
+    ap.add_argument("--n", type=int, default=3000, help="ことばの回路のニューロン数")
+    ap.add_argument("--bias", type=float, default=0.0, help="独り言のときの「話そうとする構え」[mV]")
     a = ap.parse_args()
-    print(json.dumps({s: run(s) for s in a.seeds}, ensure_ascii=False, indent=2))
+    print(json.dumps({s: run(s, a.method, a.n, a.bias) for s in a.seeds}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

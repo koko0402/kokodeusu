@@ -112,6 +112,7 @@ class Brain:
         self.ctx_drive = np.zeros(n)
         self.ctx_t = 0.0
         self.gain = None
+        self.bias_mv = 0.0  # 話そうとする構え [mV]（独り言のときだけ）
         self.tgain = None   # 考えによる増幅（順番の結合の入力に掛ける。thought_mode='sequence' のとき）
 
     def _ensure(self, token: str) -> np.ndarray:
@@ -143,6 +144,8 @@ class Brain:
         self.vc[spk_c] = 0.0
 
         # 主回路
+        if self.bias_mv:
+            ext = ext + self.bias_mv   # 話そうとする構え（独り言のとき、全体を少しだけ持ち上げる）
         if noise > 0:
             ext = ext + self.rng.normal(0, noise, c.n)
         active = self.ref <= 0
@@ -293,13 +296,22 @@ class Brain:
         self.stats["heard"] += 1
 
     def teach(self, heard: list[str], reply: list[str], emotion: str | None = None,
-              store: bool = True) -> None:
-        """「こう言われたら、こう返す」を1回体験させる。emotion はそのときの感情。"""
+              store: bool = True, end_context: bool = True) -> None:
+        """「こう言われたら、こう返す」を1回体験させる。emotion はそのときの感情。
+
+        end_context=False のときは、「終わり」の集団を文脈と結びつけない（語順の「最後の言葉 → 終わり」は覚える）。
+        独り言の合図のように、たくさんの文に共通する文脈が「終わり」の受け取れる文脈の結合（上限つき）を
+        独り占めすると、ほかの会話で返事が終わらなくなるため（実験で確認）。
+        """
         self.hear(heard)
         self._load_context(heard, emotion)
         self._present(START, "learn")
         for t in reply:
             self._present(t, "learn")
+        if not end_context:
+            self.ctx_drive[:] = 0
+            self.vc[:] = 0
+            self.xc[:] = 0
         self._present(END, "learn")
         if emotion:
             self._tag_emotion(emotion, reply + [END])
@@ -308,6 +320,23 @@ class Brain:
         if store:
             self.episodes.append((list(heard), list(reply), emotion or ""))
             self.episodes = self.episodes[-300:]
+
+    def learn_sequence(self, tokens: list[str]) -> None:
+        """聞いた文脈と結びつけずに、ことばの並びだけを覚える（独り言の文）。
+
+        ふつうの teach() では、合図（「<思う>」など）の文脈がすべての独り言の文とつながる。
+        すると「終わり」の集団が受け取る文脈の結合（上限つき）を合図が独り占めし、
+        ほかの会話で返事が終わらなくなった（実験で確認）。独り言は聞いたことへの返事ではなく、
+        考えの舞台から始まるものなので、順番の結合 W だけを育てる。
+        """
+        self._reset_state()
+        self._load_context([])
+        self.ctx_drive[:] = 0          # 作業記憶は空のまま（文脈の結合は変わらない）
+        for t in tokens:
+            self._present(t, "learn")
+        self._present(END, "learn")
+        self._reset_state()
+        self.stats["taught"] += 1
 
     def thought_gain(self, words: list[str], strength: float) -> np.ndarray | None:
         """いま考えている言葉のニューロンほど、文脈からの入力が強く効くようにする。
@@ -328,7 +357,8 @@ class Brain:
                 arousal: float | None = None,
                 thought: np.ndarray | None = None,
                 thought_mode: str = "context",
-                prefix: list[str] | None = None) -> tuple[list[str], list[float]]:
+                prefix: list[str] | None = None,
+                context: bool = True, bias_mv: float = 0.0) -> tuple[list[str], list[float]]:
         """返事を作る。heard が空なら、自分から話しかける（感情だけを手がかりにする）。"""
         c = self.cfg
         self.hear(heard)
@@ -345,6 +375,9 @@ class Brain:
         # 聞いた内容を作業記憶に載せ、「自分の番」の合図で全体を少し興奮させる。
         # 文脈の結合で下地ができていることばが、いちばん先に発火する
         self._load_context(heard, emotion)
+        if not context:
+            self.ctx_drive[:] = 0      # 独り言：聞いたことの文脈なしに、考えと語順だけで話す
+        self.bias_mv = bias_mv
         self.gain = self._emotion_gain(emotion)
         if thought is not None and thought_mode == "context":
             # 文脈の入力だけに掛ける（「何考えてるの?」に1語で答えるとき）
@@ -406,6 +439,7 @@ class Brain:
         self._last = (list(heard), list(out), emotion or "")
         self.gain = None
         self.tgain = None
+        self.bias_mv = 0.0
         self._reset_state()
         self.stats["spoken"] += 1
         return out, conf
