@@ -1,0 +1,42 @@
+{
+ "完全版": {
+  "windows": 6000,
+  "answer_rate": 0.7585,
+  "accuracy": 0.45484508899143045,
+  "chance": 0.03357243146412224,
+  "concepts_answered": 59,
+  "concepts_correct": 40,
+  "words_heard": 1094,
+  "wall_s": 103.45532940200019
+ },
+ "ラベルでたらめ": {
+  "windows": 6000,
+  "answer_rate": 0.656,
+  "accuracy": 0.013719512195121951,
+  "chance": 0.030920576684580408,
+  "concepts_answered": 98,
+  "concepts_correct": 10,
+  "words_heard": 1094,
+  "wall_s": 103.55219609999995
+ },
+ "皮質から見張る": {
+  "windows": 6000,
+  "answer_rate": 0.7063333333333334,
+  "accuracy": 0.41552619159981125,
+  "chance": 0.031974628262451905,
+  "concepts_answered": 58,
+  "concepts_correct": 48,
+  "words_heard": 1094,
+  "wall_s": 100.94222221599966
+ },
+ "見張りを切る": {
+  "windows": 6000,
+  "answer_rate": 0.0,
+  "accuracy": 0.0,
+  "chance": 0.0,
+  "concepts_answered": 0,
+  "concepts_correct": 0,
+  "words_heard": 1094,
+  "wall_s": 29.195371627999975
+ }
+}

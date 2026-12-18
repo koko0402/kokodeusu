@@ -48,6 +48,11 @@ class ThinkerConfig:
     tau_a2_g: float = 30000.0
     u_std: float = 0.02      # 短期抑圧：1回の発火で使う伝達物質の割合
     tau_rec: float = 800.0   # 伝達物質が回復する時定数 [ms]
+    # 恒常性（よく舞台に上がる概念ほど、しきい値がゆっくり上がる）
+    # Diehl & Cook (2015) の適応しきい値の考え方。0 で無効（P1 の結果を再現する設定）。
+    homeo_eta: float = 0.0   # しきい値の動く速さ [mV / (Hz·ms)]
+    homeo_tau_r: float = 60000.0  # 発火率を平均する時間 [ms]
+    homeo_max: float = 4.0   # しきい値のずれの上限 [mV]
     # ループ
     w_cg: float = 3.0        # 皮質 → 舞台
     w_gc: float = 4.0        # 舞台 → 皮質（放送）
@@ -81,6 +86,8 @@ class Thinker:
         self.assoc = Projection(self.nc, self.nc, plastic=True, rule="hebb", lr=c.lr,
                                 w_max=c.w_max, col_cap=c.col_cap, tau_trace=c.tau_trace, mask=mask)
         self.res_g = np.ones(self.ng, dtype=np.float32)  # 舞台のシナプスに残っている伝達物質
+        self.rate_g = np.zeros(self.m, dtype=np.float32)   # 概念ごとの舞台の平均発火率 [Hz]
+        self.theta_g = np.zeros(self.m, dtype=np.float32)  # 概念ごとのしきい値のずれ [mV]
         self.inh_c = 0.0
         self.inh_g = 0.0
         self._di = float(np.exp(-1.0 / c.tau_inh))
@@ -117,18 +124,36 @@ class Thinker:
         self.inh_g = self.inh_g * self._di + c.g_inh_g * sg.sum()
         new_c = self.C.step(ext_c, self.inh_c, self.noise_scale)
         if self.workspace:
-            new_g = self.G.step(0.0, self.inh_g, self.noise_scale)
+            bias = -self.theta_g[self.of_g] if c.homeo_eta else 0.0
+            new_g = self.G.step(bias, self.inh_g, self.noise_scale)
+            if c.homeo_eta:
+                self._homeostasis(new_g)
         else:
             new_g = np.zeros(self.ng, dtype=bool)
         if learn:
             self.assoc.learn(new_c, new_c)
         return new_c, new_g
 
+    def _homeostasis(self, new_g: np.ndarray) -> None:
+        """よく燃える概念ほどしきい値を上げ、燃えない概念ほど下げる。
+
+        基準は「全概念の平均」なので、ずれの合計はほぼ0のまま。舞台全体の
+        燃えやすさは変えずに、出番の偏りだけをならす。時定数は数分で、
+        1つの考え（数十ms）や飽き（30秒）よりずっと遅い。
+        """
+        c = self.cfg
+        hz = np.bincount(self.of_g[new_g], minlength=self.m).astype(np.float32) * (1000.0 / c.kg)
+        self.rate_g += (hz - self.rate_g) / c.homeo_tau_r
+        self.theta_g += c.homeo_eta * (self.rate_g - self.rate_g.mean())
+        np.clip(self.theta_g, -c.homeo_max, c.homeo_max, out=self.theta_g)
+
     def reset_activity(self) -> None:
         self.C.reset()
         self.G.reset()
         self.inh_c = self.inh_g = 0.0
         self.res_g[:] = 1.0
+        self.rate_g[:] = 0
+        self.theta_g[:] = 0
         self.assoc.x[:] = 0
         self.assoc.y[:] = 0
 
