@@ -4,6 +4,7 @@
     python app/run.py --name 二号     # 別の個体（app/individuals/二号/）
     python app/run.py --no-browser    # 画面を自動で開かない
     python app/run.py --port 8800
+    python app/run.py --window        # ブラウザではなく独立した窓で開く（pip install pywebview が必要）
 
 止めるときは Ctrl+C。記憶は自動で保存されます。
 """
@@ -30,6 +31,7 @@ def main() -> None:
     ap.add_argument("--name", default="main", help="個体のフォルダ名（app/individuals/<名前>/）")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--window", action="store_true", help="独立した窓で開く（pywebview）")
     a = ap.parse_args()
 
     bus = Bus()
@@ -47,6 +49,20 @@ def main() -> None:
     print(f"  画面: {url}")
     print("  止めるときは Ctrl+C（記憶は自動で保存されます）")
     print()
+    if a.window:
+        try:
+            import webview  # pywebview。Mac では Safari と同じ WebKit で窓を出す
+        except ImportError:
+            print("  pywebview が入っていないので、ブラウザで開きます（pip install pywebview）")
+        else:
+            title = mind.name or "Amadeus"
+            webview.create_window(title, url, width=1320, height=860, min_size=(980, 640))
+            webview.start()          # 窓を閉じるまでここで止まる（Mac では主スレッドで動かす必要がある）
+            print("\n  窓が閉じられました。保存しています…")
+            mind.shutdown()
+            httpd.shutdown()
+            print("  おやすみなさい")
+            return
     if not a.no_browser:
         webbrowser.open(url)
 

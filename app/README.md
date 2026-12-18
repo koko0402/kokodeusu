@@ -23,7 +23,25 @@ pip install -r requirements.txt
 python app/run.py
 ```
 
-`http://127.0.0.1:8765/` が自動で開きます。止めるときはターミナルで Ctrl+C。記憶は自動で保存されます。
+`http://127.0.0.1:8765/` が自動で開きます。
+
+### 独立した窓で開く（Mac）
+
+`app/起動.command` は、初回に numpy と pywebview を入れて、ブラウザではなく**独立した窓**で開きます（中身は Safari と同じ WebKit）。
+Dock に置けるアプリにしたいときは、ターミナルで次を1回だけ実行します。
+
+```bash
+bash app/tools/make_mac_app.sh        # ~/Applications/Amadeus.app ができる
+```
+
+pywebview が入っていないときは、自動でブラウザで開きます。ターミナルからは `python app/run.py --window`。
+**Mac ではまだ試していません**（作業環境が Linux のため）。動かなかったら、`~/Library/Logs/Amadeus.log` の中身を教えてください。
+
+### 声で話す
+
+設定画面の「声」で、返事を声で読み上げられます。Mac に入っている日本語の声（Kyoko など）だけを使い、ネットには何も送りません。
+ブラウザの読み上げ機能に日本語の声がないときは、macOS の `say` コマンドを使います。
+気分で話し方が変わります：覚醒が高いほど速く（0.85〜1.25倍）、快いほど少し高く（仮説の設計）。止めるときはターミナルで Ctrl+C。記憶は自動で保存されます。
 このパソコンの中だけで動き、外のネットワークには何も送りません。
 
 - 別の個体を育てる：`python app/run.py --name 二号`（`app/individuals/二号/` に保存）

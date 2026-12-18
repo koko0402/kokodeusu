@@ -229,6 +229,18 @@
       <div class="scroll">
         <div class="card settings" id="settings"></div>
         <div class="card">
+          <div class="card-head"><h3>声</h3><span class="tag">このパソコンの中の声だけを使う</span></div>
+          <p class="desc">返事を声に出して読み上げます。Mac に入っている日本語の声（Kyoko など）を使い、ネットには何も送りません。気分によって声の速さと高さが変わります（仮説の設計）。</p>
+          <div class="set-row" style="padding:0 0 12px;border:0">
+            <div><div class="t">声で話す</div><div class="d" id="voice-status">確認しています…</div></div>
+            <label class="switch"><input type="checkbox" id="voice-on"><span></span></label>
+          </div>
+          <div class="form-row">
+            <select id="voice-select"></select>
+            <button class="btn" id="voice-test" type="button">試しに話す</button>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-head"><h3>考える回路を作り直す</h3></div>
           <p class="desc">経験ファイルに新しい概念を書き足したときに使います。経験を最初から聞き直すので、数分かかります。会話の記憶は消えません。</p>
           <button class="btn" id="btn-rebuild">作り直す</button>

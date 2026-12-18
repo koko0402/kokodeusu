@@ -127,7 +127,7 @@ function connect() {
 function onMessage(m) {
   if (S.messages.some((x) => x.id === m.id)) return;
   S.messages.push(m);
-  if (m.role === "ai") S.lastAi = m;
+  if (m.role === "ai") { S.lastAi = m; if (m.text) Voice.say(m.text, S.state && S.state.affect); }
   renderChat();
 }
 
@@ -667,6 +667,61 @@ $("#reset-form").addEventListener("submit", async (e) => {
     show("chat");
   } catch (err) { toast(err.message); }
 });
+
+/* ===== 声 =====
+   ブラウザに入っている「このパソコンの声」（localService）を使う。なければ macOS の say をサーバー経由で使う。
+   気分 → 声：覚醒が高いほど速く、快いほど少し高く（仮説の設計）。 */
+const Voice = {
+  on: localStorage.getItem("voice_on") === "1",
+  choice: localStorage.getItem("voice_choice") || "",
+  voices: [],
+  hasSay: false,
+  async init() {
+    try { this.hasSay = !!(await api("/api/voice")).say; } catch (e) { this.hasSay = false; }
+    const load = () => {
+      this.voices = ("speechSynthesis" in window ? speechSynthesis.getVoices() : [])
+        .filter((v) => v.lang && v.lang.startsWith("ja") && v.localService);
+      this.render();
+    };
+    load();
+    if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = load;
+  },
+  options() {
+    const o = this.voices.map((v) => ({ id: "web:" + v.name, label: v.name }));
+    if (this.hasSay) o.push({ id: "say", label: "macOS の say" });
+    return o;
+  },
+  render() {
+    const o = this.options();
+    if (!o.find((x) => x.id === this.choice)) this.choice = o.length ? o[0].id : "";
+    $("#voice-select").innerHTML = o.map((x) => `<option value="${esc(x.id)}" ${x.id === this.choice ? "selected" : ""}>${esc(x.label)}</option>`).join("");
+    $("#voice-select").disabled = !o.length;
+    $("#voice-on").checked = this.on && !!o.length;
+    $("#voice-on").disabled = !o.length;
+    $("#voice-status").textContent = o.length ? "返事と、自分から話しかけた言葉を読み上げます"
+      : "このパソコンに日本語の声が見つかりません（Mac では システム設定 → アクセシビリティ → 読み上げコンテンツ で追加できます）";
+  },
+  prosody(a) {
+    const ar = a ? a.arousal : 0.4, va = a ? a.valence : 0;
+    return { rate: 0.85 + 0.4 * ar, pitch: 1 + 0.25 * va };
+  },
+  say(text, affect, force) {
+    if (!(this.on || force) || !this.choice) return;
+    const t = text.replace(/[.…]{2,}/g, "、").replace(/^、+/, "");
+    const p = this.prosody(affect);
+    if (this.choice === "say") { api("/api/speak", { text: t, rate: p.rate }).catch(() => {}); return; }
+    const v = this.voices.find((x) => "web:" + x.name === this.choice);
+    if (!v) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.voice = v; u.lang = v.lang; u.rate = p.rate; u.pitch = p.pitch;
+    speechSynthesis.speak(u);
+  },
+};
+$("#voice-on").addEventListener("change", (e) => { Voice.on = e.target.checked; localStorage.setItem("voice_on", Voice.on ? "1" : "0"); });
+$("#voice-select").addEventListener("change", (e) => { Voice.choice = e.target.value; localStorage.setItem("voice_choice", Voice.choice); });
+$("#voice-test").onclick = () => Voice.say("こんにちは。わたしの声、聞こえる?", S.state && S.state.affect, true);
+Voice.init();
 
 /* ===== 描画ループ ===== */
 let lastDraw = 0;

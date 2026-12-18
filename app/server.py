@@ -7,6 +7,9 @@
 from __future__ import annotations
 
 import json
+import platform
+import shutil
+import subprocess
 import mimetypes
 import queue
 import threading
@@ -30,6 +33,40 @@ def _default(o):
 
 def dumps(obj) -> bytes:
     return json.dumps(obj, ensure_ascii=False, default=_default).encode("utf-8")
+
+
+_ja_voice: str | None = None
+
+
+def _has_say() -> bool:
+    """macOS の say があり、日本語の声が入っているか。最初の1回だけ調べる。"""
+    global _ja_voice
+    if _ja_voice is None:
+        _ja_voice = ""
+        if platform.system() == "Darwin" and shutil.which("say"):
+            try:
+                out = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, timeout=5).stdout
+            except (OSError, subprocess.TimeoutExpired):
+                out = ""
+            names = [l.split("  ")[0].strip() for l in out.splitlines() if "ja_JP" in l]
+            _ja_voice = "Kyoko" if "Kyoko" in names else (names[0] if names else "")
+    return bool(_ja_voice)
+
+
+_say_proc: subprocess.Popen | None = None
+
+
+def _say(text: str, rate: float) -> bool:
+    """macOS に入っている say コマンドで読み上げる（このパソコンの中だけで完結する）。"""
+    global _say_proc
+    if not text or not _has_say():
+        return False
+    if _say_proc and _say_proc.poll() is None:
+        _say_proc.terminate()   # 前の発話が残っていたら止める
+    wpm = int(170 * max(0.5, min(2.0, rate)))
+    _say_proc = subprocess.Popen(["say", "-v", _ja_voice, "-r", str(wpm), text],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
 
 
 def make_handler(mind, bus):
@@ -75,6 +112,8 @@ def make_handler(mind, bus):
             if p == "/api/assoc":
                 w = parse_qs(url.query).get("word", [""])[0]
                 return self._json(mind.associations(w) if mind.brain else {})
+            if p == "/api/voice":
+                return self._json({"say": _has_say(), "voice": _ja_voice})
             if p == "/api/experiences":
                 text = mind.exp_path.read_text(encoding="utf-8") if mind.exp_path.exists() else ""
                 return self._json({"lines": [l for l in text.splitlines() if l.strip() and not l.startswith("#")]})
@@ -138,6 +177,8 @@ def make_handler(mind, bus):
                 return self._json({"message": mind.add_experience(str(b.get("text", "")).strip()[:200])})
             if p == "/api/rebuild":
                 return self._json({"message": mind.rebuild_thinker()})
+            if p == "/api/speak":
+                return self._json({"ok": _say(str(b.get("text", ""))[:200], float(b.get("rate", 1.0)))})
             if p == "/api/initiate":
                 m = mind.initiate(force=True)
                 return self._json(m or {"message": "言いたいことが見つからないようです"})
