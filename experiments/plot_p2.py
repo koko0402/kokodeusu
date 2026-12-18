@@ -26,13 +26,13 @@ def main() -> None:
     rows = []
     for p in sorted(RES.glob("p2_sleep_seed*.json")):
         rows += json.loads(p.read_text())
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), gridspec_kw={"wspace": 0.3})
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw={"wspace": 0.3})
 
     ax = axes[0]
-    keys = ["直後（海馬あり）", "睡眠なし・翌日（海馬なし）", "睡眠あり・翌日（海馬なし）"]
-    labels = ["覚えた直後\n（海馬あり）", "翌日・睡眠なし\n（海馬が薄れた後）", "翌日・睡眠あり\n（海馬が薄れた後）"]
+    keys = ["直後（海馬あり）", "睡眠なし・翌日（海馬なし）", "睡眠あり・翌日（海馬なし）", "交互睡眠・翌日（海馬なし）"]
+    labels = ["覚えた直後\n（海馬あり）", "翌日\n睡眠なし", "翌日\n睡眠あり", "翌日\n交互睡眠"]
     v = np.array([[r[k] for k in keys] for r in rows]) * 100
-    ax.bar(labels, v.mean(0), color=[GREY, GREY, ACCENT], width=0.6)
+    ax.bar(labels, v.mean(0), color=[GREY, GREY, ACCENT, ACCENT], width=0.6)
     for i in range(len(keys)):
         ax.scatter([i] * len(rows), v[:, i], color=INK, s=10, zorder=3)
     ch = np.mean([r["chance"] for r in rows]) * 100
@@ -44,10 +44,10 @@ def main() -> None:
     ax.spines[["top", "right"]].set_visible(False)
 
     ax = axes[1]
-    keys = ["昔の出来事・直後", "昔の出来事・睡眠なし", "昔の出来事・睡眠あり"]
-    labels = ["今日の前", "翌日・睡眠なし", "翌日・睡眠あり"]
+    keys = ["昔の出来事・直後", "昔の出来事・睡眠なし", "昔の出来事・睡眠あり", "昔の出来事・交互睡眠"]
+    labels = ["今日の前", "翌日\n睡眠なし", "翌日\n睡眠あり", "翌日\n交互睡眠"]
     v = np.array([[r[k] for k in keys] for r in rows]) * 100
-    ax.bar(labels, v.mean(0), color=[GREY, GREY, ACCENT], width=0.6)
+    ax.bar(labels, v.mean(0), color=[GREY, GREY, ACCENT, ACCENT], width=0.6)
     for i in range(len(keys)):
         ax.scatter([i] * len(rows), v[:, i], color=INK, s=10, zorder=3)
     ax.set_ylim(0, 105)

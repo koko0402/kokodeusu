@@ -78,10 +78,12 @@ def run_seed(seed: int, sleep_ms: int, base_epochs: int) -> dict:
            "直後（海馬あり）": recall_score(b, today),
            "昔の出来事・直後": recall_score(b, old_test)}
 
-    for name in ("睡眠あり", "睡眠なし"):
+    for name in ("睡眠あり", "睡眠なし", "交互睡眠"):
         x = copy.deepcopy(b)
         t1 = time.perf_counter()
-        if name == "睡眠あり":
+        if name == "交互睡眠":
+            x.sleep(sleep_ms, interleave=True)
+        elif name == "睡眠あり":
             replayed = x.sleep(sleep_ms)
             today_ids = sorted({x.index[w] for e in today for w in e})
             res["再生のうち今日の概念の割合"] = float(replayed[today_ids].sum() / max(replayed.sum(), 1))

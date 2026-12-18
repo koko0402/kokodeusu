@@ -101,8 +101,8 @@ class MemoryBrain(Thinker):
             self.assoc.learn(new_c, new_c)
             if self.hippo:
                 self.hproj.learn(new_h, new_h)
-        elif mode == "sleep":
-            self.assoc.learn(new_c, new_c)   # 海馬のリプレイで皮質が育つ
+        elif mode in ("sleep", "rehearse"):
+            self.assoc.learn(new_c, new_c)   # 眠っている間の再生で皮質が育つ
         return new_c, new_g
 
     def experience(self, episode: list[str]) -> None:
@@ -116,16 +116,30 @@ class MemoryBrain(Thinker):
         self.hproj.y[:] = 0
 
     # ---- 1日の流れ ---------------------------------------------------------
-    def sleep(self, ms: int) -> list[int]:
-        """眠る：考えの舞台を止め、海馬の自発的な再生に皮質を学習させる。"""
+    def sleep(self, ms: int, interleave: bool = False, block_ms: int = 1000) -> list[int]:
+        """眠る：考えの舞台を止め、海馬の自発的な再生に皮質を学習させる。
+
+        interleave=True のときは、海馬の再生（今日の出来事）と、皮質が自分で
+        昔の連想を再生する時間を block_ms ごとに交互にする（相補的学習系の
+        「交互の再生」。新しい記憶だけを入れると古い記憶が弱まるのを防ぐ案）。
+        """
         ws, self.workspace, self.mode = self.workspace, False, "sleep"
         nz, self.H.p.noise = self.H.p.noise, self.hc.noise_sleep
         replayed = np.zeros(self.m)
-        for _ in range(ms):
+        hip = self.hippo
+        for t in range(ms):
+            if interleave:
+                cortical = (t // block_ms) % 2 == 1
+                if cortical and self.mode == "sleep":
+                    self.mode, self.hippo = "rehearse", False
+                    self.H.reset()
+                elif not cortical and self.mode == "rehearse":
+                    self.mode, self.hippo = "sleep", hip
+                    self.C.reset()
             self.step()
             if self.H.spikes.any():
                 replayed += np.bincount(self.of_h[self.H.spikes], minlength=self.m)
-        self.workspace, self.mode = ws, "wake"
+        self.workspace, self.mode, self.hippo = ws, "wake", hip
         self.H.p.noise = nz
         self.assoc.x[:] = 0
         self.assoc.y[:] = 0
