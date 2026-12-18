@@ -1,0 +1,116 @@
+{
+ "全部あり": {
+  "seed0": {
+   "visible_frac": 0.7673333333333333,
+   "abs_err_deg_when_visible": 13.10800796685354,
+   "abs_err_deg_all": 23.81490172621368,
+   "sc_hz": 5.63375
+  },
+  "seed1": {
+   "visible_frac": 0.918,
+   "abs_err_deg_when_visible": 14.467325704916314,
+   "abs_err_deg_all": 16.756188220518325,
+   "sc_hz": 7.798333333333333
+  },
+  "seed2": {
+   "visible_frac": 0.947,
+   "abs_err_deg_when_visible": 13.612629092975872,
+   "abs_err_deg_all": 14.824850022957662,
+   "sc_hz": 8.189375
+  },
+  "mean": {
+   "visible_frac": 0.8774444444444445,
+   "abs_err_deg_when_visible": 13.729320921581909,
+   "abs_err_deg_all": 18.46531332322989,
+   "sc_hz": 7.207152777777778
+  }
+ },
+ "上丘なし（首振りだけ）": {
+  "seed0": {
+   "visible_frac": 0.53,
+   "abs_err_deg_when_visible": 16.883243677362014,
+   "abs_err_deg_all": 37.20672855160055,
+   "sc_hz": 0.0
+  },
+  "seed1": {
+   "visible_frac": 0.5863333333333334,
+   "abs_err_deg_when_visible": 16.04728057018656,
+   "abs_err_deg_all": 32.44870760958667,
+   "sc_hz": 0.0
+  },
+  "seed2": {
+   "visible_frac": 0.5443333333333333,
+   "abs_err_deg_when_visible": 16.328171082142756,
+   "abs_err_deg_all": 34.473126510839705,
+   "sc_hz": 0.0
+  },
+  "mean": {
+   "visible_frac": 0.5535555555555556,
+   "abs_err_deg_when_visible": 16.41956510989711,
+   "abs_err_deg_all": 34.70952089067564,
+   "sc_hz": 0.0
+  }
+ },
+ "前庭の抑制なし": {
+  "seed0": {
+   "visible_frac": 0.989,
+   "abs_err_deg_when_visible": 12.35355235732832,
+   "abs_err_deg_all": 12.601756858689447,
+   "sc_hz": 9.510833333333334
+  },
+  "seed1": {
+   "visible_frac": 0.9546666666666667,
+   "abs_err_deg_when_visible": 13.99843920904893,
+   "abs_err_deg_all": 15.026513841992777,
+   "sc_hz": 10.151875
+  },
+  "seed2": {
+   "visible_frac": 0.9893333333333333,
+   "abs_err_deg_when_visible": 12.595338902756623,
+   "abs_err_deg_all": 12.837217788007651,
+   "sc_hz": 10.550208333333334
+  },
+  "mean": {
+   "visible_frac": 0.9776666666666666,
+   "abs_err_deg_when_visible": 12.982443489711292,
+   "abs_err_deg_all": 13.488496162896624,
+   "sc_hz": 10.070972222222222
+  }
+ },
+ "首振りなし（上丘だけ）": {
+  "seed0": {
+   "visible_frac": 0.899,
+   "abs_err_deg_when_visible": 15.351932901117694,
+   "abs_err_deg_all": 17.995239581108294,
+   "sc_hz": 2.3420833333333335
+  },
+  "seed1": {
+   "visible_frac": 0.8713333333333333,
+   "abs_err_deg_when_visible": 15.572315949107056,
+   "abs_err_deg_all": 18.70340365356658,
+   "sc_hz": 2.8204166666666666
+  },
+  "seed2": {
+   "visible_frac": 0.867,
+   "abs_err_deg_when_visible": 14.93840136105541,
+   "abs_err_deg_all": 18.083199021630417,
+   "sc_hz": 2.9335416666666667
+  },
+  "mean": {
+   "visible_frac": 0.8791111111111111,
+   "abs_err_deg_when_visible": 15.28755007042672,
+   "abs_err_deg_all": 18.260614085435098,
+   "sc_hz": 2.6986805555555553
+  }
+ },
+ "_meta": {
+  "seconds": 60.0,
+  "keys": {
+   "全部あり": "o0",
+   "上丘なし（首振りだけ）": "o1",
+   "前庭の抑制なし": "o2",
+   "首振りなし（上丘だけ）": "o3"
+  },
+  "chance_visible": NaN
+ }
+}

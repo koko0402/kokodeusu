@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="640" viewBox="0 0 1300 640" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',Meiryo,IPAGothic,sans-serif">
+<defs><marker id="arrow-2f6fdf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fdf"/></marker><marker id="arrow-1a7f37" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker><marker id="arrow-59636e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker><marker id="arrow-cf222e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker><marker id="arrow-d4660f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d4660f"/></marker><marker id="arrow-24292f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#24292f"/></marker><marker id="arrow-8250df" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8250df"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="44" font-size="22" fill="#1f2328" font-weight="bold" text-anchor="start">人工脳に身体を持たせる構成（分離型：脳は Mac、身体は Raspberry Pi）</text>
+<text x="30" y="72" font-size="14" fill="#59636e" font-weight="normal" text-anchor="start">感覚は Pi で集めて Wi-Fi で送り、Mac の上のスパイキング回路が反射と判断を行う。命令は 20ms ごとに Pi へ返す。</text>
+<rect x="30" y="100" width="500" height="510" rx="8" fill="#f6f8fa" stroke="#2f6fdf" stroke-width="2"/>
+<text x="50" y="132" font-size="18" fill="#2f6fdf" font-weight="bold" text-anchor="start">脳　MacBook Air M1</text>
+<rect x="50" y="150" width="460" height="62" rx="8" fill="#fff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="66" y="176" font-size="15" fill="#1f2328" font-weight="bold" text-anchor="start">P1 考える回路（皮質 ＋ 考えの舞台）</text>
+<text x="66" y="198" font-size="13" fill="#59636e" font-weight="normal" text-anchor="start">入力がなくても考えが続く。今後ここから「やりたいこと」を下へ送る</text>
+<rect x="50" y="222" width="460" height="50" rx="8" fill="#fff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="66" y="252" font-size="15" fill="#59636e" font-weight="bold" text-anchor="start">P2 海馬・睡眠（予定）</text>
+<rect x="50" y="282" width="460" height="230" rx="8" fill="#fff" stroke="#2f6fdf" stroke-width="1.5"/>
+<text x="66" y="308" font-size="15" fill="#1f2328" font-weight="bold" text-anchor="start">脳幹・中脳の反射（今回つくった回路、LIF 約 400 個）</text>
+<text x="76" y="336" font-size="13.5" fill="#1f2328" font-weight="normal" text-anchor="start">・首振りのリズム（CPG：2集団が抑え合い、疲れで交代）</text>
+<text x="76" y="364" font-size="13.5" fill="#1f2328" font-weight="normal" text-anchor="start">・上丘：動くものへ首を向ける（自分の動きは打ち消す）</text>
+<text x="76" y="392" font-size="13.5" fill="#1f2328" font-weight="normal" text-anchor="start">・危険 × 首の角度 → 曲がる左 / 右（勝者総取り）</text>
+<text x="76" y="420" font-size="13.5" fill="#1f2328" font-weight="normal" text-anchor="start">・バンパーの痛み → 下がりながら反対へ（引っこめ反射）</text>
+<text x="76" y="448" font-size="13.5" fill="#1f2328" font-weight="normal" text-anchor="start">・驚き：音の鳴り始めですくむ（自分の音は随伴発射で抑える）</text>
+<text x="76" y="476" font-size="13.5" fill="#1f2328" font-weight="normal" text-anchor="start">・前進：いつも少し前へ（探索の欲求のかわり）</text>
+<polyline points="280,212 280,222" fill="none" stroke="#59636e" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="280,272 280,282" fill="none" stroke="#59636e" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="50" y="524" width="220" height="72" rx="8" fill="#eef4ff" stroke="#2f6fdf" stroke-width="1.5"/>
+<text x="64" y="550" font-size="13.5" fill="#1f2328" font-weight="bold" text-anchor="start">符号化（感覚 → スパイク）</text>
+<text x="64" y="572" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">網膜 ON/OFF・距離の場所細胞</text>
+<text x="64" y="589" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">蝸牛16帯・固有感覚・痛み</text>
+<rect x="290" y="524" width="220" height="72" rx="8" fill="#fff3e8" stroke="#d4660f" stroke-width="1.5"/>
+<text x="304" y="550" font-size="13.5" fill="#1f2328" font-weight="bold" text-anchor="start">読み出し（スパイク → 命令）</text>
+<text x="304" y="572" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">押す側 − 引く側の発火率</text>
+<text x="304" y="589" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">首は神経積分器で角度に</text>
+<text x="675" y="290" font-size="16" fill="#8250df" font-weight="bold" text-anchor="middle">Wi-Fi（UDP）</text>
+<polyline points="810,330 540,330" fill="none" stroke="#1a7f37" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-1a7f37)"/>
+<text x="675" y="352" font-size="12.5" fill="#1a7f37" font-weight="normal" text-anchor="middle">感覚：画像・距離・音・バンパー</text>
+<polyline points="540,400 810,400" fill="none" stroke="#d4660f" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-d4660f)"/>
+<text x="675" y="422" font-size="12.5" fill="#d4660f" font-weight="normal" text-anchor="middle">命令：首と車輪（20ms ごと）</text>
+<text x="675" y="456" font-size="12" fill="#59636e" font-weight="normal" text-anchor="middle">0.5 秒届かなければ</text>
+<text x="675" y="474" font-size="12" fill="#59636e" font-weight="normal" text-anchor="middle">Pi が自分で車輪を止める</text>
+<rect x="820" y="100" width="450" height="510" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+<text x="840" y="132" font-size="18" fill="#1a7f37" font-weight="bold" text-anchor="start">身体　Raspberry Pi 4</text>
+<rect x="840" y="150" width="410" height="52" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="856" y="172" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start">カメラ（Camera Module 3）</text>
+<text x="856" y="192" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">CSI ケーブル・30コマ/秒</text>
+<rect x="840" y="212" width="410" height="52" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="856" y="234" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start">超音波 HC-SR04 × 2（首の上・車体の前）</text>
+<text x="856" y="254" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">GPIO23/24 と GPIO16/20（抵抗で 3.3V に）</text>
+<rect x="840" y="274" width="410" height="52" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="856" y="296" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start">USB マイク</text>
+<text x="856" y="316" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">16kHz・1本（方向はわからない）</text>
+<rect x="840" y="336" width="410" height="52" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="856" y="358" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start">バンパー（マイクロスイッチ × 2）</text>
+<text x="856" y="378" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">GPIO5 / GPIO6</text>
+<rect x="840" y="410" width="410" height="52" rx="8" fill="#fff" stroke="#d4660f" stroke-width="1.5"/>
+<text x="856" y="432" font-size="14" fill="#1f2328" font-weight="bold" text-anchor="start">PCA9685 サーボドライバ（I2C）</text>
+<text x="856" y="452" font-size="12.5" fill="#59636e" font-weight="normal" text-anchor="start">ch0 首 SG90 ／ ch1 左車輪 FS90R ／ ch2 右車輪 FS90R</text>
+<rect x="840" y="474" width="410" height="120" rx="8" fill="#fff" stroke="#cf222e" stroke-width="1.5"/>
+<text x="856" y="498" font-size="14" fill="#cf222e" font-weight="bold" text-anchor="start">電源（2系統に分ける）</text>
+<text x="856" y="522" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">Pi：モバイルバッテリー 5V 3A → USB-C</text>
+<text x="856" y="546" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">サーボ：単3ニッケル水素 × 4（4.8V）→ PCA9685 の V+</text>
+<text x="856" y="570" font-size="13" fill="#cf222e" font-weight="normal" text-anchor="start">GND は全部つなぐ。サーボを Pi の 5V ピンから取らない</text>
+</svg>
