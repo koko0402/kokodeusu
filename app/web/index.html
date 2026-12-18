@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amadeus</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app" class="app" hidden>
+  <!-- サイドバー -->
+  <aside class="side">
+    <div class="side-head">
+      <div class="avatar" id="avatar"></div>
+      <div class="who">
+        <div class="who-name" id="who-name">—</div>
+        <div class="who-sub"><span class="dot" id="who-dot"></span><span id="who-status">起きています</span></div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="chat" class="active"><svg viewBox="0 0 20 20"><path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>会話</button>
+      <button data-view="brain"><svg viewBox="0 0 20 20"><circle cx="6" cy="6" r="2"/><circle cx="14" cy="7" r="2"/><circle cx="9" cy="14" r="2"/><path d="M7.7 6.3l4.4.5M7 7.6l1.4 4.6M12.9 8.7l-2.6 3.8"/></svg>脳のようす</button>
+      <button data-view="grow"><svg viewBox="0 0 20 20"><path d="M10 17V9M10 9c0-3 2-5 6-5 0 3-2 5-6 5zM10 11c0-2.5-1.7-4-5-4 0 2.5 1.7 4 5 4z"/></svg>育てる</button>
+      <button data-view="history"><svg viewBox="0 0 20 20"><path d="M3 15l4-5 3 3 4-6 3 4"/></svg>記録</button>
+      <button data-view="profile"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/></svg>プロフィール</button>
+      <button data-view="settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>設定</button>
+    </nav>
+    <div class="side-foot">
+      <div class="mini-label">いまの気分</div>
+      <div class="mini-mood"><span class="emo-dot" id="side-emo-dot"></span><span id="side-emo">—</span></div>
+      <div class="mini-label" style="margin-top:12px">考える回路</div>
+      <div class="mini-meta" id="side-think">準備中</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="jobs" id="jobs"></div>
+
+    <!-- 会話 -->
+    <section class="view active" id="view-chat">
+      <div class="chat-wrap">
+        <div class="chat-col">
+          <header class="bar">
+            <div>
+              <h1 id="chat-title">会話</h1>
+              <div class="bar-sub" id="chat-sub">話しかけると、覚えた言葉で返します</div>
+            </div>
+            <div class="bar-actions">
+              <button class="btn ghost" id="btn-initiate" title="いま言いたいことがあれば話してもらう">話しかけてもらう</button>
+            </div>
+          </header>
+          <div class="chat" id="chat"></div>
+          <div class="composer">
+            <div class="reply-tools" id="reply-tools" hidden>
+              <button class="chip-btn" data-act="good">いいね</button>
+              <button class="chip-btn" data-act="bad">ちがう</button>
+              <button class="chip-btn" data-act="teach">返し方を教える</button>
+              <button class="chip-btn" data-act="cands">候補を見る</button>
+            </div>
+            <form class="teach-row" id="teach-row" hidden>
+              <span class="teach-label" id="teach-label"></span>
+              <input id="teach-input" placeholder="こう返してほしい、という文" autocomplete="off">
+              <button class="btn primary" type="submit">教える</button>
+              <button class="btn ghost" type="button" id="teach-cancel">やめる</button>
+            </form>
+            <form class="input-row" id="say-form">
+              <input id="say-input" placeholder="話しかける" autocomplete="off">
+              <button class="btn primary" type="submit" id="say-btn">送信</button>
+            </form>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="card">
+            <div class="card-head"><h3>気分</h3><span class="tag">仮説の設計</span></div>
+            <div class="mood-now"><span class="emo-dot lg" id="emo-dot"></span><span class="emo-name" id="emo-name">—</span></div>
+            <canvas id="circumplex" height="180"></canvas>
+            <div class="axis-note">横：快－不快　縦：覚醒</div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>体の中</h3></div>
+            <div class="meters" id="meters"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>いま考えていること</h3><span class="live" id="live-think">LIVE</span></div>
+            <div class="topic" id="topic"><span class="muted">準備中</span></div>
+            <div class="thought-list" id="thought-mini"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 脳のようす -->
+    <section class="view" id="view-brain">
+      <header class="bar">
+        <div>
+          <h1>脳のようす</h1>
+          <div class="bar-sub">考える回路（皮質と考えの舞台）を、実際の発火から描いています</div>
+        </div>
+      </header>
+      <div class="scroll">
+        <div class="tiles" id="tiles"></div>
+        <div class="grid-2">
+          <div class="card span-2">
+            <div class="card-head"><h3>考えの流れ</h3><span class="sub">直近60秒。考えの舞台で燃えた概念と強さ</span></div>
+            <canvas id="stream" height="300"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>連想のつながり</h3><span class="sub">経験から育った結合。光っているのが今の考え</span></div>
+            <canvas id="graph" height="420"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>舞台の発火</h3><span class="sub">概念ごとに1個のニューロン・直近3秒</span></div>
+            <canvas id="raster" height="420"></canvas>
+          </div>
+          <div class="card span-2">
+            <div class="card-head"><h3>考えの記録</h3><span class="sub">話題がまとまったときに取り出した「考え」。燃え始めた順</span></div>
+            <div class="thought-table" id="thought-full"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 育てる -->
+    <section class="view" id="view-grow">
+      <header class="bar">
+        <div>
+          <h1>育てる</h1>
+          <div class="bar-sub">言葉や経験を教えると、結合が変わって返し方や考え方が変わります</div>
+        </div>
+      </header>
+      <div class="scroll">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>会話ファイルを聞かせる</h3></div>
+            <p class="desc">「言われたこと =&gt; 返すこと」が並んだファイルを、決めた回数だけ聞かせます。ファイルは app/data/ に置きます。</p>
+            <div class="form-row">
+              <select id="file-select"></select>
+              <label class="inline">回数 <input type="number" id="file-reps" value="5" min="1" max="20"></label>
+              <button class="btn primary" id="btn-read">聞かせる</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>眠らせる</h3></div>
+            <p class="desc">覚えたやりとりを再生して定着させ、弱い結合を刈り込みます。元気が回復します。</p>
+            <div class="form-row"><button class="btn" id="btn-sleep">眠らせる</button><span class="muted" id="sleep-note"></span></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>経験を書き足す</h3></div>
+            <p class="desc">そのとき一緒に感じたこと・考えたことを、スペースで区切って書きます。一緒に経験したものどうしが結びつき、考えの通り道になります。</p>
+            <form class="form-row" id="exp-form">
+              <input id="exp-input" placeholder="例）雨 傘 濡れる 冷たい" autocomplete="off">
+              <button class="btn primary" type="submit">覚えさせる</button>
+            </form>
+            <details class="exp-list"><summary>いまの経験（<span id="exp-count">0</span>件）</summary><div id="exp-lines"></div></details>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>連想を調べる</h3></div>
+            <p class="desc">ある言葉から、次に来やすい言葉・その話題で出やすい言葉・考える回路での連想を見ます。</p>
+            <form class="form-row" id="assoc-form">
+              <input id="assoc-input" placeholder="例）猫" autocomplete="off">
+              <button class="btn" type="submit">調べる</button>
+            </form>
+            <div id="assoc-out"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 記録 -->
+    <section class="view" id="view-history">
+      <header class="bar">
+        <div>
+          <h1>記録</h1>
+          <div class="bar-sub">起動してからの気分の移り変わりと、出来事</div>
+        </div>
+      </header>
+      <div class="scroll">
+        <div class="card">
+          <div class="card-head"><h3>気分の移り変わり</h3><div class="legend" id="hist-legend"></div></div>
+          <canvas id="history" height="260"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>出来事</h3></div>
+          <div class="timeline" id="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- プロフィール -->
+    <section class="view" id="view-profile">
+      <header class="bar">
+        <div>
+          <h1>プロフィール</h1>
+          <div class="bar-sub">生まれつきの気質と、育ってきた記録</div>
+        </div>
+      </header>
+      <div class="scroll">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>気質</h3><span class="tag">誕生時に決まり、経験で少しずつ変わる</span></div>
+            <div id="temper"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>育ち</h3></div>
+            <dl class="kv" id="growth"></dl>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>好きな言葉・苦手な言葉</h3></div>
+            <div id="likes"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>回路の大きさ</h3></div>
+            <dl class="kv" id="sizes"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 設定 -->
+    <section class="view" id="view-settings">
+      <header class="bar">
+        <div>
+          <h1>設定</h1>
+          <div class="bar-sub">回路どうしのつなぎ方は、ここで切り替えて比べられます</div>
+        </div>
+      </header>
+      <div class="scroll">
+        <div class="card settings" id="settings"></div>
+        <div class="card">
+          <div class="card-head"><h3>考える回路を作り直す</h3></div>
+          <p class="desc">経験ファイルに新しい概念を書き足したときに使います。経験を最初から聞き直すので、数分かかります。会話の記憶は消えません。</p>
+          <button class="btn" id="btn-rebuild">作り直す</button>
+        </div>
+        <div class="card danger">
+          <div class="card-head"><h3>まっさらに戻す</h3></div>
+          <p class="desc">言葉・感情・気質・考える回路のすべてを消して、新しく生まれ直します。元に戻せません。</p>
+          <form class="form-row" id="reset-form">
+            <input id="reset-input" placeholder="確認のため名前を入力" autocomplete="off">
+            <button class="btn danger" type="submit">消して生まれ直す</button>
+          </form>
+        </div>
+        <p class="foot-note">この回路は大規模言語モデルを使っていません。LIF ニューロンとシナプスの学習（STDP・ヘッブ則）だけで動いています。感情は数値の組み合わせに名前をつけたもので、本当に感じているかどうかは確かめられません。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 誕生 -->
+<div id="onboard" class="onboard" hidden>
+  <div class="onboard-card">
+    <div class="ob-mark"></div>
+    <h2>新しい回路を生み出します</h2>
+    <p>LIF ニューロン約9,500個の、まだ何も知らない回路です。生まれつきの気質は乱数で決まります。名前をつけてください。</p>
+    <form id="birth-form">
+      <input id="birth-name" placeholder="アマデウス" maxlength="20" autocomplete="off">
+      <button class="btn primary" type="submit">生み出す</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
