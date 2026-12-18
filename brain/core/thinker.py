@@ -44,6 +44,8 @@ class ThinkerConfig:
     noise_g: float = 2.5
     a_inc_g: float = 0.35
     tau_a_g: float = 300.0
+    a2_inc_g: float = 0.1    # 飽き（長く考えた概念ほど、しばらく燃えにくくなる）
+    tau_a2_g: float = 30000.0
     u_std: float = 0.02      # 短期抑圧：1回の発火で使う伝達物質の割合
     tau_rec: float = 800.0   # 伝達物質が回復する時定数 [ms]
     # ループ
@@ -73,7 +75,8 @@ class Thinker:
         self.of_c = np.repeat(np.arange(m), c.k)    # 皮質ニューロン → 概念番号
         self.of_g = np.repeat(np.arange(m), c.kg)   # 舞台ニューロン → 概念番号
         self.C = LIF(self.nc, LIFParams(noise=c.noise_c, a_inc=c.a_inc_c, tau_a=300.0), rng=self.rng)
-        self.G = LIF(self.ng, LIFParams(noise=c.noise_g, a_inc=c.a_inc_g, tau_a=c.tau_a_g), rng=self.rng)
+        self.G = LIF(self.ng, LIFParams(noise=c.noise_g, a_inc=c.a_inc_g, tau_a=c.tau_a_g,
+                                                   a2_inc=c.a2_inc_g, tau_a2=c.tau_a2_g), rng=self.rng)
         mask = (self.of_c[:, None] != self.of_c[None, :]).astype(np.float32)  # 自分の集団の中は学習しない
         self.assoc = Projection(self.nc, self.nc, plastic=True, rule="hebb", lr=c.lr,
                                 w_max=c.w_max, col_cap=c.col_cap, tau_trace=c.tau_trace, mask=mask)
