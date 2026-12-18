@@ -14,6 +14,8 @@
                     流れが話題に沿って続くところまでは、まだ確かめられていない。
   ・考える → 話す   自分から話しかけたくなったとき、舞台でまとまって燃えている話題があれば、
                     それをそのまま口に出すことがある（二語文の段階の「ひとりごと」）。
+  ・覚えておく     聞いた概念を作業記憶に数秒残し、その連想に近い概念ほど
+                    皮質から舞台へ届きやすくする（上から下へのひいき）。
   ・気分 → 考える   覚醒が高いほど、考えの舞台のゆらぎを少し強める（仮説）。
 """
 
@@ -52,6 +54,10 @@ HEAR_MS = 250          # 1つの概念を入れる時間 [ms]
 HEAR_CORTEX_MV = 20.0  # 皮質の集団への駆動 [mV]
 HEAR_STAGE = 10.0      # 舞台の集団へ毎ミリ秒足す電流
 HEAR_SUPPRESS = 6.0    # 最初の100ms、ほかの概念の舞台から引く電流
+
+# 作業記憶（聞いた話題を数秒覚えておく）。tools/wm_test.py で決めた値
+WM_GAIN = 12.0         # 話題に近い概念の「皮質 → 舞台」の通りやすさをどれだけ上げるか
+WM_TAU_MS = 4000.0     # 覚えている強さが 1/e になるまでの時間
 DATA = APP / "data"
 
 MOOD_PHRASE = {"嬉しい": "嬉しそうです", "穏やか": "穏やかな様子です", "そわそわ": "そわそわしています",
@@ -107,6 +113,7 @@ class Settings:
     voice_thoughts: bool = True   # 話しかけるとき、考えていたことを口に出すことがある
     hear_to_think: bool = True    # 聞いた言葉で考えを動かす
     mood_to_think: bool = True    # 気分で考えのゆらぎを変える
+    working_memory: bool = True   # 聞いた話題を数秒覚えておく
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)
@@ -151,6 +158,8 @@ class Mind:
         self.initiative_at: float | None = None
         self.next_initiative = time.time() + 30
         self.inject: list[list] = []        # [概念番号, 残りミリ秒]
+        self.wm: dict[int, float] = {}      # 作業記憶：概念番号 → 覚えている強さ（0〜1）
+        self.A_norm = None                  # 概念どうしの連想（行ごとに最大1）
         self.sleeping = False
         self.t_think = 0                    # 考える回路の中の時刻 [ms]
         self.speed = 0.0                    # 実時間に対する速さ
@@ -339,6 +348,7 @@ class Mind:
         with self.think_lock:
             for _, w in found[:3]:
                 self.inject.append([self.th.index[w], HEAR_MS])
+                self.wm[self.th.index[w]] = 1.0
         if found:
             self._event("heard_concepts", "聞いた言葉を考えの舞台に入れました：" + "・".join(w for _, w in found[:3]))
         return [w for _, w in found]
@@ -462,6 +472,7 @@ class Mind:
             def work():
                 with self.think_lock:
                     self.th.experience(words)
+                    self._update_assoc()
                 self._save_thinker()
                 self._event("experience", "経験を覚えました：" + " ".join(words))
             threading.Thread(target=work, daemon=True).start()
@@ -525,8 +536,14 @@ class Mind:
         self.tracker = TopicTracker()
         self.stage_hz = np.zeros(self.th.m, dtype=np.float32)
         self.cortex_hz = np.zeros(self.th.m, dtype=np.float32)
+        self._update_assoc()
         self.th_ready = True
         self.bus.publish("graph", self.graph())
+
+    def _update_assoc(self) -> None:
+        A = self.th.concept_assoc()
+        self.A_norm = (A / np.maximum(A.max(axis=1, keepdims=True), 1e-6)).astype(np.float32)
+        np.fill_diagonal(self.A_norm, 1.0)
 
     def _think_loop(self) -> None:
         while not self.stop.is_set():
@@ -559,6 +576,11 @@ class Mind:
             sample_g = np.arange(th.m) * th.cfg.kg     # 概念ごとに1個ずつ、舞台のニューロンを記録する
             raster = []
             sc_tot = sg_tot = 0
+            bias = None
+            if self.wm and self.settings.working_memory:
+                bias = np.zeros(th.m, dtype=np.float32)
+                for c, st in self.wm.items():
+                    bias = np.maximum(bias, st * self.A_norm[c])
             for ms in range(W):
                 ext = 0.0
                 if self.inject:
@@ -571,6 +593,11 @@ class Mind:
                     self.inject[0][1] -= 1
                     if left <= 1:
                         self.inject.pop(0)
+                if bias is not None:
+                    # 作業記憶：覚えている話題に近い概念ほど、皮質の候補が舞台に届きやすくなる
+                    # （上から下へのひいき。Desimone と Duncan の「偏りのある競合」の考え方）
+                    cc = np.bincount(th.of_c[th.C.spikes], minlength=th.m).astype(np.float32)
+                    th.G.receive((WM_GAIN * cc * bias)[th.of_g])
                 sc, sg = th.step(ext)
                 if sg.any():
                     cnt_g += np.bincount(th.of_g[sg], minlength=th.m)
@@ -582,6 +609,8 @@ class Mind:
                 sc_tot += int(sc.sum())
                 sg_tot += int(sg.sum())
             self.t_think += W
+            k = float(np.exp(-W / WM_TAU_MS))
+            self.wm = {c: st * k for c, st in self.wm.items() if st * k > 0.05}
         hz = cnt_g / th.cfg.kg / W * 1000
         self.stage_hz = hz
         self.cortex_hz = cnt_c / th.cfg.k / W * 1000
@@ -664,6 +693,7 @@ class Mind:
             "topic": [th.concepts[c] for c in self.topic],
             "top": [[th.concepts[c], round(float(self.stage_hz[c]), 1)] for c in top if self.stage_hz[c] > 5],
             "raster": self.raster, "speed": round(self.speed, 2),
+            "wm": [[th.concepts[c], round(st, 2)] for c, st in sorted(self.wm.items(), key=lambda kv: -kv[1])],
         }
 
     def graph(self) -> dict:

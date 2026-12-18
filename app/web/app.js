@@ -343,7 +343,15 @@ function onFrame(f) {
   if (S.view === "brain") renderTiles(f);
 }
 
+function renderWM(f) {
+  const wm = f.wm || [];
+  const html = wm.length ? wm.map(([w, st]) => `<span class="wmchip">${esc(w)}<i style="width:${Math.round(st * 22)}px"></i></span>`).join("") : `<span class="muted">なし</span>`;
+  $("#wm").innerHTML = html;
+  $("#wm-brain").innerHTML = wm.length ? `<span class="wm-label">覚えている話題</span> ${html}` : "";
+}
+
 function renderTopic(f) {
+  renderWM(f);
   const el = $("#topic");
   if (!f.top.length) { el.innerHTML = `<span class="muted">静かです</span>`; return; }
   const mx = Math.max(...f.top.map((x) => x[1]), 1);
@@ -396,7 +404,8 @@ function drawStream() {
     const y = top + r * rh;
     ctx.fillStyle = "#f5f6f8";
     ctx.fillRect(left, y + 1, w - left - 8, rh - 2);
-    ctx.fillStyle = "#555d68";
+    const wmNow = new Set((F[F.length - 1].wm || []).map((x) => x[0]));
+    ctx.fillStyle = wmNow.has(nodes[ci]) ? "#2f5fd0" : "#555d68";
     ctx.fillText(nodes[ci], left - 8, y + rh / 2);
     for (let t = 0; t < F.length; t++) {
       const hz = F[t].stage[ci];
@@ -632,6 +641,7 @@ const SETTINGS = [
   ["spontaneous", "自分から話しかける", "寂しさ・退屈・好奇心が高まると、向こうから話しかけてきます。"],
   ["voice_thoughts", "考えていたことを口に出す", "話しかけるとき、考えの舞台で燃えている話題をそのまま言うことがあります（二語文の段階）。"],
   ["hear_to_think", "聞いた言葉で考えを動かす", "話しかけた文に知っている概念があれば、その概念を考えの舞台に入れます。聞いた概念は燃えやすくなりますが、話題は長くは続きません。"],
+  ["working_memory", "聞いた話題を覚えておく", "聞いた概念を数秒間作業記憶に残し、その連想に近い概念を考えの舞台に上がりやすくします。話題に沿って考え続けやすくなります。"],
   ["mood_to_think", "気分で考えのゆらぎを変える", "覚醒が高いほど、考えの舞台のゆらぎを少し強めます（仮説）。"],
 ];
 function renderSettings() {
