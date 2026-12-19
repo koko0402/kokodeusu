@@ -88,6 +88,7 @@ class Thinker:
         self.loop = True        # G → C の放送
         self.workspace = True   # 舞台そのもの
         self.noise_scale = 1.0
+        self.listen_gain = 0.0  # 学習中に連想を通す割合（0＝従来どおり止める）
 
     # ---- 1ミリ秒 -----------------------------------------------------------
     def step(self, ext_c: np.ndarray | float = 0.0, learn: bool = False) -> tuple[np.ndarray, np.ndarray]:
@@ -107,6 +108,10 @@ class Thinker:
             # 考えられている（Hasselmo の説）。止めないと、覚えたばかりの連想が
             # 次の学習に混ざって、一部の概念に何でも結びつく「ハブ」ができてしまう。
             cur_c = cur_c + self.assoc.propagate(sc)
+        elif self.listen_gain > 0:
+            # 会話で相手の言葉を聞くときだけ、知っている連想を少し通す。
+            # 同じ言葉でも、それまでの経験によって受け取り方（解釈）が変わる。
+            cur_c = cur_c + self.listen_gain * self.assoc.propagate(sc)
         if self.workspace and self.loop:
             cur_c = cur_c + c.w_gc * cnt_g[self.of_c]
         self.C.receive(cur_c)
