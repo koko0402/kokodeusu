@@ -7,8 +7,11 @@
   solo    ひとりごとだけで育つ（相手なし）
   talk    2体で会話する
   talk_v  2体で会話する＋生まれつきの快・不快（わかってもらえたら快）
-  alone   会話＋ひとりの時間（2ターンごとに、2体とも1回ずつひとりで考える）
-  alone_v alone＋快不快
+  第2版（外の世界つき。2ターンごとに data/experiences.txt から1つ出来事を経験する）
+  solo_wp    ひとり＋それぞれ別の経験
+  talk_ws    会話＋2体で同じ経験
+  talk_wp    会話＋それぞれ別の経験（同じ家で育つきょうだいに近い）
+  talk_wp_v  talk_wp＋快不快
   tape_v  talk_v の録音のノヴァの声を、3体目のルカが聞かされる
           （言葉は届くが、相手は応えてくれない）
 
@@ -16,9 +19,12 @@
 
 測るもの
   ・結合の似かた     2体の連想の結合（概念×概念）のコサイン類似度
-  ・個性の指数       ひとりで60秒考えさせたときの「舞台に上がった概念の分布」の
-                    ちがい（JS距離）を、2体の間 ÷ 同じ個体を2回測った間 で割った値。
+  ・話し方の個性     後半の自分のひと言に出た言葉の分布のちがい（JS距離）を、
+                    2体の間 ÷ 同じ個体の中（ひと言を交互に2分割）で割った値。
                     1より大きいほど「その個体らしさ」がある。
+                    （--test-ms を指定すると、ひとりで考えさせたときの舞台の分布でも測る。
+                    ただし学習が進むと1回の測定が1つの話題に張りつき、測りなおしの差が
+                    最大値1になって指数が使えなかったので、既定ではしない）
   ・噛み合い         返事に、相手の言葉かそれと結びついた言葉が入っていた割合
   ・好き嫌い・機嫌   talk_v / tape_v のみ
 
@@ -101,6 +107,41 @@ def personality(agents: dict[str, Agent], ms: int) -> dict:
             "occ": {k: [o.tolist() for o in occ[k]] for k in names}}
 
 
+def speech_personality(log: list[Turn], names: list[str], n_last: int = 62) -> dict:
+    """会話の中での話し方の個性。
+
+    その個体が話した最後の n_last ターンに出た言葉の頻度を数える（ひとりと会話で
+    標本の数をそろえるため、ターン数で切る。250ターンの会話なら各自の後半にあたる）。
+    自分のひと言を交互に2つに分けて「同じ個体の中のぶれ」を、
+    2体の間で「個体どうしの差」を、どちらも JS 距離で測る。
+    指数 = 個体どうしの差 ÷ 同じ個体の中のぶれ。1より大きいほど、
+    「この言い方はノヴァらしい／ニアらしい」と言える。
+    """
+    vocab: dict[str, int] = {}
+    halves: dict[str, list[np.ndarray]] = {}
+    own: dict[str, list[list[str]]] = {}
+    for n in names:
+        turns = [t for t in log if t.speaker == n]   # その個体が話したターン（黙った回も含む）
+        own[n] = [t.words for t in turns[-n_last:] if t.words]
+    for ws in own.values():
+        for w in ws:
+            for x in w:
+                vocab.setdefault(x, len(vocab))
+    for n, ws in own.items():
+        h = [np.zeros(len(vocab)) + 1e-9, np.zeros(len(vocab)) + 1e-9]
+        for j, w in enumerate(ws):
+            for x in w:
+                h[j % 2][vocab[x]] += 1
+        halves[n] = h
+    within = {n: js(*halves[n]) for n in names}
+    a, b = names
+    between = float(np.mean([js(p, q) for p in halves[a] for q in halves[b]]))
+    w = float(np.mean(list(within.values())))
+    distinct = {n: len({" ".join(x) for x in own[n]}) for n in names}
+    return {"within": within, "between": between, "index": between / w if w > 0 else None,
+            "n_utter": {n: len(own[n]) for n in names}, "n_distinct": distinct}
+
+
 def mesh_rate(log: list[Turn], lo: int, hi: int) -> float:
     xs = [t.understood for t in log[lo:hi] if t.understood is not None]
     return float(np.mean(xs)) if xs else 0.0
@@ -115,9 +156,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--turns", type=int, default=600)
-    ap.add_argument("--test-ms", type=int, default=60000)
+    ap.add_argument("--test-ms", type=int, default=0)  # >0 でひとりで考えさせる個性テストも行う
     ap.add_argument("--checkpoint", type=int, default=50)
-    ap.add_argument("--conds", default="solo,talk,alone,talk_v,alone_v,tape_v")
+    ap.add_argument("--conds", default="solo_wp,talk_ws,talk_wp,talk_wp_v")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     concepts = load_concepts()
@@ -129,9 +170,30 @@ def main() -> None:
     def stamp(msg: str) -> None:
         print(f"[{time.time() - t0:7.1f}s] {msg}", flush=True)
 
+    lines = (ROOT / "data" / "experiences.txt").read_text(encoding="utf-8").splitlines()
+    episodes = [l.split() for l in lines if l.strip() and not l.startswith("#")]
+
+    def make_world(kind: str):
+        """外の世界。shared＝2体が同じ出来事を経験、private＝それぞれ別に選ぶ。"""
+        rngs = [np.random.default_rng(1000 * s + 7), np.random.default_rng(1000 * s + 8)]
+        last: list[list[str]] = [[]]
+
+        def world(who: int, i: int) -> list[str]:
+            if kind == "shared" and who == 1:
+                return last[0]
+            e = episodes[rngs[0 if kind == "shared" else who].integers(len(episodes))]
+            last[0] = e
+            return e
+        return world
+
     tapes: dict[str, list[Turn]] = {}
     for cond in args.conds.split(","):
         value = cond.endswith("_v")
+        world = None
+        if "_ws" in cond:
+            world = make_world("shared")
+        elif "_wp" in cond:
+            world = make_world("private")
         cfg = AgentConfig(value=value)
         A = Agent(NAMES[0], concepts, seeds[0], cfg)
         B = Agent(NAMES[1], concepts, seeds[1], cfg)
@@ -145,14 +207,19 @@ def main() -> None:
                               "silence": float(np.mean([not x.words for x in buf[-args.checkpoint:]])),
                               "mood": [p.mood for p in pair]})
 
-        if cond == "solo":
-            la = solo(A, T)
-            lb = solo(B, T)
+        if cond.startswith("solo"):
+            if world is not None:
+                wa, wb = world, make_world("private")
+                la = solo(A, T, world=wa)
+                lb = solo(B, T, world=lambda who, i: wb(1, i))
+            else:
+                la = solo(A, T)
+                lb = solo(B, T)
             log = la + lb
             curve.append({"turn": T, "cos": assoc_cos(A, B)})
             agents = {A.name: A, B.name: B}
-        elif cond in ("talk", "talk_v", "alone", "alone_v"):
-            log = converse(A, B, T, on_turn=check, alone_every=2 if cond.startswith("alone") else 0)
+        elif cond.startswith("talk"):
+            log = converse(A, B, T, on_turn=check, world=world)
             agents = {A.name: A, B.name: B}
             tapes[cond] = log
         elif cond == "tape_v":
@@ -171,12 +238,16 @@ def main() -> None:
             raise SystemExit(f"知らない条件: {cond}")
         stamp(f"{cond}: 会話 {T} ターン終了")
 
-        pers = personality(agents, args.test_ms)
-        stamp(f"{cond}: 個性テスト終了 index={pers['index']}")
+        names = list(agents)
+        sp = speech_personality(log, names)
+        pers = personality(agents, args.test_ms) if args.test_ms > 0 else None
+        stamp(f"{cond}: 話し方の個性 index={sp['index']}")
         q = max(T // 6, 1)
         res = {
             "cos_curve": curve,
             "personality": pers,
+            "speech": sp,
+            "log": [[t.speaker, t.words, t.understood] for t in log],
             "silence_first": silence_rate(log, 0, q),
             "silence_last": silence_rate(log, len(log) - q, len(log)),
             "mesh_first": mesh_rate(log, 0, q),
@@ -204,7 +275,8 @@ def main() -> None:
 
     for r in out["conds"].values():
         r.pop("_agentA", None)
-    path = Path(args.out or ROOT / "results" / f"dialogue_seed{s}.json")
+    tag = args.conds.replace(",", "+")
+    path = Path(args.out or ROOT / "results" / f"dialogue_seed{s}_{tag}.json")
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     stamp(f"保存: {path}")
 
