@@ -26,6 +26,23 @@ from itertools import permutations
 import numpy as np
 
 CONNECTIVES = ("そして", "だから", "でも", "それに", "だけど")
+SLOT = "X"
+
+
+def split_clauses(tokens: list[str]) -> tuple[list[list[str]], list[str]]:
+    """接続語のところで文を区切る。返り値は（節のリスト, 節と節の間の接続語のリスト）。"""
+    clauses, conns, cur = [], [], []
+    for w in tokens:
+        if w in CONNECTIVES:
+            if cur:
+                clauses.append(cur)
+                conns.append(w)
+            cur = []
+        else:
+            cur.append(w)
+    if cur:
+        clauses.append(cur)
+    return clauses, conns[: max(len(clauses) - 1, 0)]
 
 
 class LanguageArea:
@@ -39,6 +56,12 @@ class LanguageArea:
         for w in concepts:
             self._id(w)
         self.n_learned = 0
+        # 文の型（H13）：中身の言葉を空き（X）にした節の形と、その強さ。
+        # 「猫 は 魚 が 好き」→「X は X が X」。型は聞いた文・読んだ文から数えるだけで、
+        # どんな型があるかは前もって入れていない。
+        self.frames: dict[tuple[str, ...], float] = {}
+        self.use_frames = False
+        self.last_frames: list[tuple[str, ...]] = []   # 直前に話したときに使った型
 
     def _id(self, w: str) -> int:
         if w not in self.vocab:
@@ -68,6 +91,40 @@ class LanguageArea:
             self.T[b, a] -= gain * self.depress * self.T[b, a]
         if len(ids) > 1:
             self.n_learned += 1
+        if "？" in tokens:
+            return
+        for cl in split_clauses(tokens)[0]:
+            fr = self.frame_of(cl)
+            if fr is not None:
+                self.frames[fr] = self.frames.get(fr, 0.0) + gain
+
+    def frame_of(self, clause: list[str]) -> tuple[str, ...] | None:
+        """節の型。中身の言葉が2つ以上あり、助詞などが1つ以上あるときだけ型として数える。"""
+        fr = tuple(SLOT if w in self.concepts else w for w in clause)
+        n_slot = fr.count(SLOT)
+        if n_slot < 2 or n_slot == len(fr):
+            return None
+        return fr
+
+    def reinforce(self, tokens: list[str], delta: float, k: float = 0.5) -> None:
+        """伝わった（delta>0）なら、その言い方の並びと型を強め、伝わらなかったら弱める（H12）。"""
+        ids = [self.vocab[w] for w in tokens if w in self.vocab]
+        for a, b in zip(ids, ids[1:]):
+            if delta > 0:
+                self.T[a, b] += k * delta * (1.0 - self.T[a, b])
+            else:
+                self.T[a, b] *= max(0.0, 1.0 + k * delta)
+        for fr in self.last_frames:
+            if fr in self.frames:
+                self.frames[fr] = max(0.0, self.frames[fr] * (1.0 + k * delta))
+
+    def fluency(self, tokens: list[str], th: float = 0.1) -> float:
+        """聞いた文の並びのうち、自分も知っている並び（T がしきい値以上）の割合。"""
+        ids = [self.vocab.get(w) for w in tokens]
+        pairs = [(a, b) for a, b in zip(ids, ids[1:]) if a is not None and b is not None]
+        if not pairs:
+            return 0.0
+        return float(np.mean([self.T[a, b] >= th for a, b in pairs]))
 
     # ---- 話す ----------------------------------------------------------------
     def _link(self, a: int, b: int, fids: list[int]) -> tuple[float, int | None]:
@@ -84,9 +141,47 @@ class LanguageArea:
                 return float(via[k]) + 0.2 * direct, fids[k]
         return 0.2 * direct, None
 
+    def realize_frame(self, content: list[str]) -> list[str] | None:
+        """覚えた型に中身の言葉を当てはめて節にする（H13）。合う型がなければ None。
+
+        型ごとに、言葉の当てはめ方をすべて試し、
+          型のなじみ（0.3 × log(1 + 強さ)）＋ 並びの自然さ（隣り合う2語の T の平均）
+        がいちばん大きいものを選ぶ。言葉が型より1つ多いときは、1つ落として当てはめる。
+        """
+        best, best_s = None, -1.0
+        n = len(content)
+        cands = sorted(self.frames.items(), key=lambda kv: -kv[1])[:40]
+        for fr, cnt in cands:
+            k = fr.count(SLOT)
+            if k not in (n, n - 1) or cnt <= 0:
+                continue
+            for perm in permutations(content, k):
+                it = iter(perm)
+                seq = [next(it) if w == SLOT else w for w in fr]
+                ids = [self.vocab[w] for w in seq]
+                # 自然さは、中身の言葉とその隣の言葉の並びだけで測る。型の中の
+                # 「に は」のような助詞どうしの並びまで数えると、どんな言葉でも
+                # よく知っている型（X に は X が ある）に当てはめてしまった（試運転で確認）。
+                slot = [self.T[a, b] for (a, b), (wa, wb) in zip(zip(ids, ids[1:]), zip(seq, seq[1:]))
+                        if wa in self.concepts or wb in self.concepts]
+                fit = float(np.mean(slot)) if slot else 0.0
+                if fit < 0.08:
+                    continue
+                sc = 0.1 * np.log1p(cnt) + fit - (0.1 if k < n else 0.0)
+                if sc > best_s:
+                    best, best_s = (seq, fr), sc
+        if best is None:
+            return None
+        self.last_frames.append(best[1])
+        return best[0]
+
     def realize(self, content: list[str], context: list[str] | None = None) -> list[str]:
         if not content:
             return []
+        if self.use_frames:
+            out = self.realize_frame(content)
+            if out is not None:
+                return out
         fids = self.function_ids()
         ids = [self.vocab[w] for w in content]
         best, best_s = ids, -1.0

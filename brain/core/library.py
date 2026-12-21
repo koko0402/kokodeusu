@@ -62,7 +62,7 @@ class Library:
             content = [w for w in s if w in ag.th.index]
             if content:
                 ag.th.experience(content)
-            ag.lang.learn(s)
+            ag.learn_text(s) if hasattr(ag, "learn_text") else ag.lang.learn(s)
         self.pos[(ag.name, title)] = k + self.per_visit
         ag.reading[title] = ag.reading.get(title, 0) + self.per_visit
         self.log.append((i, ag.name, title))
