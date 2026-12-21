@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from brain.core.language import LanguageArea
 from brain.core.thinker import Thinker, ThinkerConfig
 
 
@@ -48,6 +49,7 @@ class AgentConfig:
     ask: bool = False          # 知らない言葉を聞き返す
     ask_rel: float = 0.15      #   なじみが全概念の中央値のこの割合以下なら「知らない」
     answer_mv: float = 20.0    # 聞き返されたとき、その言葉を皮質で鳴らす強さ
+    grammar: bool = False      # 言語野で助詞・接続語をはさんで話す（2026-12-21 追加）
     max_ms: int = 2500         # 話し始めるまで待つ最大時間
     win_ms: int = 100
     stable_ms: int = 200
@@ -75,6 +77,9 @@ class Agent:
         self.pending_ask: str | None = None          # 次の番で聞き返したい言葉
         self.asked_last = False
         self.surprise_log: list[float] = []
+        self.lang = LanguageArea(concepts)
+        self.recent: list[int] = []                  # 最近の会話に出た概念（興味のもと）
+        self.reading: dict[str, int] = {}            # 本ごとに読んだ文の数
 
     # ---- 話す ---------------------------------------------------------------
     def _bias(self) -> np.ndarray | float:
@@ -241,6 +246,7 @@ class Turn:
     words: list[str]
     understood: float | None = None
     kind: str = "say"     # say＝ふつうのひと言 / ask＝聞き返し / answer＝聞き返しへの答え
+    text: list[str] | None = None   # 助詞・接続語を含めて口に出した文（grammar=True のとき）
 
 
 def converse(a: Agent, b: Agent, turns: int, on_turn=None,
@@ -254,8 +260,26 @@ def converse(a: Agent, b: Agent, turns: int, on_turn=None,
     return group_converse([a, b], turns, on_turn=on_turn, world=world, world_every=world_every)
 
 
+def _say(sp: Agent, agents: list[Agent], t: Turn, context: list[str] | None,
+         boost_for: Agent | None = None) -> None:
+    """t を口に出し、全員（話し手も）に聞かせる。言語野は文の並びも覚える。"""
+    words = t.words
+    t.text = sp.lang.realize(words, context) if (sp.cfg.grammar and words) else list(words)
+    ids = [sp.th.index[w] for w in words]
+    for ag in agents:
+        if ag is sp:
+            if ag.cfg.self_learn:
+                ag.hear(words)
+            ag.lang.learn(t.text, gain=0.3)
+        else:
+            ag.hear(words, from_other=True,
+                    boost=ag.cfg.surprise_hi if ag is boost_for else 1.0)
+            ag.lang.learn(t.text)
+        ag.recent = (ag.recent + ids)[-24:]
+
+
 def group_converse(agents: list[Agent], turns: int, on_turn=None,
-                   world=None, world_every: int = 2) -> list[Turn]:
+                   world=None, world_every: int = 2, library=None) -> list[Turn]:
     """何体かが順番に話す。ひと言は話し手以外の全員に聞こえる。
 
     聞き返し（ask=True の個体）：前のひと言に知らない言葉があると、自分の番で
@@ -273,18 +297,14 @@ def group_converse(agents: list[Agent], turns: int, on_turn=None,
                 ep = world(who, i)
                 if ep:
                     ag.th.experience(ep)
+        if library is not None:
+            library.visit(agents, i)
         if answer_to is not None:
             sp, asker, w = answer_to
             ans = sp.speak(cue=[w])
             words = list(dict.fromkeys([w] + ans))[: sp.cfg.max_words]
             t = Turn(sp.name, words, kind="answer")
-            for ag in agents:
-                if ag is sp:
-                    if ag.cfg.self_learn:
-                        ag.hear(words)
-                else:
-                    ag.hear(words, from_other=True,
-                            boost=ag.cfg.surprise_hi if ag is asker else 1.0)
+            _say(sp, agents, t, None, boost_for=asker)
             asker.pending_ask = None
             answer_to = None
             idx = (agents.index(sp) + 1) % n
@@ -292,7 +312,7 @@ def group_converse(agents: list[Agent], turns: int, on_turn=None,
             sp = agents[idx]
             if sp.pending_ask and prev is not None and prev[0] is not sp:
                 w = sp.pending_ask
-                t = Turn(sp.name, [w], kind="ask")
+                t = Turn(sp.name, [w], kind="ask", text=[w, "？"])
                 sp.asked_last = True
                 answer_to = (prev[0], sp, w)
             else:
@@ -302,12 +322,8 @@ def group_converse(agents: list[Agent], turns: int, on_turn=None,
                 if prev is not None and prev[1].kind == "say":
                     # 前の話し手が、自分のひと言への返事を受け取る
                     t.understood = prev[0].feel(words)
-                for ag in agents:
-                    if ag is sp:
-                        if ag.cfg.self_learn:
-                            ag.hear(words)
-                    else:
-                        ag.hear(words, from_other=True)
+                ctx = prev[1].words if (prev is not None and prev[1].kind == "say") else None
+                _say(sp, agents, t, ctx)
             idx = (idx + 1) % n
         log.append(t)
         if on_turn:
