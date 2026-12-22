@@ -132,7 +132,7 @@ const buildPlan = (day) => {
 };
 
 // ---- 状態 ----
-let run = DATA.runs[0], dayI = 0, day, P, time = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, speed = 1, seg = null, focus = "auto", chips = [], loopA = 0;
+let brain = false, run = DATA.runs[0], dayI = 0, day, P, time = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, speed = 1, seg = null, focus = "auto", chips = [], loopA = 0;
 const names = run.names;
 const labels = names.map((n, k) => { const d = document.createElement("div"); d.className = "tag"; d.style.setProperty("--c", HK.CSS[k]); d.innerHTML = "<b></b><span></span><u hidden></u>"; d.firstChild.textContent = n; $("over").append(d); return d; });
 const over = $("over"), bubble = $("bubble"), v3 = new T.Vector3(), scratch = new T.Vector3();
@@ -279,7 +279,7 @@ const aim = (dt) => {
   }
 };
 let zoom = 1, pan = [0, 0];
-const setFocus = (f) => { focus = f; zoom = 1; pan = [0, 0]; document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === f)); cards.forEach((c, k) => c.setAttribute("aria-pressed", k === f)); };
+const setFocus = (f) => { focus = f; zoom = 1; pan = [0, 0]; document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === f)); cards.forEach((c, k) => c.setAttribute("aria-pressed", k === f)); if (HK.body) HK.body.focus(f); };
 { const pts = new Map(); let pinch = 0;
   canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
   canvas.addEventListener("pointermove", (e) => {
@@ -303,14 +303,14 @@ const overlay = () => {
     if (y - h < 4) y = h + 4; placed.push([x, y, w, h]); d.style.transform = `translate(${x - w / 2}px,${y - h}px)`; };
   over.classList.toggle("far", cam.d > 36);
   const order = who.map((_, k) => k).sort((a, b) => project(who[b], 0.62)[1] - project(who[a], 0.62)[1]), pos = [];
-  for (const k of order) { const p = project(who[k], act(k).bed && !who[k].path.length ? 0.55 : 0.72); pos[k] = p; const d = labels[k]; const tx = seg.kind === "sleep" ? "" : seg.kind === "move" ? "" : act(k).label; const sp = d.children[1]; if (sp.textContent !== tx) sp.textContent = tx; put(d, p[0], p[1], d.offsetWidth, d.offsetHeight); }
+  for (const k of order) { const p = project(who[k], (brain ? who[k].pose === "lie" : act(k).bed && !who[k].path.length) ? 0.55 : 0.72); pos[k] = p; const d = labels[k]; const tx = brain ? HK.body.label[k] : seg.kind === "sleep" ? "" : seg.kind === "move" ? "" : act(k).label; const sp = d.children[1]; if (sp.textContent !== tx) sp.textContent = tx; put(d, p[0], p[1], d.offsetWidth, d.offsetHeight); }
   if (!bubble.hidden) { const p = pos[bubble.k]; put(bubble, p[0], p[1] - 40, bubble.offsetWidth, bubble.offsetHeight); }
 };
 
 // ---- 操作 ----
 const setPlay = (p) => { playing = p; $("play").setAttribute("aria-label", p ? "止める" : "再生する"); $("play").classList.toggle("on", p); };
-$("play").onclick = () => { if (!playing && time >= DAYLEN - 0.05) seek(0); setPlay(!playing); };
-$("seek").max = DAYLEN; $("seek").oninput = (e) => seek(+e.target.value);
+$("play").onclick = () => { if (brain) { if (!playing && HK.body.done) HK.body.seek(0); } else if (!playing && time >= DAYLEN - 0.05) seek(0); setPlay(!playing); };
+$("seek").max = DAYLEN; $("seek").oninput = (e) => (brain ? HK.body.seek(+e.target.value) : seek(+e.target.value));
 $("prev").onclick = () => setDay(dayI - 1); $("next").onclick = () => setDay(dayI + 1);
 $("speed").onchange = (e) => (speed = +e.target.value);
 $("run").innerHTML = DATA.runs.map((r, i) => `<option value="${i}"></option>`).join(""); [...$("run").options].forEach((o, i) => (o.textContent = DATA.runs[i].label)); $("run").hidden = DATA.runs.length < 2;
@@ -318,13 +318,25 @@ $("run").onchange = (e) => { run = DATA.runs[+e.target.value]; setDay(Math.min(d
 document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => setFocus(b.dataset.view)));
 cards.forEach((c, k) => (c.onclick = () => setFocus(focus === k ? "auto" : k)));
 $("wide").onclick = () => { const on = document.body.classList.toggle("show"); $("wide").textContent = on ? "欄を出す" : "大きく見る"; $("wide").setAttribute("aria-pressed", on); };
-addEventListener("keydown", (e) => { if (/SELECT|INPUT/.test(e.target.tagName) && e.key !== " ") return; if (e.key === " ") { if (e.target.tagName === "BUTTON") return; e.preventDefault(); $("play").click(); } else if (e.key === "ArrowRight") seek((segs.find((g) => g.at > time + 0.01 && g.kind !== "move") || segs.at(-1)).at); else if (e.key === "ArrowLeft") seek((segs.findLast((g) => g.at < time - 1.5 && g.kind !== "move") || segs[0]).at); else if (e.key === "f") $("wide").click(); });
+addEventListener("keydown", (e) => { if (/SELECT|INPUT/.test(e.target.tagName) && e.key !== " ") return; if (e.key === " ") { if (e.target.tagName === "BUTTON") return; e.preventDefault(); $("play").click(); } else if (brain && /^Arrow(Left|Right)$/.test(e.key)) HK.body.seek(HK.body.time + (e.key === "ArrowLeft" ? -5 : 5)); else if (e.key === "ArrowRight") seek((segs.find((g) => g.at > time + 0.01 && g.kind !== "move") || segs.at(-1)).at); else if (e.key === "ArrowLeft") seek((segs.findLast((g) => g.at < time - 1.5 && g.kind !== "move") || segs[0]).at); else if (e.key === "f") $("wide").click(); });
 $("bands").innerHTML = PHASES.map((p, i) => { const s = segs.find((g) => g.t === p[1]).at, e = i < 4 ? segs.find((g) => g.t === PHASES[i + 1][1]).at : segs.find((g) => g.kind === "think").at; return `<span class="b${i}" style="width:${(e - s) / DAYLEN * 100}%">${p[0]}</span>`; }).join("") + `<span class="b5" style="flex:1">寝る前</span>`;
 
 resize(); setFocus("auto"); setPlay(playing); setDay(0);
+// 「会話のある1日」と「脳が動かす体」の切り替え
+const setMode = (b) => {
+  if (b && !HK.body) return;
+  brain = b; document.body.classList.toggle("brain", b); $("mLife").setAttribute("aria-pressed", !b); $("mBrain").setAttribute("aria-pressed", b); $("seek").setAttribute("aria-label", b ? "再生の位置" : "1日の中の時刻");
+  if (b) { bubble.hidden = true; clearChips(); world.dog.visible = true; HK.body.enter(); } else { if (HK.body) HK.body.leave(); range(DAYLEN); seek(time); }
+  setFocus("auto"); setPlay(!matchMedia("(prefers-reduced-motion: reduce)").matches); resize();
+};
+$("mLife").onclick = () => setMode(false); $("mBrain").onclick = () => setMode(true);
 let last = 0;
 const frame = (now) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now; if (document.hidden) return; tick(dt); };
-const tick = (dt) => { if (playing) { let r = dt * speed; while (r > 0) { const s = Math.min(r, 1 / 30); step(s); r -= s; } } aim(dt); renderer.render(scene, camera); overlay(); };
-HK.app = { seek, setDay, setFocus, step, tick, setPlay, setZoom: (z) => (zoom = z), setAngle: (a, e) => { goal.az = cam.az = a; goal.el = cam.el = e; }, segs, who, world, DAYLEN, get plan() { return P; }, get seg() { return seg; }, get time() { return time; }, info: renderer.info };
+const range = (t) => { $("seek").max = t; };
+const tick = (dt) => {
+  if (playing) { let r = dt * speed; while (r > 0) { const s = Math.min(r, 1 / 30); brain ? HK.body.step(s) : step(s); r -= s; } }
+  if (brain) { const t = HK.body.time; $("seek").value = t; $("seek").style.setProperty("--p", t / HK.body.len() * 100 + "%"); if (playing && HK.body.done) setPlay(false); }
+  aim(dt); renderer.render(scene, camera); overlay(); };
+HK.app = { setMode, ranged: (t) => { range(t); snapCam = true; }, seek, setDay, setFocus, step, tick, setPlay, setZoom: (z) => (zoom = z), setAngle: (a, e) => { goal.az = cam.az = a; goal.el = cam.el = e; }, segs, who, world, DAYLEN, get plan() { return P; }, get seg() { return seg; }, get time() { return time; }, info: renderer.info };
 if (!window.HK_TEST) requestAnimationFrame(frame);
 })();

@@ -107,7 +107,9 @@ HK.Avatar = class {
     this.t += dt;
     // 移動
     let v = 0;
-    if (this.path.length) {
+    const ext = this.ext;                                      // 脳の記録で動かすとき。位置・向き・足の運びを外から受け取る
+    if (ext) { this.pos.set(ext.x, 0, ext.z); this.yaw = ext.yaw; v = ext.v; }
+    else if (this.path.length) {
       const p = this.path[0], dx = p[0] - this.pos.x, dz = p[1] - this.pos.z, d = Math.hypot(dx, dz);
       const last = this.path.length === 1, ty = Math.atan2(dx, dz), da = wrap(ty - this.yaw);
       this.yaw += clamp(da, -7 * dt, 7 * dt);
@@ -117,16 +119,17 @@ HK.Avatar = class {
       if (d > 1e-5) { this.pos.x += dx / d * step; this.pos.z += dz / d * step; }
       if (d - step < (last ? 0.02 : 0.16)) this.path.shift();
     } else if (this.face != null) this.yaw += clamp(wrap(this.face - this.yaw), -5 * dt, 5 * dt);
-    this.speed = this.path.length ? v : Math.max(0, this.speed - 7 * dt);
-    const moving = this.path.length > 0, w = clamp(this.speed / 0.9, 0, 1), running = this.run && this.speed > 2.1;
+    this.speed = ext ? lerp(this.speed, v, 1 - Math.exp(-10 * dt)) : this.path.length ? v : Math.max(0, this.speed - 7 * dt);
+    const moving = ext ? this.pose === "stand" && this.speed > 0.12 : this.path.length > 0, w = clamp(this.speed / 0.9, 0, 1), running = this.run && this.speed > 2.1;
     const P = POSE[moving ? "stand" : this.pose], G = moving ? (this.gesture === "umbrella" ? GEST.umbrella : GEST.none) : GEST[this.gesture];
     const q = this.q, s = this.seed, t = this.t, goal = { h: P.h, pitch: P.pitch || 0, legs: [0, 0, 0, 0], foot: [0, 0], torso: (P.torso || 0) + (G.torso || 0), twist: 0, roll: 0, head: G.head || 0, hyaw: 0, tilt: G.tilt || 0 };
     for (const n of ["sL", "sR"]) goal[n] = [...(G[n] || (this.pose === "sit" && !moving ? [0.55, 0.02] : this.pose === "floor" ? [0.9, 0] : [0.05, 0.1]))];
     for (const n of ["eL", "eR"]) goal[n] = G[n] ?? (this.pose === "sit" && !moving ? 0.75 : 0.18);
     let fast = 9;
     if (!P.legs) {                                             // 立つ・歩く・走る
-      const duty = running ? 0.36 : 0.6, S = running ? clamp(0.3 * this.speed, 0.6, 0.98) : clamp(0.34 + 0.2 * this.speed, 0.3, 0.74);
-      this.phase = (this.phase + this.speed * dt / (S / duty)) % 1;
+      const duty = running ? 0.36 : 0.6; let S = running ? clamp(0.3 * this.speed, 0.6, 0.98) : clamp(0.34 + 0.2 * this.speed, 0.3, 0.74);
+      if (ext) { this.phase = ext.phase % 1; this.cad = lerp(this.cad || 1, Math.max(0.6, ext.rate), 1 - Math.exp(-4 * dt)); S = clamp(this.speed * duty / this.cad, 0.1, 0.85); }
+      else this.phase = (this.phase + this.speed * dt / (S / duty)) % 1;
       goal.h = lerp(0.93, running ? 0.86 : 0.9, w) + (running ? Math.sin(this.phase * 4 * Math.PI + 0.7) * 0.05 : -Math.cos(this.phase * 4 * Math.PI) * 0.032) * w;
       if (this.air > 0) goal.h += Math.max(0, Math.sin(this.air * 7)) * 0.2;
       for (let i = 0; i < 2; i++) {
