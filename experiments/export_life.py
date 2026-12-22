@@ -59,6 +59,8 @@ def export() -> None:
         # 別のセッションでも続きから再開できるように、保存した状態も写しておく
         sd = OUT / "state" / ck.parent.name
         sd.mkdir(parents=True, exist_ok=True)
+        if (sd / "state.pkl").exists() and (sd / "state.pkl").stat().st_mtime >= ck.stat().st_mtime:
+            continue
         tmp = sd / ".state.pkl.tmp"
         tmp.write_bytes(ck.read_bytes())
         tmp.replace(sd / "state.pkl")
