@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>4体の箱庭</title>
+<meta name="claude:search" content="人工脳4体（ノヴァ・ニア・シェエ・ネオ）の1日を、家・学校・公園のある3Dの箱庭で見るビューア。実験の記録どおりに、関節のある体が歩き、食べ、学び、話し、眠る。再生・早送り・日の切り替え、カメラの切り替え、空腹や機嫌の表示、会話の記録つき。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c2433;--sub:#566074;--line:#dfe3ea;--panel:#fff;--soft:#f3f5f8;--act:#1f4fa3}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--panel);font:15px/1.5 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 316px;overflow:hidden}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px 16px;padding:10px 18px;flex-wrap:wrap}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:700}
+.now{display:flex;align-items:baseline;gap:12px;font-weight:700}.now #clock{font-size:26px;line-height:1;font-variant-numeric:tabular-nums;min-width:3.1em}
+.views{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:var(--soft);border:1px solid transparent;border-radius:8px;min-height:40px;padding:0 13px;cursor:pointer}
+button:hover:not(:disabled){background:#e6eaf1}button:disabled{opacity:.35;cursor:default}
+button[aria-pressed=true]{background:var(--act);color:#fff}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+#stage{position:relative;overflow:hidden;background:#a9d8f2}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+#over{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag,.bubble{position:absolute;left:0;top:0;white-space:nowrap}
+.tag{background:var(--c);color:#fff;border-radius:7px;padding:1px 9px 2px;font-size:14px;line-height:1.45;box-shadow:0 1px 4px #0004}
+.tag b{font-size:15px}.far .tag span{display:none}.tag span:not(:empty){margin-left:7px}
+.tag u{text-decoration:none;font-weight:700;border-radius:5px;padding:0 7px;margin-left:8px}.up{background:#fff3c4;color:#6b4300}.down{background:#2c3a63;color:#fff}
+.bubble{background:#fff;color:var(--ink);border:3px solid var(--c);border-radius:14px;padding:7px 15px 9px;max-width:min(520px,calc(100% - 16px));white-space:normal;width:max-content;box-shadow:0 4px 14px #0003;z-index:3}
+.bubble i{font-style:normal;font-size:13px;color:var(--sub);display:block}.bubble p{margin:0;font-size:21px;line-height:1.35;font-weight:700}
+.think{border-style:dotted;border-radius:26px;padding-inline:22px}
+aside{overflow:auto;padding:0 14px 14px;background:var(--panel)}
+#cards{display:grid;gap:8px}
+.card{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;text-align:left;padding:9px 12px 11px;height:auto;background:var(--soft);border:2px solid transparent}
+.card[aria-pressed=true]{background:#fff;color:inherit;border-color:var(--c)}.card[aria-pressed=true]:hover{background:#fff}
+.nm{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;justify-content:space-between}.nm b{font-size:17px;color:var(--c)}.nm em{font-style:normal;font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m small{font-size:13px;color:var(--sub);display:block;line-height:1.3}.bar{position:relative;display:block;height:8px;border-radius:4px;background:#d9dee7;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:#64748f;border-radius:4px;transition:width .5s,left .5s}.high .bar i{background:#c23b22}.mood .bar i{background:#d99000}.mood .bar i.neg{background:#2c3a63}
+.mood .bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff}
+h2{font-size:15px;margin:16px 0 4px}#log{list-style:none;margin:0;padding:0}#log li{padding:6px 0;border-bottom:1px solid var(--line)}#log b{display:block;font-size:13px;color:var(--c)}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;font-weight:700;padding:6px 0}details p{margin:4px 0 8px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 18px 12px;flex-wrap:wrap}
+#play{width:52px;height:46px;padding:0;background:var(--act);display:grid;place-items:center}#play:hover{background:#173e82}
+#play::before{content:"";border-left:16px solid #fff;border-block:10px solid transparent;margin-left:4px}#play.on::before{border:0;width:16px;height:18px;margin:0;background:linear-gradient(90deg,#fff 6px,transparent 6px 10px,#fff 10px)}
+.tl{flex:1 1 320px;position:relative}#bands{display:flex;height:24px;border-radius:7px;overflow:hidden;font-size:13px;line-height:24px;font-weight:700}#bands span{text-align:center;overflow:hidden;white-space:nowrap;flex:none}
+.b0{background:#ffd9a8}.b1{background:#bfe3f5}.b2{background:#ffc48a}.b3{background:#8d86bd;color:#fff}.b4{background:#33427a;color:#fff}.b5{background:#18214a;color:#fff}
+#seek{-webkit-appearance:none;appearance:none;width:100%;height:26px;margin:0;display:block;background:linear-gradient(#cdd4df,#cdd4df) center/100% 4px no-repeat;cursor:pointer}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--act);border:3px solid #fff;box-shadow:0 1px 4px #0006}#seek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--act);border:3px solid #fff}
+#day{font-weight:700;min-width:4.2em;text-align:center}
+#fatal{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#fff;font-size:18px;z-index:9;text-align:center}
+.show{grid-template-columns:minmax(0,1fr) 0}.show aside{display:none}.show .tag{font-size:17px}.show .tag b{font-size:18px}.show .bubble p{font-size:28px}.show .bubble i,.show .tag u{text-decoration:none;font-weight:700;border-radius:5px;padding:0 7px;margin-left:8px}
+@media(max-width:860px){body{height:auto;min-height:100dvh;overflow:auto;grid-template:auto 56dvh auto auto/minmax(0,1fr)}footer{grid-row:3;padding-inline:12px}aside{overflow:visible}header{padding:8px 12px}.views{margin-left:0;width:100%}.views button{flex:1 1 auto;padding:0 8px}#cards{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.nm{flex-direction:column;gap:0}.nm em{text-align:left;width:100%}.bubble p{font-size:17px}.tag span{display:none}.show{grid-template:auto 74dvh auto/minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>4体の箱庭</h1>
+  <div class="now"><span id="clock">6:30</span><span id="phase">朝</span><span id="rain">晴れ</span></div>
+  <div class="views" role="group" aria-label="カメラ">
+    <button data-view="auto">みんなを追う</button><button data-view="all">全体</button><button data-view="home">家</button><button data-view="school">学校</button><button data-view="park">公園</button><button id="wide" aria-pressed="false">大きく見る</button>
+  </div>
+</header>
+<main id="stage">
+  <canvas id="view" aria-label="4体が暮らす箱庭の3D表示。ドラッグで回転、ホイールで拡大"></canvas>
+  <div id="over"><div id="bubble" class="bubble" hidden><i></i><p></p></div></div>
+  <div id="fatal" hidden></div>
+</main>
+<aside>
+  <div id="cards"></div>
+  <h2>会話</h2><ul id="log"></ul>
+  <details><summary>記録と演出の区別</summary>
+    <p><b>実験の記録そのもの</b>：話した言葉と相手、起きた出来事、快・不快の値、読書の回数、夜の思い返し。空腹・疲れ・さみしさ・機嫌は、記録から同じ計算でたどり直した値です。</p>
+    <p><b>見やすくするための演出</b>：歩く道すじ、しぐさ、表情、部屋の配置、時計の時刻、図書館へ行く時間。体の動かし方を人工脳が学んだわけではありません。</p>
+  </details>
+</aside>
+<footer>
+  <button id="play" aria-label="再生する"></button>
+  <select id="speed" aria-label="再生の速さ"><option value="0.5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option><option value="4">4倍</option><option value="10">10倍</option></select>
+  <div class="tl"><div id="bands" aria-hidden="true"></div><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="1日の中の時刻"></div>
+  <select id="run" aria-label="組"></select>
+  <button id="prev" aria-label="前の日">前の日</button><span id="day">1日目</span><button id="next" aria-label="次の日">次の日</button>
+</footer>
+<script>window.HK={COLORS:[0xd9482b,0x2673c9,0xc98500,0x7a4bbd],CSS:["#c93f22","#1f66b8","#9a6500","#6f42b0"]};</script>
+<script src="vendor/three-0.159.0.min.js"></script>
+<script src="data.js"></script>
+<script src="world.js"></script>
+<script src="avatar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
