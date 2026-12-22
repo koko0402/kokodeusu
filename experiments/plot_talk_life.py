@@ -87,7 +87,7 @@ def main() -> None:
             p.text(g + (j - 1) * 0.27, v[2] + 0.02, f"{v[0]:.0%}", ha="center", fontsize=11)
             out[f"行き先_{key}_{'教わった言葉' if g == 0 else '自分たちの言葉'}"] = v
     p.axhline(0.2, color=GREY, ls=":", lw=1.5)
-    p.text(1.42, 0.215, "偶然", color=GREY, ha="right")
+    p.text(0.5, 0.215, "偶然", color=GREY, ha="center")
     p.set_xticks([0, 1], ["食卓・寝床・友だち\n（先生が言葉を教えた）", "猫\n（先生は教えていない）"])
     p.set(ylim=(0, 1.05), ylabel="呼ばれた場所を選んだ割合", title="D  仲間の言葉を聞いて、体がそこへ向かうか")
     p.legend(frameon=False, fontsize=11, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3)
