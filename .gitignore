@@ -4,3 +4,4 @@ __pycache__/
 .DS_Store
 results/days_base_*.pkl
 results/garden_dist.npy
+results/words_seed*.npz

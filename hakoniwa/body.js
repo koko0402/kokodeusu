@@ -46,7 +46,7 @@ const step = (dt, hard) => {
   }
   world.cat.tail.rotation.z = Math.sin(time * 1.6) * 0.5;
   world.setTime(11, false); world.setRain(false, 0);
-  draw();
+  draw(); talk();
 };
 
 // ---- 右の欄：選んだ1体の回路を、発火の強さで光らせる ----
@@ -72,6 +72,15 @@ const draw = () => {
   cb.forEach((c, k) => { const q = clip.rows[k][clamp(Math.floor(time * HZ), 0, clip.rows[0].length - 1)]; c.querySelector("em").textContent = label[k]; c.querySelectorAll(".bar i").forEach((b, i) => { b.style.width = q[NEED + i] + "%"; b.parentNode.parentNode.classList.toggle("high", q[NEED + i] > 60); }); });
   const s = clip.from + time; $("bclock").textContent = `${Math.floor(s / 60)}分${String(Math.floor(s % 60)).padStart(2, "0")}秒`;
 };
+// 4体の言葉：教師なしの場面だけ。回路が出した言葉をそのまま出す
+const bub = $("bubble"), HOLD = 2.6;
+const talk = () => {
+  let q = null; for (const e of clip.talk || []) { if (e[0] > time) break; q = e; }
+  const show = !!q && time - q[0] < HOLD; bub.hidden = !show; if (!show) return;
+  bub.className = "bubble"; bub.k = q[1]; bub.style.setProperty("--c", HK.CSS[q[1]]);
+  const i = bub.querySelector("i"), p = bub.querySelector("p"), to = q[2] >= 0 ? B.names[q[2]] + "へ" : "ひとりごと";
+  if (i.textContent !== to) i.textContent = to; if (p.textContent !== q[3]) p.textContent = q[3];
+};
 const pick = (i) => { clip = B.clips[i]; time = 0; last.fill(-1); [...$("clips").children].forEach((b, j) => b.setAttribute("aria-pressed", i === j)); step(0, true); HK.app.ranged(len()); };
 $("clips").innerHTML = B.clips.map((c) => `<button aria-pressed="false">${c.label}<small>${Math.floor(c.from / 60)}〜${Math.round((c.from + c.rows[0].length / HZ) / 60)}分</small></button>`).join("");
 [...$("clips").children].forEach((b, i) => (b.onclick = () => pick(i)));
@@ -80,6 +89,6 @@ HK.body = {
   step, label, pick, get on() { return on; }, get time() { return time; }, get done() { return time >= len() - 0.01; }, len,
   seek: (t) => { time = t; step(0, true); },
   focus: (k) => { if (typeof k === "number") sel = k; cb.forEach((c, i) => c.setAttribute("aria-pressed", i === k)); },
-  enter: () => { on = true; pick(B.clips.indexOf(clip)); }, leave: () => { on = false; who.forEach((A) => { A.ext = null; A.talk = 0; A.asleep = false; }); },
+  enter: () => { on = true; pick(B.clips.indexOf(clip)); }, leave: () => { on = false; bub.hidden = true; who.forEach((A) => { A.ext = null; A.talk = 0; A.asleep = false; }); },
 };
 })();
