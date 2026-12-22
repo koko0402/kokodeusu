@@ -139,14 +139,14 @@ def main() -> None:
         st["days"].append(m)
         st["all_log"] += [[d, t.speaker, t.words, t.kind, t.text, t.addressee, t.understood, t.mood] for t in log]
         st["day"] = d
-        tmp = ck.with_suffix(".tmp")   # 書き込み中に止まっても、前の日の保存が壊れないようにする
-        tmp.write_bytes(pickle.dumps(st))
-        tmp.replace(ck)
         if d % 5 == 0 or d == args.days:
             sp = {f"{a.name}-{b.name}": speech_personality(
                 [Turn(r[1], r[2], kind=r[3], text=r[4]) for r in st["all_log"] if r[0] > d - 5],
                 [a.name, b.name])["index"] for a, b in combinations(agents, 2)}
             m["speech_index"] = sp
+        tmp = ck.with_suffix(".tmp")   # 書き込み中に止まっても、前の日の保存が壊れないようにする
+        tmp.write_bytes(pickle.dumps(st))
+        tmp.replace(ck)
         (out / "days.json").write_text(json.dumps(st["days"], ensure_ascii=False, indent=1), encoding="utf-8")
         e = m["emotion_gap"]
         print(f"[{time.time() - t0:7.0f}s] {d}日目  文 {m['grammar']:.2f} 接続語 {m['connective']:.2f}"

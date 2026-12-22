@@ -56,7 +56,7 @@ def summary(runs: dict[str, list[dict]], d: int) -> str:
         lines.append(
             f"・{LAB[cond]} {int(seed) + 1}組目：文らしさ {m['grammar']:.0%}、接続語 {m['connective']:.0%}（{len(m['conn_kinds'])}種）、"
             f"伝わった {m['understood']:.2f}、噛み合い {m['mesh'] - m['mesh_chance']:+.2f}"
-            + (f"、気持ちのずれ {e:+.2f}" if e is not None else "")
+            + (f"、気持ちと言葉の一致 {e:+.2f}" if e is not None else "")
             + (f"、実験の成功 {exp:.0%}" if exp is not None else ""))
         if cond == "life" and ex is None and m.get("examples"):
             ex = m["examples"][-1]

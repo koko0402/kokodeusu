@@ -29,7 +29,7 @@ PANELS = [
     ("返事で「わかってもらえた」度合い", lambda m: m["understood"]),
     ("返事の噛み合い（偶然との差）", lambda m: m["mesh"] - m["mesh_chance"]),
     ("言葉の意味の一致（4体の平均）", lambda m: m["agree"]),
-    ("気持ちの言葉と本当の機嫌のずれ\n（明るい言葉のときの機嫌 − 暗い言葉のとき）", lambda m: m["emotion_gap"]),
+    ("気持ちの言葉と本当の機嫌の一致（＋なら一致）\n（明るい言葉のときの機嫌 − 暗い言葉のとき）", lambda m: m["emotion_gap"]),
 ]
 
 
@@ -56,7 +56,7 @@ def main() -> None:
             y = [fn(m) if fn(m) is not None else np.nan for m in days]
             ax.plot(x, y, color=COL[cond], alpha=0.25, lw=1)
             ax.plot(x, smooth(y), color=COL[cond], lw=2,
-                    label=f"{LAB[cond]}（{name.split('seed')[1]}組目）",
+                    label=f"{LAB[cond]}（{int(name.split('seed')[1]) + 1}組目）",
                     ls="-" if name.endswith("0") else "--")
         ax.set_title(title, fontsize=11)
         ax.set_xlabel("日")
