@@ -1,0 +1,4 @@
+[  780.5s] talk_wp_v: 会話 250 ターン終了
+[  780.5s] talk_wp_v: 話し方の個性 index=1.408822381588827
+[  780.5s] talk_wp_v: 結合の似かた 0.770  噛み合い 0.06→0.18  だまる 0.29→0.00
+[  780.5s] 保存: results/dialogue_v2/seed1_talk_wp_v.json
