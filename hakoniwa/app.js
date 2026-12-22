@@ -109,7 +109,7 @@ const buildPlan = (day) => {
       if (t === 0 || t === 40) a = t ? { ...at(SPOT.sofa, k, k < 2 ? "sit" : "floor", "none", "家に帰る") } : a;
       // 図書館：実験と同じターンに読んだ本は、次のターンで見せる
       const rd = day.reads.find((r) => r[1] === k && (r[0] === t && t !== 20 || r[0] === 20 && t === 21));
-      if (rd) a = { ...at(world.stools, k, "sit", "read", rd[2] ? "図書館で「" + (BOOK[rd[2]] || rd[2]) + "」を読む" : "図書館で本を読む", "book") };
+      if (rd) a = { ...at(world.stools, k, "sit", "read", rd[2] ? "図書館で「" + rd[2] + "」を読む" : "図書館で本を読む", "book") };
       plan[t][k] = a;
     }
   }
@@ -130,7 +130,6 @@ const buildPlan = (day) => {
   plan.push(Array.from({ length: N }, (_, k) => ({ ...bedOf(k), pose: "lie", gesture: "none", label: "布団で1日を思い返す", bed: true })));
   return { plan, feels };
 };
-const BOOK = { gakkou: "学校と脳の本", kimochi: "気持ちの本", kisetsu: "季節の本", neko: "猫と動物の本", sora: "空と宇宙の本", tabemono: "食べ物の本", umi: "海の本" };
 
 // ---- 状態 ----
 let run = DATA.runs[0], dayI = 0, day, P, time = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, speed = 1, seg = null, focus = "auto", chips = [], loopA = 0;
