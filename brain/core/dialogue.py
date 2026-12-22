@@ -102,6 +102,7 @@ class Agent:
         self.heard_fluency = 1.0
         self.like_person: dict[str, float] = {}      # 相手ごとの好き嫌い（H14）
         self.mood_slow = 0.0                         # ふだんの機嫌（H16）
+        self.body_mood = 0.0                         # 体の状態からくる機嫌（生活の実験。ふだんは0）
         # 接続語の意味（H11）：本や会話で接続語が出てきたとき、前後の考えの関係を覚えておく。
         # 関係 = [前の考えから後の考えがどれだけ連想されるか, 2つの考えがどれだけ似ているか]
         self.conn_feat: dict[str, list] = {}
@@ -345,7 +346,7 @@ class Agent:
                 self.like_person[k] *= 0.99
         a = 1.0 / self.cfg.tau_mood
         self.r_bar += a * (r - self.r_bar)
-        self.mood = self.r_bar
+        self.mood = self.r_bar + self.body_mood
         self.mood_slow += (self.mood - self.mood_slow) / self.cfg.tau_mood_slow
         self.mood_log.append(self.mood)
         return r
