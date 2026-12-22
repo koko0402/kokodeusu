@@ -44,7 +44,10 @@ python experiments/export_hakoniwa.py --src 記録のフォルダ
 | どこへ行くか、いつ向きを変えるか、いつ1歩出すか、いつやめるか | 1歩の長さ、壁で止まること、欲求のたまり方と満たされ方 |
 | 「空腹なら食卓」などの結びつき（始まりは全部同じ強さ。経験で変わる） | 食べる・寝るなどのしぐさ、関節の角度、「行き先のにおい」の配線 |
 
-回路は `brain/core/body_drive.py`、記録の作り直しは `python experiments/export_body.py`。
+「言葉・はじめ」「言葉・その後」では、先生に日常会話を教わった4体が、先生なしで話します。猫の呼び名「メチト」は4体が作った言葉です。
+話す相手と話すきっかけはくじで決めています。会話は1秒に1回起こりうるので、吹き出しは重ならない分だけ出しています。
+
+回路は `brain/core/body_drive.py` と `brain/core/words.py`。記録の作り直しは `python experiments/export_body.py`、続けて `python experiments/export_talk.py --box 1`。
 
 ## 動きの作り方
 

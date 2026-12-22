@@ -13,10 +13,12 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 import numpy as np  # noqa: E402
 
+FONT = next((f for f in ("IPAPGothic", "Hiragino Sans", "IPAGothic") if any(x.name == f for x in font_manager.fontManager.ttflist)), "sans-serif")
 RES = Path(__file__).resolve().parents[1] / "results/talk_life"
-plt.rcParams.update({"font.family": ["IPAGothic", "Hiragino Sans", "sans-serif"], "font.size": 12,
+plt.rcParams.update({"font.family": FONT, "font.size": 12,
                      "axes.spines.top": False, "axes.spines.right": False})
 RED, BLUE, INK, GREY = "#c2410c", "#2b6cb0", "#1a2233", "#8b909c"
 KINDS = ["はい・いいえ", "気分", "自分から", "何してる", "どこ行く", "困りごと", "誘い", "あいさつ"]
@@ -65,26 +67,30 @@ def main() -> None:
 
     p = ax[1, 0]
     for key, lab, col, ls in CONDS:
-        m = np.array([[np.mean([same(row, k) for k in (3, 4)]) for row in d[key]["names"]] for d in D])
+        m = np.array([[same(row, 3) for row in d[key]["names"]] for d in D])
         p.plot(np.arange(m.shape[1]) + 1, m.mean(0), color=col, ls=ls, lw=3, label=lab)
         out[f"呼び名の一致_{key}"] = ci(m[:, -1].tolist())
+        out[f"本棚の呼び名の一致_{key}"] = ci([same(d[key]["names"][-1], 4) for d in D])
         out[f"呼び名_{key}"] = [d[key]["names"][-1] for d in D]
-    p.set(ylim=(0, 1.02), xlabel="先生がいなくなってからの時間（分）", ylabel="同じ名前で呼ぶ組の割合", title="C  教師なし：猫と本棚の名前がそろうか")
+    p.set(ylim=(0, 1.02), xlabel="先生がいなくなってからの時間（分）", ylabel="同じ名前で呼ぶ組の割合", title="C  教師なし：猫の呼び名がそろうか")
     p.legend(frameon=False)
 
     p = ax[1, 1]
     for j, (key, lab, col, _) in enumerate(CONDS):
-        for g, ks in enumerate([(0, 1, 2), (3, 4)]):
-            v = ci([np.mean([r[1] == r[3] for r in d[key]["go"] if r[1] in ks]) for d in D])
+        for g, ks in enumerate([(0, 1, 2), (3,)]):
+            # 呼び名がまだない相手からは何も聞こえないので、聞こえたときだけ数える
+            hit = [[r[1] == r[3] for r in d[key]["go"] if r[1] in ks and r[2]] for d in D]
+            v = ci([np.mean(h) for h in hit if h])
+            out[f"聞こえた回数_{key}_{g}"] = sum(map(len, hit))
             p.bar(g + (j - 1) * 0.27, v[0], 0.25, color=col, label=lab if g == 0 else None)
             p.errorbar(g + (j - 1) * 0.27, v[0], [[v[0] - v[1]], [v[2] - v[0]]], color="#555", lw=2)
             p.text(g + (j - 1) * 0.27, v[2] + 0.02, f"{v[0]:.0%}", ha="center", fontsize=11)
             out[f"行き先_{key}_{'教わった言葉' if g == 0 else '自分たちの言葉'}"] = v
     p.axhline(0.2, color=GREY, ls=":", lw=1.5)
     p.text(1.42, 0.215, "偶然", color=GREY, ha="right")
-    p.set_xticks([0, 1], ["食卓・寝床・友だち\n（教わった言葉）", "猫・本棚\n（自分たちで作った言葉）"])
-    p.set(ylim=(0, 1.12), ylabel="呼ばれた場所を選んだ割合", title="D  仲間の言葉を聞いて、体がそこへ向かうか")
-    p.legend(frameon=False, fontsize=11, loc="upper right")
+    p.set_xticks([0, 1], ["食卓・寝床・友だち\n（先生が言葉を教えた）", "猫\n（先生は教えていない）"])
+    p.set(ylim=(0, 1.05), ylabel="呼ばれた場所を選んだ割合", title="D  仲間の言葉を聞いて、体がそこへ向かうか")
+    p.legend(frameon=False, fontsize=11, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3)
     fig.tight_layout()
     fig.savefig(RES / "summary.png", dpi=130)
     (RES / "summary.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
