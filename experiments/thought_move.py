@@ -6,7 +6,7 @@ body_life.py で欲求と行動の結びつきを覚えた4体に、P1 の考え
   2. 結ぶ     箱庭で暮らしながら、何かをしている間だけ、その場の言葉（食べる・布団・猫…）が皮質で鳴る。
               鳴っている概念と、そのとき燃えている行動の集団のあいだの結合をヘッブ則で育てる。
               最初は結合ゼロ。どの言葉がどの行動かは、プログラムからは教えない
-  3. 試す     欲求を全部同じ（0.3）にそろえ、概念を1つだけ0.5秒鳴らし、その後の1秒でどの行動が選ばれるかを見る
+  3. 試す     欲求を全部同じ（0.3）にそろえ、概念を1つだけ0.5秒鳴らし、どの行動が選ばれるか（鳴らし始めて0.3〜1秒）を見る
 
   試す言葉は3種類。related は経験ファイルから機械的に選ぶ（選び方は related_words）。
     taught   2 で行動と一緒に鳴った言葉
@@ -84,7 +84,7 @@ class ThoughtLink:
                 self.x[i][sc] += 1.0
                 # 平均より強く燃えている行動との結合は強まり、弱い行動との結合は弱まる
                 dy = y[i] - y[i].mean()
-                j = np.flatnonzero(self.x[i] > 0.05)
+                j = np.flatnonzero(self.x[i] > 2.5)      # 強く鳴っている概念だけ（弱い余韻では結ばない）
                 self.w[i][j] = np.clip(self.w[i][j] + self.lr * self.x[i][j, None] * dy[None], 0, self.w_max)
         return self.cur
 
@@ -93,7 +93,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--weights", type=Path, default=ROOT / "results/body_life/learn_1.npz")
     ap.add_argument("--box", type=int, default=0)
-    ap.add_argument("--live", type=float, default=4, help="2 の長さ（分）")
+    ap.add_argument("--live", type=float, default=15, help="2 の長さ（分）")
+    ap.add_argument("--hear", type=float, default=10, help="1つの場所の言葉を聞く長さの上限（秒）")
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--passes", type=int, default=2)
     ap.add_argument("--out", type=Path, default=ROOT / "results/body_life")
@@ -129,10 +130,12 @@ def main() -> None:
         for i in range(4):
             if b.doing[i] >= 0:
                 s = SCENE[b.doing[i]]
-                ext[i] = np.where(ths[i].of_c == ix[s[(t // 100) % len(s)]], 30.0, 0.0).astype(np.float32)
                 done[i, b.doing[i]] += 1
+                if done[i, b.doing[i]] <= a.hear * 1000:   # 同じ場所の言葉は、聞き慣れたらもう結ばない
+                    ext[i] = np.where(ths[i].of_c == ix[s[(t // 100) % len(s)]], 30.0, 0.0).astype(np.float32)
         # この段階では、考えはまだ体を動かさない（結合を育てるだけ）
-        link.step(ext, b.r_act / 50.0, b.doing, True)
+        fresh = np.array([b.doing[i] if b.doing[i] >= 0 and done[i, b.doing[i]] <= a.hear * 1000 else -1 for i in range(4)])
+        link.step(ext, b.r_act / 50.0, fresh, True)
         b.step()
         if t % 60000 == 59999:
             print(f"2 {t // 60000 + 1}分 {time.time() - t0:.0f}秒", (done / 1000).round(0).tolist(), flush=True)
@@ -153,15 +156,15 @@ def main() -> None:
                 link.cur[:] = 0
                 b.doing[:] = -1
                 score = np.zeros((4, A))
-                for t in range(1500):
+                for t in range(1000):
                     b.level[:] = 0.3
-                    e = np.where(ths[0].of_c == ix[word], 20.0, 0.0).astype(np.float32) if t < 500 else 0.0
+                    e = np.where(ths[0].of_c == ix[word], 30.0, 0.0).astype(np.float32) if t < 500 else 0.0
                     b.thought = 0.0 if cut else link.step([e] * 4, None, b.doing, False)
                     b.step()
-                    if t >= 500:
+                    if 300 <= t < 1000:
                         score += b.r_act
                 for i in range(4):
-                    rows.append([a.box * 4 + i, word, k, kind, cut, int(score[i].argmax()) if score[i].max() > 5000 else -1])
+                    rows.append([a.box * 4 + i, word, k, kind, cut, int(score[i].argmax()) if score[i].max() > 3500 else -1])
         sub = [x for x in rows if x[4] == cut]
         for kind in ("taught", "related"):
             z = [x[2] == x[5] for x in sub if x[3] == kind]

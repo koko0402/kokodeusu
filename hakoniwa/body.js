@@ -68,7 +68,7 @@ const draw = () => {
   for (let q = 0; q < 4; q++) { glow(needC[q], r[NHZ + q], 45); for (let i = 0; i < 5; i++) { const L = wires[q][i], s = w[q][i] / 100; L.style.strokeWidth = (0.4 + Math.pow(s / B.wmax, 1.6) * 11).toFixed(2); L.classList.toggle("hot", i === a && r[NHZ + q] > 8 && s > B.w0 * 0.9); } }
   for (let i = 0; i < 5; i++) { glow(actC[i], r[ACT + i], 60); out[i].classList.toggle("hot", i === a && r[DOING] < 0); }
   [0, 2, 1].forEach((m, i) => glow(motC[i], r[MOT + m], 60));
-  const dp = r[DOP], P = $("dop"); P.textContent = r[DOING] < 0 ? "まだ結果が出ていない" : dp > 4 ? "思ったより楽。結びつきを強める" : dp < -4 ? "もう楽にならない。弱める" : "ふだんどおり"; P.className = r[DOING] < 0 ? "" : dp > 4 ? "up" : dp < -4 ? "down" : "";
+  const dp = r[DOP], P = $("dop"); P.textContent = last[sel] < 0 ? "まだ結果が出ていない" : dp > 4 ? "思ったより楽。結びつきを強める" : dp < -4 ? "もう楽にならない。弱める" : "ふだんどおり"; P.className = last[sel] < 0 ? "" : dp > 4 ? "up" : dp < -4 ? "down" : "";
   cb.forEach((c, k) => { const q = clip.rows[k][clamp(Math.floor(time * HZ), 0, clip.rows[0].length - 1)]; c.querySelector("em").textContent = label[k]; c.querySelectorAll(".bar i").forEach((b, i) => { b.style.width = q[NEED + i] + "%"; b.parentNode.parentNode.classList.toggle("high", q[NEED + i] > 60); }); });
   const s = clip.from + time; $("bclock").textContent = `${Math.floor(s / 60)}分${String(Math.floor(s % 60)).padStart(2, "0")}秒`;
 };

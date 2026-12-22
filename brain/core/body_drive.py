@@ -53,6 +53,7 @@ class DriveConfig:
     rise: tuple = (200.0, 300.0, 180.0, 190.0)
     walk_tired: float = 420.0   # 歩き続けたときに、疲れが0から1までたまる秒数
     relief: tuple = (9.0, 16.0, 9.0, 11.0)
+    joy: float = 6.0            # 心地よさが、いましている行動を後押しする電流の最大 [mV]
     stride: float = 0.56        # 1歩の長さ [m]
     turn: float = 3.2           # 曲がる速さの最大 [rad/s]
 
@@ -88,6 +89,7 @@ class BodyBrains:
         # 欲求 → 行動。個体差は、初めのわずかなばらつきと、その後の経験だけ
         self.w = (self.cfg.w0 * r.uniform(0.9, 1.1, (M, Q * N, A * N))).astype(np.float32)
         self.elig = np.zeros_like(self.w)
+        self.joy = np.zeros((M, A), np.float32)
         self.nmda = np.zeros((M, A), np.float32)
         self.xt = np.zeros((M, Q * N), np.float32)
         self.yt = np.zeros((M, A * N), np.float32)
@@ -173,8 +175,9 @@ class BodyBrains:
         self.act.receive(inp.ravel())
         # NMDA のようにゆっくり抜けて頭打ちになる電流（時定数0.1秒）。一度決めたことがしばらく続く
         # （Wang 2002 の意思決定回路と同じ考え）。疲れ a2 がたまると、ほかの行動に席をゆずる
+        # joy：いま楽になっている行動は、その心地よさがあるうちは続く（食べ始めると食欲が続くのと同じ）
         g = self.nmda / (self.nmda + 30.0)
-        d = 9.0 + self.slow + self.thought + 12.0 * g - 15.0 * (g.sum(1, keepdims=True) - g)
+        d = 9.0 + self.slow + self.thought + c.joy * self.joy + 12.0 * g - 15.0 * (g.sum(1, keepdims=True) - g)
         s_act = self.act.step(np.repeat(d, N, axis=1).ravel().astype(np.float32)).reshape(M, -1)
         # 中継：行動 と においの向き（または到着）が重なったときだけ発火
         # 合う感覚がないあいだは強く抑えられている（行動だけでは発火しない）
@@ -273,18 +276,21 @@ class BodyBrains:
 
         on = self.doing >= 0
         self.reward = np.where(on, r, 0.0)
+        self.joy[:] = 0
+        self.joy[np.arange(M), arr] = np.clip(self.reward / 0.05, 0, 1)
         self.dop = np.where(on, r - self.rbar, 0.0).astype(np.float32)
         self.rbar += np.where(on, (r - self.rbar) * dt * 1000 / (c.tau_rbar / 6), 0.0).astype(np.float32)
         if c.learn:
             e = self.elig
-            e *= 1 - dt * 1000 / c.tau_e
-            e += self.xt[:, :, None] * self.yt[:, None, :] * (dt * 1000 / c.tau_e)
+            if self.t % 20 == 19:       # 跡は2秒かけて薄れるので、更新は20msごとで足りる
+                e *= 1 - 20.0 / c.tau_e
+                e += self.xt[:, :, None] * self.yt[:, None, :] * (20.0 / c.tau_e)
             dop = self.dop
             if c.shuffle:
                 dop = np.roll(dop, 4)
-            if np.any(dop):
-                self.w += c.lr * dop[:, None, None] * e
-                np.clip(self.w, 0.0, c.w_max, out=self.w)
+            i = np.flatnonzero(dop)     # 結果が出ている個体だけ
+            if i.size:
+                self.w[i] = np.clip(self.w[i] + c.lr * dop[i, None, None] * e[i], 0.0, c.w_max)
             if self.t % 1000 == 999:
                 # 1個のニューロンが出せるシナプスの総量は一定（どれかを強めた分、ほかが弱まる）
                 self.w *= c.w0 * A * N / self.w.sum(2, keepdims=True)
