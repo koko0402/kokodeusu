@@ -3,6 +3,7 @@
 出力 /mnt/project-files/life/<条件>_seed<s>.json
   turns   [{day, t, phase, speaker, to, kind, text, words, understood, mood}]
   events  [{day, t, agent, event, valence}]   体の状態からの出来事（朝ごはん・実験など）と快・不快
+  reads   [{day, t, agent, title}]            図書館で本を読んだ記録
   days    日ごとのまとめ（life_days.py の days.json と同じ）
 
     python experiments/export_life.py           # 1回書き出す
@@ -41,9 +42,17 @@ def export() -> None:
         names = [a.name for a in st["agents"]]
         events = [{"day": d, "t": t, "agent": names[k], "event": e, "valence": v}
                   for k, b in enumerate(st["life"].bodies) for (d, t, e, v) in b.log]
+        # 図書館の記録には日付がないので、日ごとの読んだ文の累計（1回3文）で日に割り当てる
+        reads, seen = [], {}
+        for (t, name, title) in st["lib"].log:
+            k = seen.get(name, 0)
+            seen[name] = k + 1
+            day = next((m["day"] for m in st["days"] if m["read"].get(name, 0) >= 3 * (k + 1)), None)
+            if day is not None:
+                reads.append({"day": day, "t": t, "agent": name, "title": title})
         data = {"run": ck.parent.name, "agents": names, "day_len": 50,
                 "phases": [[0, "朝"], [4, "学校"], [28, "放課後"], [40, "家"], [45, "夜"]],
-                "days_done": st["day"], "turns": turns, "events": events, "days": st["days"]}
+                "days_done": st["day"], "turns": turns, "events": events, "reads": reads, "days": st["days"]}
         tmp = OUT / f".{ck.parent.name}.json.tmp"
         tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         tmp.replace(OUT / f"{ck.parent.name}.json")
