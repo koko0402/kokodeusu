@@ -30,11 +30,17 @@ def send(text: str) -> None:
 
 
 def load() -> dict[str, list[dict]]:
+    """results/life/*/days.json か、箱庭用の書き出し（/mnt/project-files/life/*.json）を読む。"""
     runs = {}
     for p in sorted(DIR.glob("*_seed*/days.json")):
         try:
             runs[p.parent.name] = json.loads(p.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
+            pass
+    for p in sorted(DIR.glob("*_seed*.json")):
+        try:
+            runs[p.stem] = json.loads(p.read_text(encoding="utf-8"))["days"]
+        except (json.JSONDecodeError, KeyError):
             pass
     return runs
 
@@ -66,7 +72,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--every", type=int, default=60)
+    ap.add_argument("--dir", default=None, help="記録の場所（既定 results/life）")
     args = ap.parse_args()
+    global DIR
+    if args.dir:
+        DIR = Path(args.dir)
     if args.test:
         runs = load()
         done = min((len(v) for v in runs.values()), default=0)

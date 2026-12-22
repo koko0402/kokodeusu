@@ -56,6 +56,12 @@ def export() -> None:
         tmp = OUT / f".{ck.parent.name}.json.tmp"
         tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         tmp.replace(OUT / f"{ck.parent.name}.json")
+        # 別のセッションでも続きから再開できるように、保存した状態も写しておく
+        sd = OUT / "state" / ck.parent.name
+        sd.mkdir(parents=True, exist_ok=True)
+        tmp = sd / ".state.pkl.tmp"
+        tmp.write_bytes(ck.read_bytes())
+        tmp.replace(sd / "state.pkl")
 
 
 def main() -> None:
