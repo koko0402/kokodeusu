@@ -11,3 +11,4 @@ results/chat_new_words.tsv
 results/v3_corpus.npz
 results/v3_stage1.npz
 data/external/
+results/v3_ear.npz

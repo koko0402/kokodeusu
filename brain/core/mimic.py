@@ -297,6 +297,45 @@ class Speaker:
         return out[2:]
 
 
+class Listener:
+    """耳：自分や相手の文を聞いて、各語が前後の語と自然につながるかを感じる。
+
+    話す野とは別の細胞・別のつながりで、ある語の「前の2語と後ろの1語」からその語を当てる。
+    話す野は前から1語ずつ選ぶので、「猫 飼っ まし た」の「まし」が後ろの「た」と
+    合わないことに気づけない。耳は前後の両方を聞くので気づける。
+    どれだけ不自然かは「その語のふだんの出やすさ」で割って測る（珍しい語というだけでは減点しない）。
+    """
+
+    def __init__(self, voc: Vocab, rng, n_h=3500, k=140, m=40):
+        self.voc = voc
+        self.V = voc.n
+        self.mix = Mixer(3 * self.V, n_h, m, k, rng)
+        self.read = Readout(n_h, self.V)
+        self.log_freq = np.full(self.V, -np.log(self.V), np.float32)
+
+    def h(self, p1, p2, n1):
+        return self.mix.code(np.array([p1, self.V + p2, 2 * self.V + n1], np.int64),
+                             np.array([1.0, 0.6, 1.0], np.float32))
+
+    def steps(self, sent):
+        seq = np.concatenate([[BOS, BOS], np.asarray(sent, np.int64), [EOS]])
+        H = [self.h(seq[t - 1], seq[t - 2], seq[t + 1]) for t in range(2, len(seq) - 1)]
+        return H, seq[2:len(seq) - 1]
+
+    def hear(self, sent) -> np.ndarray:
+        """各語の自然さ（前後から見た確からしさ ÷ ふだんの出やすさ, 対数）。"""
+        H, y = self.steps(sent)
+        return np.array([np.log(self.read.out1(i, v)[t] + 1e-9) - self.log_freq[t]
+                         for (i, v), t in zip(H, y)])
+
+    def judge(self, sent) -> float:
+        """文全体の自然さ。いちばん不自然な所を重く見る（崩れは1か所で起きるため）。"""
+        lp = self.hear(sent)
+        if len(lp) == 0:
+            return -10.0
+        return float(0.5 * lp.mean() + 0.5 * lp.min())
+
+
 def gist_from(p: np.ndarray, n: int = 8) -> tuple[np.ndarray, np.ndarray]:
     """予想の上位 n 語を「言いたい中身」にする（強さは予想の大きさに比例）。"""
     top = np.argsort(-p)[:n]
@@ -323,6 +362,12 @@ class MimicBrain:
         self.speak = Speaker(voc, rng)
         self.utts: list[np.ndarray] = []      # 記憶にある発言（人が言ったもの）
         self.prior: np.ndarray | None = None  # 予想野のいつもの出力（慣れ）
+        self.ear: Listener | None = None      # 自分の文を聞いて確かめる耳（あとから育てる）
+        self.ear_floor = -6.0                 # 人の文の自然さの下位1/4（長さ別）。これより下は言い直す
+        self.ear_bins = np.array([0, 3, 6, 9, 13, 20, 999])
+        self.ear_floors = np.full(6, -6.0)
+        self.w_ear = 1.0
+        self.retries = 2
 
     # ---- 返事 -------------------------------------------------------------
     def candidates(self, heard, mine=None, before=None, rng=None, n_gen=6, n_rec=10, use_mem=True,
@@ -379,13 +424,62 @@ class MimicBrain:
         s = self.w_fit * f + self.w_ease * ease + self.w_gain * gain
         return (s, f, ease, gain) if parts else s
 
-    def reply(self, heard, mine=None, before=None, rng=None, **kw):
+    def reply(self, heard, mine=None, before=None, rng=None, use_ear=True, info=None, **kw):
+        """返事を選ぶ。耳があれば、言う前に候補を自分で聞いて確かめる。
+
+        組み立てた文が耳にとって不自然（人の文の下位1割より下）なら捨てて組み立て直す
+        （言い直し）。何度やってもだめなら、思い出した人の文から選ぶ。
+        """
+        rng = rng or np.random.default_rng()
+        ear = self.ear if use_ear else None
         p, gist, cands = self.candidates(heard, mine, before, rng, **kw)
-        if not cands:
+        dropped = 0
+        if ear is not None:
+            kept = []
+            for k, s in cands:
+                j = ear.judge(s)
+                if k == "組み立て" and j < self.floor_for(s):
+                    dropped += 1
+                    continue
+                kept.append((k, s, j))
+            for _ in range(self.retries):
+                if any(k == "組み立て" for k, _, _ in kept) or kw.get("use_gen") is False:
+                    break
+                for _ in range(3):
+                    s = np.array(self.speak.say(gist[0], gist[1], heard, rng), np.int64)
+                    if len(s) == 0:
+                        continue
+                    j = ear.judge(s)
+                    if j >= self.floor_for(s):
+                        kept.append(("言い直し", s, j))
+                    else:
+                        dropped += 1
+            cands3 = kept
+        else:
+            cands3 = [(k, s, 0.0) for k, s in cands]
+        if info is not None:
+            info["捨てた"] = dropped
+        if not cands3:
             return [], "なし", 0.0
-        sc = [self.score(p, gist, heard, s) for _, s in cands]
+        sc = [self.score(p, gist, heard, s) + (self.w_ear * (j - self.floor_for(s)) if ear is not None else 0.0)
+              for _, s, j in cands3]
         k = int(np.argmax(sc))
-        return list(cands[k][1]), cands[k][0], sc[k]
+        return list(cands3[k][1]), cands3[k][0], sc[k]
+
+    def floor_for(self, sent) -> float:
+        """同じくらいの長さの人の文と比べた目安（長い文ほど不自然な所が1つは混じりやすいため）。"""
+        i = int(np.searchsorted(self.ear_bins, len(sent), side="left")) - 1
+        return float(self.ear_floors[min(max(i, 0), len(self.ear_floors) - 1)])
+
+    def load_ear(self, path) -> None:
+        z = np.load(path)
+        ear = Listener(self.voc, np.random.default_rng(int(z["seed"])))
+        ear.read.W[:] = z["W"]
+        ear.read.b[:] = z["b"]
+        ear.log_freq[:] = z["log_freq"]
+        self.ear = ear
+        self.ear_bins = z["bins"]
+        self.ear_floors = z["floors"]
 
     def tokens(self, text: str) -> np.ndarray:
         return np.array([self.voc.index.get(w, UNK) for w in _tagger()(text)], np.int64)

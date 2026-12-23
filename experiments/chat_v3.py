@@ -34,6 +34,9 @@ def main():
     if not Path(a.model).exists():
         sys.exit("先に python experiments/v3_corpus.py と python experiments/v3_stage1.py で育ててください")
     brain = MimicBrain.load(a.model)
+    ear = Path(a.model).with_name("v3_ear.npz")
+    if ear.exists():
+        brain.load_ear(ear)          # 言う前に自分の文を聞いて確かめる
     rng = np.random.default_rng(a.seed)
     mine, before = None, None
     lines = iter(DEMO) if a.demo else None
