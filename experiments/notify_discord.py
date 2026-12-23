@@ -45,8 +45,8 @@ def load() -> dict[str, list[dict]]:
     return runs
 
 
-def summary(runs: dict[str, list[dict]], d: int) -> str:
-    lines = [f"**{d}日目が終わりました**（4体：ノヴァ・ニア・シェエ・ネオ）"]
+def summary(runs: dict[str, list[dict]], d: int, title: str = "") -> str:
+    lines = [f"**{title}{d}日目が終わりました**（4体：ノヴァ・ニア・シェエ・ネオ）"]
     ex = None
     for name, days in runs.items():
         m = days[d - 1]
@@ -73,6 +73,8 @@ def main() -> None:
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--every", type=int, default=60)
     ap.add_argument("--dir", default=None, help="記録の場所（既定 results/life）")
+    ap.add_argument("--title", default="", help="見出しの前につける実験名")
+    ap.add_argument("--once", action="store_true", help="まだ送っていない日を送ったら終わる")
     args = ap.parse_args()
     global DIR
     if args.dir:
@@ -93,12 +95,14 @@ def main() -> None:
             for d in range(1, done + 1):
                 if d not in sent:
                     try:
-                        send(summary(runs, d))
+                        send(summary(runs, d, args.title))
                         sent.append(d)
                         rec.write_text(json.dumps(sent))
                     except Exception as e:  # noqa: BLE001
                         print("送信に失敗:", e, flush=True)
                         break
+        if args.once:
+            break
         time.sleep(args.every)
 
 

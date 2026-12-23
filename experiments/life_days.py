@@ -89,13 +89,14 @@ def main() -> None:
     ap.add_argument("--cond", default="life", choices=["life", "nolife"])
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--agents", type=int, default=4)
+    ap.add_argument("--set", default="life", help="記録をまとめるフォルダ名（results/<set>/）")
     args = ap.parse_args()
     concepts = load_concepts()
     episodes = load_episodes()
     co = cooccur(concepts, episodes)
     books = load_library(ROOT / "data" / "library")
     s, n = args.seed, args.agents
-    out = ROOT / "results" / "life" / f"{args.cond}_seed{s}"
+    out = ROOT / "results" / args.set / f"{args.cond}_seed{s}"
     out.mkdir(parents=True, exist_ok=True)
     ck = out / "state.pkl"
     if ck.exists():
