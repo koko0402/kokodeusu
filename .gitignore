@@ -3,3 +3,14 @@ __pycache__/
 *.pyc
 .DS_Store
 results/days_base_*.pkl
+results/talk_model.npz
+results/talk_v2_model.npz
+results/chat_model_v2.npz
+results/chat_why_state.npz
+results/chat_new_words.tsv
+results/v3_corpus.npz
+results/v3_stage1.npz
+data/external/
+results/v3_ear.npz
+results/v3_lit.npz
+results/v3_read_C.npz
