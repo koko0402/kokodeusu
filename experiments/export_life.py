@@ -23,12 +23,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from brain.core.life import phase_of  # noqa: E402
 
-OUT = Path("/mnt/project-files/life")
+SHARE = Path("/mnt/project-files")
 
 
-def export() -> None:
+def export(name: str = "life") -> None:
+    OUT = SHARE / name
     OUT.mkdir(parents=True, exist_ok=True)
-    for ck in sorted((ROOT / "results" / "life").glob("*_seed*/state.pkl")):
+    for ck in sorted((ROOT / "results" / name).glob("*_seed*/state.pkl")):
         try:
             st = pickle.loads(ck.read_bytes())
         except Exception:  # noqa: BLE001  書き込み中なら次の回に
@@ -69,9 +70,10 @@ def export() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--loop", action="store_true")
+    ap.add_argument("--set", default="life", help="results/<set>/ を共有フォルダの <set>/ に書き出す")
     args = ap.parse_args()
     while True:
-        export()
+        export(args.set)
         if not args.loop:
             break
         time.sleep(300)
