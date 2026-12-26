@@ -14,3 +14,7 @@ data/external/
 results/v3_ear.npz
 results/v3_lit.npz
 results/v3_read_C.npz
+results/v4_flow.npz
+results/v4_words.npz
+results/v4_shuffle.npz
+results/v4_order.npz

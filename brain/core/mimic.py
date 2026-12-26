@@ -272,9 +272,11 @@ class Speaker:
         H, y = self.steps(sent, gist_ids, gist_w, heard)
         return float(np.mean([np.log(self.read.out1(i, v)[t] + 1e-9) for (i, v), t in zip(H, y)]))
 
-    def say(self, gist_ids, gist_w, heard, rng, temp=0.7, max_len=30, ban=()) -> list[int]:
+    def say(self, gist_ids, gist_w, heard, rng, temp=0.7, max_len=30, ban=(),
+            gain=None) -> list[int]:
         """1語ずつ言う。言い終えた中身は入力から外れ（使い終わった考えは消える）、
-        一度言った語の細胞は疲れて、すぐには同じ語を選びにくくなる（発火順応）。"""
+        一度言った語の細胞は疲れて、すぐには同じ語を選びにくくなる（発火順応）。
+        gain: 機嫌による、出口の細胞ごとの発火しやすさの倍率（mood.py）。"""
         out = [BOS, BOS]
         gi = np.asarray(gist_ids, np.int64)
         gw = np.asarray(gist_w, np.float32).copy()
@@ -284,6 +286,8 @@ class Speaker:
             p[UNK] = 0
             p[BOS] = 0
             p *= tired
+            if gain is not None:
+                p *= gain
             for b in ban:
                 p[b] *= 0.2
             p = p ** (1.0 / temp)
