@@ -18,3 +18,4 @@ results/v4_flow.npz
 results/v4_words.npz
 results/v4_shuffle.npz
 results/v4_order.npz
+results/v4_speak.npz
