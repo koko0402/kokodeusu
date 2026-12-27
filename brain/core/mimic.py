@@ -262,10 +262,14 @@ class Speaker:
         b, rb = self.mix_b.code(ib, vb)
         return np.concatenate([a, self.mix_a.n_h + b]), np.concatenate([ra, rb])
 
+    def hs(self, said, gist_ids, gist_w, heard):
+        """ここまで言った語の列（先頭に BOS 2つ）から次の語の手前の発火を作る。この話す野は直前の2語だけを使う。"""
+        return self.h(said[-1], said[-2], gist_ids, gist_w, heard)
+
     def steps(self, sent: np.ndarray, gist_ids, gist_w, heard):
         """1文を読んで、各語の手前の発火（入力）と次の語（手本）を並べる。"""
         seq = np.concatenate([[BOS, BOS], np.asarray(sent, np.int64), [EOS]])
-        H = [self.h(seq[t - 1], seq[t - 2], gist_ids, gist_w, heard) for t in range(2, len(seq))]
+        H = [self.hs(seq[:t], gist_ids, gist_w, heard) for t in range(2, len(seq))]
         return H, seq[2:]
 
     def logprob(self, sent, gist_ids, gist_w, heard) -> float:
@@ -282,7 +286,7 @@ class Speaker:
         gw = np.asarray(gist_w, np.float32).copy()
         tired = np.ones(self.V, np.float32)
         for _ in range(max_len):
-            p = self.read.out1(*self.h(out[-1], out[-2], gi, gw, heard))
+            p = self.read.out1(*self.hs(out, gi, gw, heard))
             p[UNK] = 0
             p[BOS] = 0
             p *= tired
