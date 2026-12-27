@@ -80,7 +80,7 @@ class FlowBrain:
         tired = np.ones(V, np.float32)
         out = [2, 2]
         for _ in range(max_len):
-            p = sp.read.out1(*sp.h(out[-1], out[-2], gi, gw, heard))
+            p = sp.read.out1(*sp.hs(out, gi, gw, heard))
             p[:3] = 0
             p *= tired
             if gain is not None:

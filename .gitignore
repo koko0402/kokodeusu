@@ -19,3 +19,4 @@ results/v4_words.npz
 results/v4_shuffle.npz
 results/v4_order.npz
 results/v4_speak.npz
+results/v5_speak.npz
