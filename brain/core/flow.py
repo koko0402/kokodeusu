@@ -279,6 +279,30 @@ class FlowField:
         self._plastic(3, br, dy, lr)
         return float(-T.log(p.diag() + 1e-9).mean())
 
+    def learn_fake(self, cells, rows, fake_cells, fake_ids, lr, fail=0.3, rng=None) -> float:
+        """自分で組み立てた文を見分ける学び。相手の話の形を本当の返事に近づけ、
+        自分が組み立てた文（fake_ids、fake_cells の番号）からは離す。
+        夢と現実を見分けるように、自分の中から出た文は「聞いた本物」と別のものとして覚える。"""
+        T = self.T
+        h, nh, bags = self.context(cells, rows, fail, rng)
+        y, ny, br = self.reply(cells, rows[:, 3], fail, rng)
+        f, nf, bf = self.reply(fake_cells, fake_ids, fail, rng)
+        B = len(rows)
+        z = T.cat([h @ y.T, h @ f.T], 1) / self.temp
+        p = T.softmax(z, 1)
+        Dy = (T.eye(B) - p[:, :B]) / self.temp
+        Df = -p[:, B:] / self.temp
+        dh = Dy @ y + Df @ f
+        dy, df = Dy.T @ h, Df.T @ h
+        dh = (dh - (dh * h).sum(1, keepdim=True) * h) / nh
+        dy = (dy - (dy * y).sum(1, keepdim=True) * y) / ny
+        df = (df - (df * f).sum(1, keepdim=True) * f) / nf
+        for g, b in enumerate(bags):
+            self._plastic(g, b, dh * self.GAIN[g], lr)
+        self._plastic(3, br, dy, lr)
+        self._plastic(3, bf, df, lr)
+        return float(-T.log(p[:, :B].diag() + 1e-9).mean())
+
     def state(self):
         return {"E": np.stack([e.numpy().astype(np.float16) for e in self.E])}
 
