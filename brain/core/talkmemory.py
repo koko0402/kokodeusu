@@ -49,8 +49,8 @@ class TalkMemory:
         out = []
         for w in tagger(text):
             lemma = getattr(w.feature, "lemma", None)
-            keep = w.surface in self.func_all or w.surface in ASK_WORDS or not lemma
-            out.append(w.surface if keep else str(lemma).split("-")[0])
+            keep = w.surface in self.func_all or w.surface in ASK_WORDS or not lemma or "-" in str(lemma)
+            out.append(w.surface if keep else str(lemma))
         return out
 
     @staticmethod
