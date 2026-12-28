@@ -120,6 +120,16 @@ class EventMemory:
                 self.p2e.learn(sp, se)
                 self.e2p.learn(se, sp)
 
+    def familiar(self, toks: list[str]) -> float:
+        """文を聞いて、出来事の細胞がどれだけ強く呼び出されるか（聞いたことがある感じ）。"""
+        hold = self._read(toks, False)
+        self.pair.reset()
+        de = np.zeros(self.ne)
+        for _ in range(80):
+            sp = self.pair.step(hold)
+            de = 0.8 * de + self.p2e.propagate(sp)
+        return float(np.sort(de)[-self.k_event:].sum())
+
     def ask(self, toks: list[str], open_func: str | None) -> tuple[str | None, np.ndarray]:
         """手がかりの文（分かっている部分）と、答えにつく語（「誰が」なら「が」）から思い出す。"""
         hold = self._read(toks, False)
