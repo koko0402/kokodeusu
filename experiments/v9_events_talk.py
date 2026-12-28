@@ -99,6 +99,7 @@ def main():
     ap.add_argument("--n", type=int, default=40)
     ap.add_argument("--max_sent", type=int, default=40)
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--out", default="v9_events_talk.json")
     a = ap.parse_args()
     from experiments.v3_stage1 import load_corpus
     words, utts, dlg, test = load_corpus()
@@ -122,7 +123,7 @@ def main():
     summ["語の重なりの上限"] = float(np.mean([r["chance_bag"] for r in rs]))
     summ["でたらめ（その会話の中身の語から）"] = float(np.mean([1 / r["n_vocab"] for r in rs]))
     print(json.dumps(summ, ensure_ascii=False, indent=1))
-    (R / "v9_events_talk.json").write_text(json.dumps({"まとめ": summ, "例": res[:60]}, ensure_ascii=False, indent=1),
+    (R / a.out).write_text(json.dumps({"まとめ": summ, "例": res[:60]}, ensure_ascii=False, indent=1),
                                            encoding="utf-8")
 
 
