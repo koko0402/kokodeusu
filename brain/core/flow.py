@@ -258,8 +258,10 @@ class FlowField:
         self.use[g].index_add_(0, k, (G ** 2).mean(1))
         self.E[g].index_add_(0, k, G * (lr / self.use[g][k].sqrt())[:, None])
 
-    def learn(self, cells, rows, lr, fail=0.3, rng=None, talk=None) -> float:
-        """talk: 各場面がどの会話のものか。渡すと、同じ会話の中のほかの返事とも別に比べる（重み inner）。"""
+    def learn(self, cells, rows, lr, fail=0.3, rng=None, talk=None, band=None) -> float:
+        """talk: 各場面がどの会話のものか。渡すと、同じ会話の中のほかの返事とも別に比べる（重み inner）。
+        band: (lo, hi)。その場面の外れ具合がまとまりの中で lo〜hi の順位にあるときだけ学ぶ
+        （当たり前すぎる場面と、外れすぎて直せない場面を捨てる）。"""
         T = self.T
         h, nh, bags = self.context(cells, rows, fail, rng)
         y, ny, br = self.reply(cells, rows[:, 3], fail, rng)
@@ -271,6 +273,9 @@ class FlowField:
             zi = z.masked_fill(t[:, None] != t[None, :], -1e9)
             D = D + self.inner * (2 * T.eye(len(rows)) - T.softmax(zi, 1) - T.softmax(zi, 0))
         D = D / self.temp
+        if band is not None:
+            r = T.argsort(T.argsort(-p.diag())).float() / len(rows)   # 0 = いちばん当たっている
+            D = D * ((r >= band[0]) & (r < band[1])).float()[:, None]
         dh, dy = D @ y, D.T @ h                     # 手本の活動 − 予想した活動の平均
         dh = (dh - (dh * h).sum(1, keepdim=True) * h) / nh
         dy = (dy - (dy * y).sum(1, keepdim=True) * y) / ny

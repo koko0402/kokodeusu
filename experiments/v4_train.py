@@ -60,14 +60,14 @@ def replay_order(P, dlg, rng, block=24):
     return o[:m * block].reshape(m, block)[rng.permutation(m)].ravel()
 
 
-def train(field, fired, P, dlg, epochs=3, lr=0.1, fail=0.3, batch=1024, seed=0, log=print):
+def train(field, fired, P, dlg, epochs=3, lr=0.1, fail=0.3, batch=1024, seed=0, log=print, band=None):
     rng = np.random.default_rng(seed)
     total, it, t = epochs * (len(P) // batch), 0, time.time()
     for ep in range(epochs):
         o, ls = replay_order(P, dlg, rng), []
         for s in range(0, len(o) - batch, batch):
             rows = P[o[s:s + batch]]
-            ls.append(field.learn(fired, rows, lr * max(0.05, 1 - it / total), fail, rng, dlg[rows[:, 3]]))
+            ls.append(field.learn(fired, rows, lr * max(0.05, 1 - it / total), fail, rng, dlg[rows[:, 3]], band))
             it += 1
         log(f"  意味の場 {ep + 1}周目 ずれ {np.mean(ls[-100:]):.3f}（{time.time() - t:.0f}秒）")
 
