@@ -58,8 +58,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", default="0-19")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--out", default="v16_split.json")
     a = ap.parse_args()
     lo, hi = map(int, a.seeds.split("-"))
     with ProcessPoolExecutor(a.jobs) as ex:
         res = list(ex.map(run, range(lo, hi + 1)))
-    (ROOT / "results" / "v16_split.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    (ROOT / "results" / a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
