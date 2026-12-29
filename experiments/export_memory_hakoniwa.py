@@ -63,6 +63,10 @@ class Rec:
         return b, m
 
 
+def tg_surface(text, tg):
+    return [w.surface for w in tg(text)]
+
+
 def main():
     import fugashi
     from brain.core.talkmemory import TalkMemory
@@ -81,6 +85,9 @@ def main():
     content = sorted({w for s in tm.sents for w in s if w not in tm.func_all})
     tm.mem = EventMemory(content, func, seed=3)
     tm.sents, tm.after = [], {}
+    from brain.core.replay import SeqReplay
+    surf_all = [tg_surface(t, tg) for t in texts]
+    rp = SeqReplay(sorted({w for s in surf_all for w in s}), tm.mem.ne, seed=3)
     rec = Rec(tm.mem)
     steps = []
     for (a, b, x, item), t, s in zip(EVENTS, texts, toks):
@@ -90,6 +97,7 @@ def main():
         tm._count(s)
         tm.mem.listen(s)
         rec.on = False
+        rp.learn(tg_surface(t, tg), tm.mem.last)
         bins, _ = rec.take()
         marks = [[i * 60 // BIN, (c or "") + "＋" + (f or "")] for i, (c, f) in enumerate(pairs)]
         marks.append([len(pairs) * 60 // BIN, "出来事として結ぶ"])
@@ -101,16 +109,23 @@ def main():
         cue2 = [w for w in tm._usual(cue) if w in tm.vocab]
         pairs = tm.mem._pairs(cue2)
         rec.on = True
-        got = tm.hear(qt)
+        got, _ = tm.mem.ask(cue2, p)
+        n_ask = rec.t // BIN
+        ed, _ = tm.mem.recall([got, p] + cue2)     # 答えの語も手がかりに足して、出来事を呼び出し直す
         rec.on = False
         bins, _ = rec.take()
         n_read = len(pairs) * 60 // BIN
         marks = [[i * 60 // BIN, (c or "") + "＋" + (f or "")] for i, (c, f) in enumerate(pairs)]
-        marks += [[n_read, "手がかりから出来事を呼び出す"], [n_read + 8, f"「{p}」の役の語を思い出す"]]
+        marks += [[n_read, "手がかりから出来事を呼び出す"], [n_read + 8, f"「{p}」の役の語を思い出す"],
+                  [n_ask, f"「{got}＋{p}」も足して、出来事を呼び出し直す"]]
+        trace = []
+        said = rp.say(np.nonzero(ed > 0)[0], rec=trace)
+        seqs = [sorted(np.nonzero(n >= 2)[0].tolist()) for n, _ in trace]
         steps.append({"kind": "ask", "text": q, "asker": WHO[asker], "open": p, "answer": got, "truth": ans,
-                      "bag": bag.hear(qt), "bins": bins, "marks": marks})
+                      "bag": bag.hear(qt), "bins": bins, "marks": marks, "said": said, "seq": seqs})
+        print("　言い直し:", "".join(said), flush=True)
         print(q, "→", got, "（言葉の集まり:", steps[-1]["bag"], "）", flush=True)
-    out = {"bin": BIN, "n_pair": tm.mem.np_, "n_event": tm.mem.ne, "words": tm.mem.names, "steps": steps}
+    out = {"n_seq": rp.n_seq, "bin": BIN, "n_pair": tm.mem.np_, "n_event": tm.mem.ne, "words": tm.mem.names, "steps": steps}
     (ROOT / "hakoniwa" / "memory-data.js").write_text(
         "window.HAKONIWA_MEMORY=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print("書き出し:", sum(len(s["bins"]) for s in steps), "区切り")

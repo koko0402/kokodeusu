@@ -39,7 +39,8 @@ D.steps.forEach((s, i) => {
     if (!nAsk++) seg({ kind: "later", d: 2.6 });
     seg({ kind: "ask", step: i, d: 2.4 });
     seg({ kind: "recall", step: i, d: s.bins.length * 0.1 + 0.6 });
-    seg({ kind: "answer", step: i, d: 2.8 });
+    seg({ kind: "speak", step: i, d: s.said.length * 0.38 + 0.6 });
+    seg({ kind: "answer", step: i, d: 2.6 });
   }
 });
 seg({ kind: "end", d: 5 });
@@ -80,7 +81,8 @@ const pose = (t) => {
     const a = st.asker; P[a].yaw = faceTo(HOME[a], HOME[SHE]); P[SHE].yaw = faceTo(HOME[SHE], HOME[a]); P[a].look = SHE; P[SHE].look = a;
     if (cur.kind === "ask") { P[a].bubble = { text: st.text }; P[a].talk = 1; }
     else if (cur.kind === "recall") { P[SHE].gesture = "think"; P[SHE].bubble = { text: "えっと…", think: true }; }
-    else { P[SHE].bubble = { text: `${st.answer}！`, ok: st.answer === st.truth }; P[SHE].talk = f < 0.4 ? 1 : 0; P[a].nod = st.answer === st.truth ? 1 : 0; }
+    else if (cur.kind === "speak") { const n = clamp(Math.floor((t - cur.t0 - 0.3) / 0.38) + 1, 1, st.said.length); P[SHE].bubble = { text: st.said.slice(0, n).join("") }; P[SHE].talk = 1; }
+    else { P[SHE].bubble = { text: st.said.join(""), ok: st.answer === st.truth }; P[SHE].talk = f < 0.4 ? 1 : 0; P[a].nod = st.answer === st.truth ? 1 : 0; }
   } else if (cur.kind === "later") { for (const k of [0, 1, 3]) P[k].look = SHE; }
   return { P, cur, f };
 };
@@ -130,6 +132,8 @@ const cP = $("cPair"), cE = $("cEvent"); cP.width = PC * CS; cP.height = PR * CS
 cP.style.aspectRatio = `${PC} / ${PR}`; cE.style.aspectRatio = `${EC * 2} / ${ER}`;
 $("np").textContent = `${D.n_pair.toLocaleString()}個`; $("ne").textContent = `${D.n_event.toLocaleString()}個`;
 const gP = cP.getContext("2d"), gE = cE.getContext("2d");
+const SC = 200, cS = $("cSeq"), gS = cS.getContext("2d"); cS.width = SC * 3; cS.height = D.n_seq / SC * 3; cS.style.aspectRatio = `${SC} / ${D.n_seq / SC}`;
+$("ns").textContent = `${D.n_seq.toLocaleString()}個`;
 const wordsBox = $("words"), wbar = {};
 D.words.forEach((w, i) => { const l = document.createElement("b"); l.textContent = w; l.style.fontWeight = 400; const s = document.createElement("span"); s.innerHTML = "<i></i>"; wordsBox.append(l, s); wbar[i] = [l, s.firstChild]; });
 const label = (m) => m.replace("渡す＋まし", "渡し＋まし");
@@ -145,7 +149,8 @@ const drawBrain = (cur, t) => {
   if (live) bi = Math.floor((t - cur.t0 - 0.3) / 0.1);
   const sums = new Float32Array(D.words.length);
   if (st && (live || cur.kind === "answer" || cur.kind === "back")) {
-    const upto = live ? bi : st.bins.length - 1, from = st.kind === "ask" ? st.marks[st.marks.length - 2][0] : 0;   // 質問のときは、手がかりを読んだあと（思い出す間）の発火だけ数える
+    const M = st.marks, upto = Math.min(live ? bi : st.bins.length - 1, st.kind === "ask" ? M[M.length - 1][0] - 1 : 1e9);
+    const from = st.kind === "ask" ? M[M.length - 3][0] : 0;   // 質問のときは、手がかりを読んだあと「役の語を思い出す」間の発火だけ数える
     for (let j = from; j <= Math.min(upto, st.bins.length - 1); j++) for (const [w, n] of st.bins[j][2]) sums[w] += n;
   }
   if (live && bi >= 0 && bi < st.bins.length) {
@@ -157,7 +162,7 @@ const drawBrain = (cur, t) => {
     }
   }
   const mx = Math.max(1, ...sums);
-  D.words.forEach((w, i) => { const [l, bar] = wbar[i]; bar.style.width = (sums[i] / mx * 100).toFixed(1) + "%"; const ans = st && st.kind === "ask" && cur.kind === "answer" && st.answer === w; bar.style.background = ans ? "var(--ok)" : "var(--act)"; l.style.fontWeight = ans ? 700 : 400; });
+  D.words.forEach((w, i) => { const [l, bar] = wbar[i]; bar.style.width = (sums[i] / mx * 100).toFixed(1) + "%"; const ans = st && st.kind === "ask" && (cur.kind === "answer" || cur.kind === "speak") && st.answer === w; bar.style.background = ans ? "var(--ok)" : "var(--act)"; l.style.fontWeight = ans ? 700 : 400; });
   // いま何をしているか
   let now = "";
   if (cur.kind === "intro") now = "シェエはまだ何も聞いていない。出来事の細胞には何も割り当てられていない。";
@@ -169,16 +174,22 @@ const drawBrain = (cur, t) => {
     else now = `出来事${evOf.indexOf(cur.step) + 1}として覚えた`;
   } else if (st) {
     if (cur.kind === "ask") now = `質問の手がかり：${st.open === "が" ? "「誰が」＝が の前の語を答える" : st.open === "に" ? "「誰に」＝に の前の語を答える" : "「何を」＝を の前の語を答える"}`;
-    else if (cur.kind === "recall" && bi >= 0) { const m = [...st.marks].reverse().find((x) => x[0] <= bi); now = m ? (m[1].includes("＋") ? `手がかり <b>${label(m[1])}</b> を入れる` : `<b>${m[1]}</b>`) : ""; }
+    else if (cur.kind === "recall" && bi >= 0) { const m = [...st.marks].reverse().find((x) => x[0] <= bi); now = m ? (m[1].includes("＋") && !m[1].startsWith("「") ? `手がかり <b>${label(m[1])}</b> を入れる` : `<b>${m[1]}</b>`) : ""; }
+    else if (cur.kind === "speak") { const n = clamp(Math.floor((t - cur.t0 - 0.3) / 0.38) + 1, 1, st.said.length); now = `語順の記憶から、次の語を1つずつ言う：<b>${st.said.slice(0, n).join(" → ")}</b>`; }
     else if (cur.kind === "answer") now = `思い出す間にいちばん多く発火した語は <b>${st.answer}</b>${st.answer === st.truth ? "（正解）" : `（正しくは ${st.truth}）`}`;
   }
   $("now").innerHTML = now;
+  gS.fillStyle = "#eef0f4"; gS.fillRect(0, 0, cS.width, cS.height);
+  if (st && st.kind === "ask" && cur.kind === "speak") {
+    const n = clamp(Math.floor((t - cur.t0 - 0.3) / 0.38), 0, st.seq.length - 1);
+    gS.fillStyle = HK.CSS[SHE]; for (const c of st.seq[n]) gS.fillRect((c % SC) * 3 - 2, Math.floor(c / SC) * 3 - 2, 6, 6);
+  }
 };
 
 // ---- 答え合わせの表 ----
 const asks = D.steps.filter((s) => s.kind === "ask");
 const drawScore = (t) => {
-  const done = SEGS.filter((s) => s.kind === "answer" && t >= s.t0 + 0.4).map((s) => D.steps[s.step]);
+  const done = SEGS.filter((s) => s.kind === "answer" && t >= s.t0 + 0.1).map((s) => D.steps[s.step]);
   $("score").hidden = !done.length; if (!done.length) return;
   const ok = (s, a) => (a === s.truth ? `<span class="ok">○ ${a}</span>` : `<span class="ng">× ${a || "なし"}</span>`);
   let h = `<h2>答え合わせ</h2><table><tr><th>質問</th><th>シェエ</th><th>言葉の集まりの脳</th></tr>`;
@@ -219,7 +230,7 @@ const frame = (dt) => {
   placeCam(); renderer.render(scene, camera); overlay(P); drawBrain(cur, t); drawScore(t); caption(cur);
   if (document.activeElement !== seek || playing) seek.value = t;
   const i = SEGS.indexOf(cur);
-  $("phase").textContent = { intro: "はじめ", walk: "見る", give: "見る", learn: "覚える", back: "見る", later: "しばらくして", ask: "聞かれる", recall: "思い出す", answer: "答える", end: "結果" }[cur.kind] + `　${Math.floor(t)}秒 / ${Math.floor(END)}秒`;
+  $("phase").textContent = { intro: "はじめ", walk: "見る", give: "見る", learn: "覚える", back: "見る", later: "しばらくして", ask: "聞かれる", recall: "思い出す", speak: "文で言う", answer: "答える", end: "結果" }[cur.kind] + `　${Math.floor(t)}秒 / ${Math.floor(END)}秒`;
 };
 const loop = (now) => {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;

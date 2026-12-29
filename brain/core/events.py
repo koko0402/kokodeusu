@@ -106,6 +106,7 @@ class EventMemory:
         chosen = np.argpartition(-x, self.k_event)[:self.k_event]
         self.tired *= 0.98
         self.tired[chosen] += 0.6
+        self.last = chosen                    # この出来事に割り当てた細胞（語順の記憶 replay.py も使う）
         de = np.zeros(self.ne)
         de[chosen] = 24.0
         self.pair.reset()
@@ -130,29 +131,31 @@ class EventMemory:
             de = 0.8 * de + self.p2e.propagate(sp)
         return float(np.sort(de)[-self.k_event:].sum())
 
-    def ask(self, toks: list[str], open_func: str | None) -> tuple[str | None, np.ndarray]:
-        """手がかりの文（分かっている部分）と、答えにつく語（「誰が」なら「が」）から思い出す。"""
+    def recall(self, toks: list[str]):
+        """手がかりの文から出来事の細胞を呼び出す。(出来事の細胞への電流, 手がかりに使った結びつきの細胞)"""
         hold = self._read(toks, False)
         self.pair.reset()
         self.event.reset()
         self.word.reset()
-        cue = hold > 0
         de = np.zeros(self.ne)
-        gate = np.zeros(self.np_) if open_func is None or not self.binding else \
-            11.0 * self.f2p[self.func[open_func]]
-        score = np.zeros(self.word.n)
-        # 1) 手がかり → 出来事の細胞（全体抑制で、いちばん合う組だけが残る）
+        # 手がかり → 出来事の細胞（全体抑制で、いちばん合う組だけが残る）
         for _ in range(80):
             sp = self.pair.step(hold)
             de = 0.8 * de + self.p2e.propagate(sp)
             top = np.partition(de, -self.k_event)[-self.k_event]
             self.event.step(np.where(de >= max(top, 1e-6), 24.0 * de / (de.max() + 1e-9), 0.0))
-        # 2) 出来事の細胞 → 結びつき。開いているつなぎの語と重なったものだけが発火する
-        self.pair.reset()
-        fb = np.zeros(self.np_)
         top = np.partition(de, -self.k_event)[-self.k_event]
-        ed = np.where(de >= max(top, 1e-6), 24.0 * de / (de.max() + 1e-9), 0.0)
-        for _ in range(120):
+        return np.where(de >= max(top, 1e-6), 24.0 * de / (de.max() + 1e-9), 0.0), hold > 0
+
+    def readout(self, ed, cue, open_func: str | None, steps=120) -> np.ndarray:
+        """呼び出した出来事の細胞から、つなぎの語 open_func と重なる結びつきだけを発火させ、語の細胞の発火を数える。"""
+        gate = np.zeros(self.np_) if open_func is None or not self.binding else \
+            11.0 * self.f2p[self.func[open_func]]
+        self.pair.reset()
+        self.word.reset()
+        fb = np.zeros(self.np_)
+        score = np.zeros(self.word.n)
+        for _ in range(steps):
             se = self.event.step(ed)
             fb = 0.8 * fb + self.e2p.propagate(se)
             back = np.where(cue, 0.0, fb)         # 手がかりとして使い終わった細胞は疲れている
@@ -160,10 +163,26 @@ class EventMemory:
             back = (11.0 if self.binding else 22.0) * np.minimum(back / (level + 1e-9), 1.0)
             sp = self.pair.step(gate + back)
             self.word.receive(4.0 * self.p2w.propagate(sp))
-            sw = self.word.step()
-            score += sw
-        s = score.reshape(-1, CELLS).sum(1)
+            score += self.word.step()
+        return score.reshape(-1, CELLS).sum(1)
+
+    def ask(self, toks: list[str], open_func: str | None) -> tuple[str | None, np.ndarray]:
+        """手がかりの文（分かっている部分）と、答えにつく語（「誰が」なら「が」）から思い出す。"""
+        ed, cue = self.recall(toks)
+        s = self.readout(ed, cue, open_func)
         for w in toks:                             # 聞いたばかりの語は疲れている（オウム返しをしない）
             if w in self.content:
                 s[self.content[w]] = 0
         return (self.names[int(np.argmax(s))] if s.max() > 0 else None), s
+
+    def tell(self, toks: list[str], funcs=None) -> dict:
+        """手がかりから出来事を呼び出し、つなぎの語を1つずつ開いて、それぞれの役の語を読み出す。
+        手がかりの語も読み出す（文として言い直すため）。{つなぎの語: (語, 発火数)}"""
+        ed, _ = self.recall(toks)
+        none = np.zeros(self.np_, bool)
+        out = {}
+        for f in (funcs or self.func):
+            s = self.readout(ed, none, f)
+            if s.max() > 0:
+                out[f] = (self.names[int(np.argmax(s))], float(s.max()))
+        return out

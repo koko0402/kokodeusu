@@ -65,8 +65,9 @@ def main():
             break
         got = events.hear(events.tokens(s, tagger))
         if got is not None:                       # 聞かれた役を、覚えた出来事から思い出せた
-            print("脳   >", got, "　〔覚えていた出来事から〕")
-            before, mine = brain.b.tokens(s), np.array(brain.b.tokens(got), np.int64)
+            said = events.said or got             # 出来事を順に言い直せたら文で、だめなら語1つで答える
+            print("脳   >", said, "　〔覚えていた出来事から〕")
+            before, mine = brain.b.tokens(s), np.array(brain.b.tokens(said), np.int64)
             continue
         heard, info = brain.b.tokens(s), {}
         brain.mood.hear(heard)

@@ -12,6 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 from .events import EventMemory
+from .replay import SeqReplay
 
 ASK_WORDS = ("何", "誰", "どこ", "なに", "だれ")
 ENDS = ("。", "！", "？", "!", "?")
@@ -27,6 +28,10 @@ class TalkMemory:
         self.mem = None
         self.vocab: set[str] = set()
         self.after: dict[str, dict[str, int]] = {}   # 中身の語のあとに、どのつなぎの語を聞いたか
+        self.surf: list[list[str]] = []                # 聞いた文の、聞いたままの形（言い直しに使う）
+        self.replay = None
+        self.last_surface = None
+        self.said = None                               # 最後に文で答えた内容
 
     def _count(self, s):
         for a, b in zip(s, s[1:]):
@@ -46,11 +51,13 @@ class TalkMemory:
 
     def tokens(self, text, tagger):
         """単語に分け、中身の語は基本形にそろえる（「買っ」「買い」→「買う」）。分け方と基本形は fugashi に頼る。"""
-        out = []
+        out, surf = [], []
         for w in tagger(text):
+            surf.append(w.surface)
             lemma = getattr(w.feature, "lemma", None)
             keep = w.surface in self.func_all or w.surface in ASK_WORDS or not lemma or "-" in str(lemma)
             out.append(w.surface if keep else str(lemma))
+        self.last_surface = (tuple(out), surf)
         return out
 
     @staticmethod
@@ -69,8 +76,10 @@ class TalkMemory:
         func = sorted({w for s in self.sents for w in s if w in self.func_all} | {"が", "を", "に"})
         content = sorted({w for s in self.sents for w in s if w not in self.func_all})
         self.mem = EventMemory(content, func, seed=self.seed, **self.kw)
-        for s in self.sents:
+        self.replay = SeqReplay(sorted({w for s in self.surf for w in s}), self.mem.ne, seed=self.seed)
+        for s, sf in zip(self.sents, self.surf):
             self.mem.listen(s)
+            self.replay.learn(sf, self.mem.last)
         self.vocab = set(content) | set(func)
 
     def question(self, toks):
@@ -82,7 +91,9 @@ class TalkMemory:
         return None
 
     def hear(self, toks):
-        """相手の発言を聞く。質問なら覚えたことから答えを返す（答えられなければ None）。"""
+        """相手の発言を聞く。質問なら覚えたことから答えを返す（答えられなければ None）。
+        答えの語を返し、思い出した出来事を語順の記憶から言い直した文を self.said に入れる。"""
+        self.said = None
         q = self.question(toks)
         if q is not None:
             if self.mem is None:
@@ -92,16 +103,38 @@ class TalkMemory:
                 return None
             cue = [w for w in self._usual(cue) if w in self.vocab]
             got, score = self.mem.ask(cue, p)
-            return got if got is not None and score.max() >= 2 else None
+            if got is None or score.max() < 2:
+                return None
+            # 答えの語も手がかりに足して出来事を呼び出し、その出来事を順に言い直す
+            ed, _ = self.mem.recall([got, p] + cue)
+            said = self.replay.say(np.nonzero(ed > 0)[0])
+            if said and any(self.mem_lemma(w) == got for w in said):
+                self.said = "".join(said)
+            return got
+        surf = self.last_surface[1] if self.last_surface and list(self.last_surface[0]) == list(toks) else list(toks)
         new = self.split(toks)
         if not new:
             return None
+        news = self.split(surf) if len(surf) == len(toks) else new
+        if len(news) != len(new):
+            news = new
         self.sents = (self.sents + new)[-self.max_sent:]
+        self.surf = (self.surf + news)[-self.max_sent:]
         for x in new:
             self._count(x)
-        if any(w not in self.vocab for s in new for w in s) or self.mem is None:
+        if self.mem is None or any(w not in self.vocab for s in new for w in s) or \
+                any(w not in self.replay.idx for s in news for w in s):
             self._build()
         else:
-            for s in new:
+            for s, sf in zip(new, news):
                 self.mem.listen(s)
+                self.replay.learn(sf, self.mem.last)
         return None
+
+    def mem_lemma(self, surface):
+        """言い直した文の語（聞いたままの形）を、記憶の語（基本形）に戻す。"""
+        for s, sf in zip(self.sents, self.surf):
+            for a, b in zip(s, sf):
+                if b == surface:
+                    return a
+        return surface

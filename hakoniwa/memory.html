@@ -44,7 +44,7 @@ button:hover{background:#e6eaf1}:focus-visible{outline:3px solid #f0a020;outline
 <body>
 <header>
   <h1>シェエが出来事を覚える</h1>
-  <p>ノヴァ・ニア・ネオが物を渡し合うのを、シェエが1回ずつ見て聞く。あとで「誰が？」「誰に？」と聞かれて答える。</p>
+  <p>ノヴァ・ニア・ネオが物を渡し合うのを、シェエが1回ずつ見て聞く。あとで「誰が？」「誰に？」と聞かれて、覚えた出来事を文で言い直して答える。</p>
 </header>
 <main id="stage">
   <canvas id="view" aria-label="公園でノヴァ・ニア・ネオが物を渡し合い、シェエが見ている3D表示"></canvas>
@@ -62,11 +62,14 @@ button:hover{background:#e6eaf1}:focus-visible{outline:3px solid #f0a020;outline
   <h2>出来事の細胞 <small id="ne"></small></h2>
   <p class="sub">出来事ごとに別の細胞の組が割り当てられる。色は、どの出来事のときに選ばれた細胞か</p>
   <canvas id="cEvent" class="cells" width="120" height="30"></canvas>
+  <h2>順番の細胞 <small id="ns"></small></h2>
+  <p class="sub">いま言った語と、思い出した出来事の両方がそろったときだけ発火し、次に言う語を押し上げる</p>
+  <canvas id="cSeq" class="cells" width="200" height="40"></canvas>
   <h2>語の細胞</h2>
   <div id="words"></div>
   <details><summary>何が本物で、何が演出か</summary>
-    <p><b>計算の記録そのもの</b>：細胞の発火、シェエの答え、比べ役の「言葉の集まりの脳」の答え。どちらも <code>brain/core/events.py</code> の回路で、文を1回聞いただけで覚えている。</p>
-    <p><b>人が決めたこと</b>：渡す場面の筋書き、歩く道すじ、しぐさ。「何・誰」の直後のつなぎの語で質問を見分けること。答えは語1つ。</p>
+    <p><b>計算の記録そのもの</b>：細胞の発火、シェエの答えの語と文、比べ役の「言葉の集まりの脳」の答え。<code>brain/core/events.py</code>（誰が・誰に・何を）と <code>brain/core/replay.py</code>（語順）の回路で、文を1回聞いただけで覚えている。文は、聞いた文を順に言い直したもので、新しい文を作ってはいない。</p>
+    <p><b>人が決めたこと</b>：渡す場面の筋書き、歩く道すじ、しぐさ。「何・誰」の直後のつなぎの語で質問を見分けること。</p>
     <p><b>見やすくするための演出</b>：発火は10ミリ秒ずつまとめ、実際より約10倍ゆっくり見せている。</p>
   </details>
 </aside>
