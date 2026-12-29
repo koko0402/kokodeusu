@@ -121,6 +121,11 @@ class EventMemory:
                 self.p2e.learn(sp, se)
                 self.e2p.learn(se, sp)
 
+    def fade(self, f: float) -> None:
+        """夜のあいだに、出来事の細胞と結びつきのつながりを f 倍に弱める（語そのものの記憶 p2w は残す）。"""
+        self.p2e.w *= f
+        self.e2p.w *= f
+
     def familiar(self, toks: list[str]) -> float:
         """文を聞いて、出来事の細胞がどれだけ強く呼び出されるか（聞いたことがある感じ）。"""
         hold = self._read(toks, False)
