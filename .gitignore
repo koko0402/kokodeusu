@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .DS_Store
 results/days_base_*.pkl
+results/life/
+results/life_rep/
