@@ -25,6 +25,7 @@ class FlowBrain:
         self.w_ear = 0.05                         # 耳が「自然」と感じる分の後押し
         self.satiate = True                       # 言いたいことが言えたら後押しをやめる
         self.beta = 5.0                           # 組み立てるとき、意味の場が上から後押しする強さ
+        self.rel, self.w_rel = None, 0.0          # 文と文のつながりの細胞（relation.py）とその効き
 
     @classmethod
     def load(cls, base_path, flow_path, mood: Mood):
@@ -32,7 +33,7 @@ class FlowBrain:
         z = np.load(flow_path)
         cells = FlowCells(base.voc.n)
         cells.load_state(z)
-        field = FlowField(cells.n, seed=int(z["seed"]))
+        field = FlowField(cells.n, d=int(z["E"].shape[2]), seed=int(z["seed"]))
         field.load_state(z)
         root = __import__("pathlib").Path(flow_path).parent
         if (root / "v4_speak.npz").exists():       # 教材全部で学び直した話す野
@@ -138,6 +139,11 @@ class FlowBrain:
         none = (np.zeros(0, np.int64), np.zeros(0, np.float32))
         sc = sc + np.array([w_mood * self.mood.pull(s) for _, s in cands])
         sc = sc + w_ease * np.array([self.b.speak.logprob(s[:40], *none, heard) for _, s in cands])
+        if self.rel is not None and self.w_rel > 0 and len(cands) > 1:
+            # 相手の文の終わり方に、返事の始まり方が続きやすいか。候補どうしのばらつきを意味の場の点にそろえて足す
+            g = self.rel.score(heard, [s for _, s in cands])
+            f = self.match(h, [s for _, s in cands])
+            sc = sc + self.w_rel * f.std() * (g - g.mean()) / (g.std() + 1e-6)
         k = int(np.argmax(sc))
         if info is not None:
             info["候補"] = sorted(((float(v), r, self.b.text(s)) for v, (r, s) in zip(sc, cands)), reverse=True)

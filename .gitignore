@@ -20,3 +20,5 @@ results/v4_shuffle.npz
 results/v4_order.npz
 results/v4_speak.npz
 results/v5_speak.npz
+results/v6_flow_*.npz
+results/v7_flow_*.npz

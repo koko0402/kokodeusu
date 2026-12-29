@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>シェエが出来事を覚える｜箱庭</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c2433;--sub:#566074;--line:#dfe3ea;--soft:#f3f5f8;--act:#1f4fa3;--ok:#1d7a3e;--ng:#b3261e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#fff;font:15px/1.5 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 380px;overflow:hidden}
+header{grid-column:1/-1;display:flex;align-items:baseline;gap:6px 18px;padding:10px 18px;flex-wrap:wrap}
+h1{font-size:22px;line-height:1.2;margin:0}header p{margin:0;color:var(--sub);font-size:14px}
+#stage{position:relative;overflow:hidden;background:#a9d8f2}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#over{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag,.bubble{position:absolute;left:0;top:0;white-space:nowrap}
+.tag{background:var(--c);color:#fff;border-radius:7px;padding:1px 9px 2px;font-size:14px;font-weight:700;box-shadow:0 1px 4px #0004}
+.bubble{background:#fff;color:var(--ink);border:3px solid var(--c);border-radius:14px;padding:6px 14px 8px;white-space:nowrap;box-shadow:0 4px 14px #0003;z-index:3}
+.bubble p{margin:0;font-size:21px;line-height:1.35;font-weight:700}.bubble i{font-style:normal;font-size:13px;color:var(--sub);display:block}
+.think{border-style:dotted;border-radius:26px}
+#cap{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1c2433e6;color:#fff;border-radius:12px;padding:8px 18px 10px;text-align:center;max-width:calc(100% - 24px)}
+#cap small{display:block;font-size:13px;opacity:.8}#cap b{font-size:22px}
+aside{overflow:auto;padding:4px 16px 14px}
+h2{font-size:16px;margin:10px 0 2px}.sub{margin:0 0 6px;font-size:13px;color:var(--sub)}
+#now{min-height:3.2em;margin:6px 0 4px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+#now b{font-size:18px}
+canvas.cells{display:block;width:100%;image-rendering:pixelated;border-radius:6px;background:#f6f7fa}
+#words{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 8px;align-items:center;font-size:14px;margin-top:4px}
+#words span{height:12px;border-radius:6px;background:#d9dee7;position:relative;overflow:hidden}#words span i{position:absolute;inset:0 auto 0 0;background:var(--act);border-radius:6px}
+#score{position:absolute;left:14px;bottom:14px;background:#fffffff2;border-radius:12px;padding:6px 12px 8px;box-shadow:0 4px 16px #0002;font-size:14px;max-width:calc(100% - 28px)}#score h2{margin:2px 0 4px;font-size:15px}#score table{border-collapse:collapse}#score td,#score th{padding:3px 10px 3px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400;white-space:nowrap}#score th{font-size:12px;color:var(--sub)}#score tr:last-child td{border-bottom:0}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--ng);font-weight:700}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;font-weight:700;padding:4px 0}details p{margin:4px 0 8px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 18px 12px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:var(--soft);border:1px solid transparent;border-radius:8px;min-height:40px;padding:0 13px;cursor:pointer}
+button:hover{background:#e6eaf1}:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+#play{width:52px;height:46px;padding:0;background:var(--act);display:grid;place-items:center}#play:hover{background:#173e82}
+#play::before{content:"";border-left:16px solid #fff;border-block:10px solid transparent;margin-left:4px}#play.on::before{border:0;width:16px;height:18px;margin:0;background:linear-gradient(90deg,#fff 6px,transparent 6px 10px,#fff 10px)}
+#seek{flex:1 1 300px}#phase{font-weight:700;min-width:10em}
+#fatal{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#fff;font-size:18px;z-index:9;text-align:center}
+@media(max-width:900px){body{height:auto;min-height:100dvh;overflow:auto;grid-template:auto 56dvh auto auto/minmax(0,1fr)}footer{grid-row:3}aside{overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>シェエが出来事を覚える</h1>
+  <p>ノヴァ・ニア・ネオが物を渡し合うのを、シェエが1回ずつ見て聞く。あとで「誰が？」「誰に？」と聞かれて、覚えた出来事を文で言い直して答える。</p>
+</header>
+<main id="stage">
+  <canvas id="view" aria-label="公園でノヴァ・ニア・ネオが物を渡し合い、シェエが見ている3D表示"></canvas>
+  <div id="over"><div id="cap" hidden><small></small><b></b></div></div>
+  <div id="score" hidden></div>
+  <div id="fatal" hidden></div>
+</main>
+<aside>
+  <h2>シェエの脳（出来事の記憶）</h2>
+  <p class="sub">1ミリ秒刻みの発火の計算をそのまま記録して、ゆっくり再生している</p>
+  <div id="now"></div>
+  <h2>結びつきの細胞 <small id="np"></small></h2>
+  <p class="sub">語と、すぐあとのつなぎの語（が・に・を）が重なったときだけ発火する</p>
+  <canvas id="cPair" class="cells" width="240" height="40"></canvas>
+  <h2>出来事の細胞 <small id="ne"></small></h2>
+  <p class="sub">出来事ごとに別の細胞の組が割り当てられる。色は、どの出来事のときに選ばれた細胞か</p>
+  <canvas id="cEvent" class="cells" width="120" height="30"></canvas>
+  <h2>順番の細胞 <small id="ns"></small></h2>
+  <p class="sub">いま言った語と、思い出した出来事の両方がそろったときだけ発火し、次に言う語を押し上げる</p>
+  <canvas id="cSeq" class="cells" width="200" height="40"></canvas>
+  <h2>語の細胞</h2>
+  <div id="words"></div>
+  <details><summary>何が本物で、何が演出か</summary>
+    <p><b>計算の記録そのもの</b>：細胞の発火、シェエの答えの語と文、比べ役の「言葉の集まりの脳」の答え。<code>brain/core/events.py</code>（誰が・誰に・何を）と <code>brain/core/replay.py</code>（語順）の回路で、文を1回聞いただけで覚えている。文は、聞いた文を順に言い直したもので、新しい文を作ってはいない。</p>
+    <p><b>人が決めたこと</b>：渡す場面の筋書き、歩く道すじ、しぐさ。「何・誰」の直後のつなぎの語で質問を見分けること。</p>
+    <p><b>見やすくするための演出</b>：発火は10ミリ秒ずつまとめ、実際より約10倍ゆっくり見せている。</p>
+  </details>
+</aside>
+<footer>
+  <button id="play" aria-label="再生する"></button>
+  <select id="speed" aria-label="再生の速さ"><option value="0.5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select>
+  <input id="seek" type="range" min="0" max="100" step="0.05" value="0" aria-label="再生の位置">
+  <span id="phase"></span>
+</footer>
+<script>window.HK={COLORS:[0xd9482b,0x2673c9,0xc98500,0x7a4bbd],CSS:["#c93f22","#1f66b8","#9a6500","#6f42b0"]};</script>
+<script src="vendor/three-0.159.0.min.js"></script>
+<script src="memory-data.js"></script>
+<script src="world.js"></script>
+<script src="avatar.js"></script>
+<script src="memory.js"></script>
+</body>
+</html>
