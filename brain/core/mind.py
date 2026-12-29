@@ -105,5 +105,5 @@ class Mind:
 
     def sleep(self):
         self.t.sleep()
-        self.today, self.want = [], []
+        self.today, self.want, self.told = [], [], set()
         self.waiting = None

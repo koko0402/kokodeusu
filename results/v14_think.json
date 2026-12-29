@@ -1,0 +1,6866 @@
+[
+ {
+  "seed": 0,
+  "考える前": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 1.0,
+   "two": 0.9,
+   "false": 0.1,
+   "仮説の数": 34,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": "妹が星を見つけまし",
+     "kind": "星を見つけ"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが熱を出しまし",
+     "kind": "熱を出し"
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが服を濡らしまし",
+     "kind": "服を濡らし"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄がパンを食べまし",
+     "kind": "パンを食べ"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが鍵を落としまし",
+     "kind": "鍵を落とし"
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が傘を貸しまし父に",
+     "kind": "傘を貸し"
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが写真を見せまし兄に",
+     "kind": "写真を見せ"
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": null,
+     "false": true,
+     "said": "妹が本を貸しまし父に",
+     "kind": "本を貸し"
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが本を貸しまし母に",
+     "kind": "本を貸し"
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが手紙を届けましニアに",
+     "kind": "手紙を届け"
+    }
+   ],
+   "変わらない所（世界が変わる前）": 1.0
+  },
+  "結合を変えない": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 1.0,
+   "古い先を答えた": 0.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 9
+  }
+ },
+ {
+  "seed": 1,
+  "考える前": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 0.8666666666666667,
+   "two": 1.0,
+   "false": 0.1,
+   "仮説の数": 37,
+   "仮説の正しさ": 0.972972972972973,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": false,
+     "two": true,
+     "false": null,
+     "said": "ニアが夜空を眺めまし",
+     "kind": "夜空を眺め"
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが傘を忘れまし",
+     "kind": "傘を忘れ"
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが鍵を探しまし",
+     "kind": "鍵を探し"
+    },
+    {
+     "a": "水をこぼし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが鍵を落としまし",
+     "kind": "鍵を落とし"
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が薬を探しまし",
+     "kind": "薬を探し"
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": true,
+     "said": "母が本を貸しまし妹に",
+     "kind": "本を貸し"
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが写真を見せまし兄に",
+     "kind": "写真を見せ"
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄がお礼を伝えましネオに",
+     "kind": "お礼を伝え"
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが本を貸しましノヴァに",
+     "kind": "本を貸し"
+    },
+    {
+     "a": "道を教え",
+     "direct": false,
+     "two": true,
+     "false": null,
+     "said": "妹がパンを分けましネオに",
+     "kind": "パンを分け"
+    }
+   ],
+   "変わらない所（世界が変わる前）": 1.0
+  },
+  "結合を変えない": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.967741935483871,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.967741935483871,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.3333333333333333,
+   "古い先を答えた": 0.6666666666666666,
+   "変わっていない所": 1.0,
+   "取り下げた数": 15
+  }
+ },
+ {
+  "seed": 2,
+  "考える前": {
+   "direct": 0.8666666666666667,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 0.8666666666666667,
+   "two": 0.8,
+   "false": 0.2,
+   "仮説の数": 32,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが薬を探しまし",
+     "kind": "薬を探し"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": true,
+     "said": "妹が夜空を眺めまし",
+     "kind": "夜空を眺め"
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が熱を出しまし",
+     "kind": "熱を出し"
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母がパンを食べまし",
+     "kind": "パンを食べ"
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが濡れまし雨に",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが夜空を眺めまし",
+     "kind": "夜空を眺め"
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが傘を貸しまし母に",
+     "kind": "傘を貸し"
+    },
+    {
+     "a": "花を見せ",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが写真を見せまし兄に",
+     "kind": "写真を見せ"
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": false,
+     "two": null,
+     "false": true,
+     "said": "ノヴァが傘を貸しまし妹に",
+     "kind": "傘を貸し"
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ],
+   "変わらない所（世界が変わる前）": 0.75
+  },
+  "結合を変えない": {
+   "direct": 0.8666666666666667,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 0.8,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.9838709677419355,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.3333333333333333,
+   "古い先を答えた": 0.3333333333333333,
+   "変わっていない所": 1.0,
+   "取り下げた数": 10
+  }
+ },
+ {
+  "seed": 3,
+  "考える前": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 0.9333333333333333,
+   "two": 0.9,
+   "false": 0.0,
+   "仮説の数": 31,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が熱を出しまし",
+     "kind": "熱を出し"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父がパンを食べまし",
+     "kind": "パンを食べ"
+    },
+    {
+     "a": "熱を出し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が星を見つけまし",
+     "kind": "星を見つけ"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が鍵を落としまし",
+     "kind": "鍵を落とし"
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアがお礼を伝えましノヴァに",
+     "kind": "お礼を伝え"
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが手紙を届けまし兄に",
+     "kind": "手紙を届け"
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が道を教えましシェエに",
+     "kind": "道を教え"
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ],
+   "変わらない所（世界が変わる前）": 0.75
+  },
+  "結合を変えない": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 0.75,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 0.75,
+   "取り下げた数": 4
+  }
+ },
+ {
+  "seed": 4,
+  "考える前": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 0.9333333333333333,
+   "two": 0.9,
+   "false": 0.0,
+   "仮説の数": 35,
+   "仮説の正しさ": 0.8857142857142857,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が星を見つけまし",
+     "kind": "星を見つけ"
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が服を濡らしまし",
+     "kind": "服を濡らし"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが濡れまし雨に",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が傘を忘れまし",
+     "kind": "傘を忘れ"
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": "ネオが眺めまし",
+     "kind": "?"
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が写真を見せましノヴァに",
+     "kind": "写真を見せ"
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアがパンを分けまし兄に",
+     "kind": "パンを分け"
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが手紙を届けましシェエに",
+     "kind": "手紙を届け"
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが傘を貸しましシェエに",
+     "kind": "傘を貸し"
+    }
+   ],
+   "変わらない所（世界が変わる前）": 1.0
+  },
+  "結合を変えない": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.9032258064516129,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 0.9333333333333333,
+   "two": 0.1,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.9032258064516129,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が服を濡らしまし",
+     "kind": "服を濡らし"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.6666666666666666,
+   "古い先を答えた": 0.3333333333333333,
+   "変わっていない所": 1.0,
+   "取り下げた数": 14
+  }
+ },
+ {
+  "seed": 5,
+  "考える前": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 1.0,
+   "two": 0.9,
+   "false": 0.2,
+   "仮説の数": 29,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": null,
+     "two": null,
+     "false": true,
+     "said": "父が道を教えましネオに",
+     "kind": "道を教え"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父がパンを食べまし",
+     "kind": "パンを食べ"
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が服を濡らしまし",
+     "kind": "服を濡らし"
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が鍵を探しまし",
+     "kind": "鍵を探し"
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": null,
+     "false": true,
+     "said": "兄が鍵を探しまし",
+     "kind": "鍵を探し"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が夜空を眺めまし",
+     "kind": "夜空を眺め"
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが手紙を届けまし父に",
+     "kind": "手紙を届け"
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が本を貸しまし妹に",
+     "kind": "本を貸し"
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが花を見せましニアに",
+     "kind": "花を見せ"
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが道を教えまし父に",
+     "kind": "道を教え"
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ],
+   "変わらない所（世界が変わる前）": 1.0
+  },
+  "結合を変えない": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.967741935483871,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 1.0,
+   "two": 0.1,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.3333333333333333,
+   "古い先を答えた": 0.6666666666666666,
+   "変わっていない所": 1.0,
+   "取り下げた数": 4
+  }
+ },
+ {
+  "seed": 6,
+  "考える前": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 0.9333333333333333,
+   "two": 0.9,
+   "false": 0.0,
+   "仮説の数": 27,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが星を見つけまし",
+     "kind": "星を見つけ"
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が服を濡らしまし",
+     "kind": "服を濡らし"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが鍵を落としまし",
+     "kind": "鍵を落とし"
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが濡れまし雨に",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父がお礼を伝えまし母に",
+     "kind": "お礼を伝え"
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが花を見せまし父に",
+     "kind": "花を見せ"
+    },
+    {
+     "a": "パンを分け",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が写真を見せましシェエに",
+     "kind": "写真を見せ"
+    }
+   ],
+   "変わらない所（世界が変わる前）": 0.75
+  },
+  "結合を変えない": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.9838709677419355,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 0.75,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 1.0,
+   "古い先を答えた": 0.0,
+   "変わっていない所": 0.75,
+   "取り下げた数": 10
+  }
+ },
+ {
+  "seed": 7,
+  "考える前": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 0.9333333333333333,
+   "two": 1.0,
+   "false": 0.1,
+   "仮説の数": 34,
+   "仮説の正しさ": 0.9705882352941176,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": true,
+     "said": "父が濡れまし雨に",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが薬を探しまし",
+     "kind": "薬を探し"
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が傘を忘れまし",
+     "kind": "傘を忘れ"
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が鍵を落としまし",
+     "kind": "鍵を落とし"
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが濡れまし雨に",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが鍵を探しまし",
+     "kind": "鍵を探し"
+    },
+    {
+     "a": "服を濡らし",
+     "direct": false,
+     "two": true,
+     "false": null,
+     "said": "ネオが皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄がお礼を伝えましネオに",
+     "kind": "お礼を伝え"
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが道を教えましネオに",
+     "kind": "道を教え"
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが花を見せまし父に",
+     "kind": "花を見せ"
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が写真を見せましノヴァに",
+     "kind": "写真を見せ"
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ],
+   "変わらない所（世界が変わる前）": 1.0
+  },
+  "結合を変えない": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.9516129032258065,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 1.0,
+   "two": 0.1,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.9838709677419355,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが薬を探しまし",
+     "kind": "薬を探し"
+    },
+    {
+     "a": "薬を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.6666666666666666,
+   "古い先を答えた": 0.3333333333333333,
+   "変わっていない所": 1.0,
+   "取り下げた数": 19
+  }
+ },
+ {
+  "seed": 8,
+  "考える前": {
+   "direct": 0.7333333333333333,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 0.7333333333333333,
+   "two": 0.7,
+   "false": 0.1,
+   "仮説の数": 29,
+   "仮説の正しさ": 0.896551724137931,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父がパンを食べまし",
+     "kind": "パンを食べ"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が雨に濡れまし",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが星を見つけまし",
+     "kind": "星を見つけ"
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": null,
+     "false": true,
+     "said": "妹が雨に濡れまし",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが夜空を眺めまし",
+     "kind": "夜空を眺め"
+    },
+    {
+     "a": "服を濡らし",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹がシェエにパンを分けまし",
+     "kind": "パンを分け"
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹がネオに手紙を届けまし",
+     "kind": "手紙を届け"
+    }
+   ],
+   "変わらない所（世界が変わる前）": 0.75
+  },
+  "結合を変えない": {
+   "direct": 0.7333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.8387096774193549,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 0.7333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.8709677419354839,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": false,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 0.3333333333333333,
+   "変わっていない所": 0.75,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.3333333333333333,
+   "古い先を答えた": 0.0,
+   "変わっていない所": 0.75,
+   "取り下げた数": 12
+  }
+ },
+ {
+  "seed": 9,
+  "考える前": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 1.0,
+   "two": 1.0,
+   "false": 0.0,
+   "仮説の数": 36,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアがパンを食べまし",
+     "kind": "パンを食べ"
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが濡れまし雨に",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が傘を忘れまし",
+     "kind": "傘を忘れ"
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが夜空を眺めまし",
+     "kind": "夜空を眺め"
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが写真を見せまし妹に",
+     "kind": "写真を見せ"
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が手紙を届けましネオに",
+     "kind": "手紙を届け"
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が道を教えましニアに",
+     "kind": "道を教え"
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父がパンを分けまし妹に",
+     "kind": "パンを分け"
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ],
+   "変わらない所（世界が変わる前）": 1.0
+  },
+  "結合を変えない": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.3333333333333333,
+   "古い先を答えた": 0.3333333333333333,
+   "変わっていない所": 1.0,
+   "取り下げた数": 15
+  }
+ },
+ {
+  "seed": 10,
+  "考える前": {
+   "direct": 0.8666666666666667,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 0.9333333333333333,
+   "two": 0.8,
+   "false": 0.1,
+   "仮説の数": 26,
+   "仮説の正しさ": 0.8846153846153846,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": "母が雨に",
+     "kind": "?"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが夜空を眺めまし",
+     "kind": "夜空を眺め"
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが星を見つけまし",
+     "kind": "星を見つけ"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが薬を探しまし",
+     "kind": "薬を探し"
+    },
+    {
+     "a": "水をこぼし",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が服を濡らしまし",
+     "kind": "服を濡らし"
+    },
+    {
+     "a": "本を貸し",
+     "direct": null,
+     "two": null,
+     "false": true,
+     "said": "ニアが水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエが道を教えましネオに",
+     "kind": "道を教え"
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が傘を貸しましノヴァに",
+     "kind": "傘を貸し"
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が写真を見せましシェエに",
+     "kind": "写真を見せ"
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ],
+   "変わらない所（世界が変わる前）": 0.75
+  },
+  "結合を変えない": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.8548387096774194,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 0.9333333333333333,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.8870967741935484,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": false,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 0.75,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.6666666666666666,
+   "古い先を答えた": 0.3333333333333333,
+   "変わっていない所": 0.75,
+   "取り下げた数": 12
+  }
+ },
+ {
+  "seed": 11,
+  "考える前": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 1.0,
+   "two": 1.0,
+   "false": 0.3,
+   "仮説の数": 34,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が傘を忘れまし",
+     "kind": "傘を忘れ"
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が雨に濡れまし",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が服を濡らしまし",
+     "kind": "服を濡らし"
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が薬を探しまし",
+     "kind": "薬を探し"
+    },
+    {
+     "a": "水をこぼし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が星を見つけまし",
+     "kind": "星を見つけ"
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが父にパンを分けまし",
+     "kind": "パンを分け"
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": true,
+     "said": "ネオが水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": null,
+     "false": true,
+     "said": "ネオが水をこぼしまし",
+     "kind": "水をこぼし"
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ニアが父に傘を貸しまし",
+     "kind": "傘を貸し"
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母がニアにお礼を伝えまし",
+     "kind": "お礼を伝え"
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": true,
+     "said": "ノヴァがニアに傘を貸しまし",
+     "kind": "傘を貸し"
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母がノヴァに花を見せまし",
+     "kind": "花を見せ"
+    }
+   ],
+   "変わらない所（世界が変わる前）": 1.0
+  },
+  "結合を変えない": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 1.0,
+   "古い先を答えた": 0.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 18
+  }
+ },
+ {
+  "seed": 12,
+  "考える前": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0
+  },
+  "考える": {
+   "direct": 1.0,
+   "two": 1.0,
+   "false": 0.0,
+   "仮説の数": 32,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が鍵を探しまし",
+     "kind": "鍵を探し"
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ノヴァが皿を壊しまし",
+     "kind": "皿を壊し"
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "父が星を見つけまし",
+     "kind": "星を見つけ"
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "母が夜空を眺めまし",
+     "kind": "夜空を眺め"
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "妹が服を濡らしまし",
+     "kind": "服を濡らし"
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が雨に濡れまし",
+     "kind": "雨に濡れ"
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄がネオに本を貸しまし",
+     "kind": "本を貸し"
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "兄が妹に花を見せまし",
+     "kind": "花を見せ"
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "ネオが母に写真を見せまし",
+     "kind": "写真を見せ"
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": true,
+     "false": null,
+     "said": "シェエがネオにパンを分けまし",
+     "kind": "パンを分け"
+    }
+   ],
+   "変わらない所（世界が変わる前）": 1.0
+  },
+  "結合を変えない": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 0.9838709677419355,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "時刻を崩す": {
+   "direct": 1.0,
+   "two": 0.0,
+   "false": 0.0,
+   "仮説の数": 62,
+   "仮説の正しさ": 1.0,
+   "rows": [
+    {
+     "a": "傘を忘れ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "雨に濡れ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "熱を出し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "薬を探し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "夜空を眺め",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "星を見つけ",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を落とし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "鍵を探し",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを食べ",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "水をこぼし",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "服を濡らし",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "皿を壊し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "本を貸し",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "花を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "お礼を伝え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "写真を見せ",
+     "direct": null,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "手紙を届け",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "パンを分け",
+     "direct": true,
+     "two": null,
+     "false": false,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "傘を貸し",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    },
+    {
+     "a": "道を教え",
+     "direct": true,
+     "two": false,
+     "false": null,
+     "said": null,
+     "kind": null
+    }
+   ]
+  },
+  "考え直さない": {
+   "新しい先を答えた": 0.0,
+   "古い先を答えた": 1.0,
+   "変わっていない所": 1.0,
+   "取り下げた数": 0
+  },
+  "考え直す": {
+   "新しい先を答えた": 0.6666666666666666,
+   "古い先を答えた": 0.3333333333333333,
+   "変わっていない所": 1.0,
+   "取り下げた数": 16
+  }
+ }
+]

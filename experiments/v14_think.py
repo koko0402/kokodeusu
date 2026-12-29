@@ -71,7 +71,7 @@ def summary(rows):
 def run(seed):
     from brain.core.think import Thinker
     W, r = World(seed), np.random.default_rng(seed)
-    T = Thinker(CONTENT, FUNC, seed=seed)
+    T = Thinker(CONTENT, FUNC, seed=seed, revise_all='--revise-all' in sys.argv)
     scenes = [(a, people(r, a)) for a in W.next for _ in range(3)]
     seen, book = set(scenes), []
     for i in r.permutation(len(scenes)):
@@ -129,6 +129,7 @@ if __name__ == "__main__":
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--out", default="v14_think.json")
     ap.add_argument("--fast", action="store_true", help="比べるものを省く（試し用）")
+    ap.add_argument("--revise-all", action="store_true", help="直した版：1つ外れたら、似た出来事の仮説も取り下げる")
     a = ap.parse_args()
     lo, hi = map(int, a.seeds.split("-"))
     t = time.time()

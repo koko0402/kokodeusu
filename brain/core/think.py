@@ -26,12 +26,13 @@ from .grammar import GrammarSpeaker
 
 class Thinker:
     def __init__(self, content, func, seed=0, n_real=2900, n_hyp=1500, lr_gain=0.2, subst=True, theta=0.65,
-                 votes=5, plastic=True, timing=True, separate=True):
+                 votes=5, plastic=True, timing=True, separate=True,
+                 revise_all=False):
         """n_real: 見聞きしたことの細胞。n_hyp: 自分で考えたこと（仮説）の細胞。
         対照：plastic=False 考えても仮説の結合を変えない／timing=False 発火数はそのまま、時刻の関係だけ崩してSTDP／
         separate=False 考えたことと見たことを区別せず、どちらも証拠として使う。"""
         n_event = n_real + n_hyp
-        self.plastic, self.timing, self.separate = plastic, timing, separate
+        self.plastic, self.timing, self.separate, self.revise_all = plastic, timing, separate, revise_all
         self.rng = np.random.default_rng(seed + 909)
         self.func, self.fset = list(func), set(func)
         self.mem = EventMemory(content, func, seed=seed, n_event=n_event)
@@ -335,6 +336,8 @@ class Thinker:
                 return rec
             rec["取り下げ"] = self.read(old)             # 考え直したら前の仮説と違った → 前の仮説を弱める
             self._forget(old)
+            if self.revise_all:
+                self._revise_similar(start, new)
         # 途中の出来事に似た、見聞きした記憶。start と mid と新しい考えが、この順に燃える
         mid = self.recall(self.cells_of(rec["先"][0]))
         toks = [x for p in new for x in p]
@@ -346,6 +349,24 @@ class Thinker:
         self._replay([start, mid, h] if mid is not None else [start, h], [] if mid is None else [mid])
         rec["仮説"] = new
         return rec
+
+    def _revise_similar(self, start, new):
+        """仮説が1つ外れたら、似た出来事を次々に思い出し、同じ外れ方をしている仮説も取り下げる。"""
+        msg = self.read(start)
+        cue = self.cells_of(msg)
+        for _ in range(12):
+            ev = self.recall(cue)
+            if ev is None:
+                break
+            self._tire(ev, 2.0)
+            old = self.read(ev)
+            h, _ = self.follow_hyp(ev)
+            if h is None or self._match(msg, old) < self.theta:
+                continue
+            of = {f: w for w, f in old}
+            swap = {of[f]: w for w, f in msg if f in of and of[f] != w}
+            if sorted((swap.get(w, w), f) for w, f in self.read(h)) != sorted(new):
+                self._forget(h)
 
     def _forget(self, h):
         """取り下げた仮説の細胞を空ける。"""
