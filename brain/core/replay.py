@@ -27,7 +27,7 @@ STEP_MS = 30
 
 
 class SeqReplay:
-    def __init__(self, vocab: list[str], n_event: int, seed=0, n_seq=8000, p_event=0.06, w_event=2.6):
+    def __init__(self, vocab: list[str], n_event: int, seed=0, n_seq=8000, p_event=0.06, w_event=2.6, func=()):
         rng = self.rng = np.random.default_rng(seed + 101)
         self.names = [START] + [w for w in vocab if w != START]
         self.idx = {w: i for i, w in enumerate(self.names)}
@@ -37,6 +37,7 @@ class SeqReplay:
         self.e2s = (rng.random((n_event, n_seq)) < p_event).astype(np.float32)   # 出来事の細胞1個から届く確率は6%
         self.s2t = np.zeros((n_seq, nv), np.float32)          # 順番の細胞 → 次の語（聞いて強まる）
         self.seq = LIF(n_seq, LIFParams(noise=0.3), rng=rng)
+        self.func = set(func)                                  # つなぎの語（飛ばすときだけ使う）
         self.tok = LIF(nv * CELLS, LIFParams(noise=0.3, a_inc=0.0), rng=rng)
 
     def _seq_fire(self, w, ev):
@@ -57,9 +58,16 @@ class SeqReplay:
             n = self._seq_fire(a, ev)
             self.s2t[n >= 2, self.idx[b]] = np.minimum(self.s2t[n >= 2, self.idx[b]] + 1.0, 1.0)
 
-    def say(self, ev, max_len=30, rec=None):
-        """出来事の細胞の組 ev から、文の始まりの印をきっかけに語を順に言う。"""
-        out, cur = [], START
+    def say(self, ev, max_len=30, rec=None, swap=None, skip=(), inner=True):
+        """出来事の細胞の組 ev から、文の始まりの印をきっかけに語を順に言う。
+
+        頭の中でたどる語（cur）と、口に出す語を分けられる:
+          swap={覚えた語: 言いたい語}  頭の中では覚えた語のまま順にたどり、口ではその場所に別の語を言う
+          skip={語}                  頭の中ではたどるが、その語と直後のつなぎの語は口に出さない
+          inner=False                入れ替えた語を頭の中の語にもする（比べ役。覚えていない並びに入るので崩れやすい）
+        """
+        swap = swap or {}
+        out, cur, said, drop = [], START, [], False
         tired = np.zeros(len(self.names), np.float32)
         for _ in range(max_len):
             n = self._seq_fire(cur, ev)
@@ -78,12 +86,27 @@ class SeqReplay:
                 break
             k = int(np.argmax(c))
             w = self.names[k]
+            prev = cur
             if w == START:
                 break
             out.append(w)
-            tired *= 0.6
+            tired *= 0.85
             tired[k] += 14.0
             cur = w
+            # 口に出す語
+            was, drop = drop, False
+            if was and w in self.func:                      # 飛ばした語についていたつなぎの語も言わない
+                if not inner:
+                    cur = prev
+            elif w in skip:
+                drop = True
+                if not inner:                                # 比べ役：頭の中でも飛ばす（前の語から続きを探し直す）
+                    cur = prev
+            else:
+                v = swap.get(w, w)
+                said.append(v)
+                if not inner and v in self.idx:
+                    cur = v
             if w in ENDS:
                 break
-        return out
+        return said if (swap or skip or not inner) else out
