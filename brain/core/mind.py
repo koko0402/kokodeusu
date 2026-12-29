@@ -45,7 +45,7 @@ def parse(text):
 class Mind:
     def __init__(self, seed=0, spare=150, ask_at=2.0, n_real=4000, n_hyp=1000, **kw):
         # まだ名前のない語の細胞。はじめて聞いた語に、空いている細胞を1組ずつ割り当てる
-        self.t = Thinker([f"＿{i}" for i in range(spare)], FUNC, seed=seed, n_real=n_real, n_hyp=n_hyp, **kw)
+        self.t = Thinker([f"＿{i}" for i in range(spare)], FUNC, seed=seed, n_real=n_real, n_hyp=n_hyp, revise_all=True, **kw)
         self.free, self.ask_at = 0, ask_at
         self.today: list = []
         self.told: set = set()
