@@ -50,6 +50,7 @@ class Projection:
         pi = np.flatnonzero(pre)
         qi = np.flatnonzero(post)
         cols: list[np.ndarray] = []
+        blocks = []                                   # 変わった所だけ上限・下限にそろえる（結果は同じで、速い）
         # 余韻がほぼ消えたニューロンは計算から外す（速くするため）
         if qi.size:
             xs = np.flatnonzero(self.x > 1e-3)
@@ -60,6 +61,7 @@ class Projection:
                     dw *= self.mask[np.ix_(xs, qi)]
                 self.w[np.ix_(xs, qi)] += dw
                 cols.append(qi)
+                blocks.append(np.ix_(xs, qi))
         if pi.size:
             ys = np.flatnonzero(self.y > 1e-3)
             if ys.size:
@@ -69,9 +71,13 @@ class Projection:
                     dw *= self.mask[np.ix_(pi, ys)]
                 self.w[np.ix_(pi, ys)] += dw
                 cols.append(ys)
+                blocks.append(np.ix_(pi, ys))
         self.x[pi] += 1.0
         self.y[qi] += 1.0
-        if cols:
+        if self.col_cap is None:
+            for b in blocks:
+                self.w[b] = np.clip(self.w[b], 0.0, self.w_max)
+        elif cols:
             cc = np.unique(np.concatenate(cols))
             sub = np.clip(self.w[:, cc], 0.0, self.w_max)
             if self.col_cap is not None:

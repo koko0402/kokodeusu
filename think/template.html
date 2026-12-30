@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>考えて話す脳の頭の中</title>
+<meta name="claude:search" content="自作の神経回路が、入力のない時間に何を考え、何を言い、何を質問したかを1手ずつ再生できるページ。出来事のつながりの地図の上を考えが進む。下に比較実験の結果と限界がある。白地に青と朱の図解。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14151c);--ink:light-dark(#15172b,#eeeefa);--sub:light-dark(#5a5d75,#a9acc6);--line:light-dark(#d5d7e6,#34374c);--know:light-dark(#2340d9,#8ea2ff);--think:light-dark(#e2401b,#ff8360);--panel:light-dark(#eef0ff,#1e2030)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+section,header{padding:clamp(20px,3vw,44px) max(5vw,16px)}section>*,header>*{max-width:1160px;margin-inline:auto}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.2;font-weight:900;margin:0 auto 8px;text-wrap:balance}
+h2{font-size:clamp(21px,2.6vw,28px);line-height:1.35;font-weight:900;margin:0 auto 10px}
+p{margin:0 auto 12px}header p{color:var(--sub)}
+#stage{background:var(--panel)}
+#say{min-height:4.2em;display:flex;flex-direction:column;justify-content:center}
+#who{color:var(--sub);font-size:14px}#line{font-size:clamp(21px,3.2vw,34px);font-weight:700;line-height:1.35}
+#line.ask,#line.tell{color:var(--think)}
+svg{display:block;width:100%;height:auto;margin-block:6px}
+text{font-family:inherit;fill:var(--ink);stroke:var(--panel);stroke-width:5px;paint-order:stroke}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:500 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button.main{background:var(--know);border-color:var(--know);color:var(--bg)}button:focus-visible,input:focus-visible{outline:3px solid var(--think);outline-offset:2px}
+input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--know)}#n{color:var(--sub);font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px;margin-top:20px}
+.res h3{font-size:18px;line-height:1.45;margin:0 0 10px}.bar{margin:0 0 9px}.bar span{display:flex;justify-content:space-between;font-size:15px}.bar b{font-weight:900}
+.bar i{display:block;height:12px;background:var(--line);margin-top:3px}.bar i u{display:block;height:100%;background:var(--sub)}.bar.on i u{background:var(--think)}.bar.on b{color:var(--think)}
+.res p{font-size:15px;color:var(--sub)}ul{padding-left:1.2em;margin-block:0}li{margin-bottom:8px;max-width:70ch}
+#log{list-style:none;padding:0}#log li{border-top:1px solid var(--line);padding:8px 0;margin:0;max-width:none;display:grid;grid-template-columns:5em 1fr;gap:12px}#log em{font-style:normal;color:var(--sub)}#log .ask,#log .tell{color:var(--think);font-weight:700}
+</style></head><body>
+<header><h1>入力がない時間に、脳が何を考えているか</h1>
+<p>LLMを使わない自作の神経回路の、ある1日の記録です。朝に出来事を3つ見せたあとは、質問に答える以外、何も入れていません。何を考え、いつ話すかは回路が決めています。</p></header>
+<section id="stage"><div id="say"><div id="who"></div><div id="line"></div></div>
+<svg id="map" role="img" aria-label="出来事のつながりの地図"></svg>
+<div class="ctl"><button class="main" id="play">再生</button><button id="prev">前へ</button><button id="next">次へ</button><input type="range" id="pos" min="0" value="0" aria-label="何手目か"><span id="n"></span></div>
+<p style="font-size:14px;color:var(--sub);margin-top:10px">青い線は見聞きしたつながり、朱の点線は自分で考えてできたつながり。朱の丸がいま考えている出来事です。</p></section>
+<section><h2>20個体で確かめた結果</h2><p id="lead"></p><div class="res" id="res"></div></section>
+<section><h2>言ったこと・聞いたことの一覧</h2><ul id="log"></ul></section>
+<section><h2>まだできないこと</h2><ul id="lim"></ul></section>
+<script>{
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const typ=s=>D.nodes.findIndex(n=>s&&s.endsWith(n.key)&&(n.two?/に/.test(s.replace(n.key,'')):true));
+let k=0,timer=null;
+const pos=i=>{const W=$('map').clientWidth||900,nar=W<640,c=i/4|0,r=i%4;return nar?{x:W*(c+.5)/3,y:34+r*86,W,H:330,nar}:{x:W*(r+.5)/4,y:44+c*112,W,H:320,nar}};
+function edges(upto){const e=new Map();D.base.forEach(([a,b])=>e.set(a+'-'+b,'know'));
+ let q=-1;D.log.slice(0,upto+1).forEach(s=>{if(s['種類']=='聞く')q=typ(s.key);if(s['種類']=='答え'){const b=typ(s['文']);if(q>=0&&b>=0)e.set(q+'-'+b,'know')}
+  if(s['仮説']){const a=typ(s['はじまり']),b=typ(s['仮説']);if(a>=0&&b>=0&&!e.has(a+'-'+b))e.set(a+'-'+b,'think')}});return e}
+function draw(){const s=D.log[k],E=edges(k),p0=pos(0),path=[s['はじまり'],...(s['先']||[])].map(typ).filter(i=>i>=0);let h='';
+ const cur=(a,b,cls)=>{const A=pos(a),B=pos(b),far=Math.abs(a-b)>1,o=far?(A.nar?46:42):0,mx=(A.x+B.x)/2+(A.nar?o:0),my=(A.y+B.y)/2-(A.nar?0:o);
+  return `<path d="M${A.x} ${A.y}Q${mx} ${my} ${B.x} ${B.y}" fill="none" stroke="var(--${cls})" stroke-width="${cls=='know'?3:2.5}" ${cls=='think'?'stroke-dasharray="3 6" stroke-linecap="round"':''} opacity=".75"/>`};
+ E.forEach((c,x)=>{const[a,b]=x.split('-').map(Number);h+=cur(a,b,c)});
+ D.nodes.forEach((n,i)=>{const p=pos(i),on=path.indexOf(i);h+=`<circle cx="${p.x}" cy="${p.y}" r="${on>=0?15:9}" fill="var(--${on>=0?'think':'know'})" stroke="var(--panel)" stroke-width="3"/>`;
+  if(on>=0)h+=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" style="font-size:14px;font-weight:900;fill:var(--bg);stroke:none">${on+1}</text>`;
+  h+=`<text x="${p.x}" y="${p.y+34}" text-anchor="middle" style="font-size:${p.nar?13:15}px;font-weight:${on>=0?700:400}">${esc(n.label)}</text>`});
+ const m=$('map');m.setAttribute('viewBox',`0 0 ${p0.W} ${p0.H}`);m.innerHTML=h;
+ const t=s['種類'],w={'見た':'朝に見た出来事','答え':'近くの人の答え','聞く':'自分から聞いた','話す':'自分から話した','黙る':'黙って考えている'}[t];
+ $('who').textContent=w;const L=$('line');L.className=t=='聞く'?'ask':t=='話す'?'tell':'';
+ L.textContent=s['文']||[s['はじまり'],...(s['先']||[])].join(' → ')+(s['分からない']?' → ？':'');
+ $('n').textContent=`${k+1} / ${D.log.length}`;$('pos').value=k}
+const go=i=>{k=Math.max(0,Math.min(D.log.length-1,i));draw()};
+const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='再生'};
+$('pos').max=D.log.length-1;$('pos').oninput=e=>{stop();go(+e.target.value)};$('prev').onclick=()=>{stop();go(k-1)};$('next').onclick=()=>{stop();go(k+1)};
+$('play').onclick=()=>{if(timer)return stop();if(k==D.log.length-1)k=-1;$('play').textContent='止める';go(k+1);timer=setInterval(()=>k<D.log.length-1?go(k+1):stop(),2200)};
+$('lead').textContent=D.lead;
+$('res').innerHTML=D.res.map(r=>`<div><h3>${esc(r.t)}</h3>${r.b.map(([l,v,on])=>`<div class="bar${on?' on':''}"><span>${esc(l)}<b>${v}%</b></span><i><u style="width:${v}%"></u></i></div>`).join('')}<p>${esc(r.p)}</p></div>`).join('');
+$('log').innerHTML=D.log.filter(s=>s['文']).map(s=>`<li><em>${esc(s['種類'])}</em><span class="${s['種類']=='聞く'?'ask':s['種類']=='話す'?'tell':''}">${esc(s['文'])}</span></li>`).join('');
+$('lim').innerHTML=D.lim.map(x=>`<li>${esc(x)}</li>`).join('');
+go(D.start||0);const ro=new ResizeObserver(draw);ro.observe($('map'));
+}</script></body></html>
