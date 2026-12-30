@@ -44,6 +44,7 @@ class LIF:
         self.a2 = np.zeros(n, dtype=np.float32)   # 数十秒かけて抜ける「飽き」
         self.ref = np.zeros(n, dtype=np.float32)
         self.spikes = np.zeros(n, dtype=bool)
+        self.a2_scale: np.ndarray | None = None   # ニューロンごとの飽きのたまりやすさ（None なら全部 1）
         self._ds = np.float32(np.exp(-dt / self.p.tau_s))
         self._da = np.float32(np.exp(-dt / self.p.tau_a))
         self._da2 = np.float32(np.exp(-dt / self.p.tau_a2))
@@ -72,9 +73,13 @@ class LIF:
         self.a *= self._da
         if p.a_inc:
             self.a[s] += p.a_inc
-        if p.a2_inc:
+        if self.a2_scale is not None or p.a2_inc:
             self.a2 *= self._da2
-            self.a2[s] += p.a2_inc
+            if self.a2_scale is not None:
+                # ニューロンごとに飽きのたまり方を変える（欲求があるものには飽きにくい）
+                self.a2[s] += p.a2_inc * self.a2_scale[s]
+            else:
+                self.a2[s] += p.a2_inc
         self.i *= self._ds
         self.spikes = s
         return s

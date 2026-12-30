@@ -45,8 +45,14 @@ class DriveConfig:
     # 舞台の中は強い抑制（平均約70mV）がかかっていて、外から mV を足してもほぼ効かない
     # （12〜30mV を足しても話題は変わらなかった）。そこで「増幅率」を変える。
     intero_gain: float = 1.0    # 状態が 1 のとき、その言葉と連想先の舞台の利得を最大 (1+この値) 倍
-    intero_mv: float = 0.0      # 皮質の言葉の集団を直接押す強さ [mV]（効果が小さかったので既定は 0）
+    # 皮質の言葉の集団を直接押す強さ [mV]。この脳の皮質は、舞台からの放送と全体の抑制で
+    # 100mV 前後の電流がつねに出入りしている。12〜25mV では埋もれて効かず、
+    # 100mV 前後で初めて考えの中身が変わった（実験E2の予備調整）。
+    intero_mv: float = 100.0
     salience_gain: float = 1.0  # 気になる印が 1 のとき、その概念の舞台の利得を (1+この値) 倍
+    # 欲求や気になる印がある概念は、飽き（ゆっくりした疲れ）がたまりにくくなる。
+    # 1/(1 + この値×強さ) 倍。0 で使わない（仮説 H8b：興味のあることには飽きにくい）
+    anti_habituation: float = 0.0
     tau_salience_s: float = 120.0   # 印は何もしなくても2分ほどで薄れる
     resolve_thr: float = 0.5    # 驚きがこれより下がったら解決とみなして印を外していく
     surprise_thr: float = 0.7   # これより大きい驚きに印をつける
@@ -127,6 +133,9 @@ class Drives:
                     cb[th.of_c == th.index[BODY_WORDS[state]]] += c.intero_mv * lv
         gain += c.salience_gain * self.salience
         th.g_gain = gain if (gain != 1.0).any() else None
+        if c.anti_habituation > 0:
+            want = gain - 1.0
+            th.G.a2_scale = (1.0 / (1.0 + c.anti_habituation * want))[th.of_g].astype(np.float32) if want.any() else None
         th.c_bias = cb if cb.any() else None
 
     def update(self, g_counts: np.ndarray, dt_ms: float) -> None:
