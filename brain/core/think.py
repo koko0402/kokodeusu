@@ -27,10 +27,14 @@ from .grammar import GrammarSpeaker
 class Thinker:
     def __init__(self, content, func, seed=0, n_real=2900, n_hyp=1500, lr_gain=0.2, subst=True, theta=0.65,
                  votes=5, plastic=True, timing=True, separate=True,
-                 revise_all=False):
+                 revise_all=False, prune=0.0, drive="気になる"):
         """n_real: 見聞きしたことの細胞。n_hyp: 自分で考えたこと（仮説）の細胞。
         対照：plastic=False 考えても仮説の結合を変えない／timing=False 発火数はそのまま、時刻の関係だけ崩してSTDP／
         separate=False 考えたことと見たことを区別せず、どちらも証拠として使う。"""
+        # prune>0：外れた予想の結合をその場で弱める。drive：話題の選び方（気になる／進み／でたらめ）
+        self.prune, self.drive, self.prune_random = prune, drive, False
+        self.worth_random = False
+        self._used_links: list = []
         n_event = n_real + n_hyp
         self.plastic, self.timing, self.separate, self.revise_all = plastic, timing, separate, revise_all
         self.rng = np.random.default_rng(seed + 909)
@@ -52,6 +56,7 @@ class Thinker:
         self.ended = np.zeros(self.mem.np_, np.float32)      # 「そのあとは何もない」と教わった語。もう聞かない
         self.bored = np.zeros(ne, np.float32)          # 飽き：考えたばかりの話題は浮かびにくい
         self.lr_gain, self.subst, self.theta, self.votes = lr_gain, subst, theta, votes
+        self.worth = np.full(self.mem.np_, 0.5, np.float32)  # その語について考えると、どれくらい新しいことが分かるか
         self.prev_ev = None
         self.roles: list[str] = []
         self.last_role: dict[str, dict[str, float]] = {}     # 話し方 → いつも最後に来る役（まし／そう／たら）
@@ -154,7 +159,10 @@ class Thinker:
             x = np.argpartition(-s, k)[:k]
         return np.sort(x)
 
-    def recall(self, cue):
+    def _recall_in(self, cue, pool):
+        return self.recall(cue, pool) if (self.used & pool).any() else None
+
+    def recall(self, cue, pool=None):
         """手がかりの細胞（bool）から、出来事の細胞の組を1つ思い出す。"""
         m = self.mem
         m.pair.reset()
@@ -170,7 +178,7 @@ class Thinker:
         # 受け取る結合の合計で割り引く：薄れた古い記憶も、手がかりによく合えば、合わない新しい記憶に勝てる
         if self._tot is None:
             self._tot = (m.p2e.w.sum(0) + 1e-3) ** 0.5
-        return self._settle(de / self._tot) if de.max() > 0 else None
+        return self._settle(de / self._tot, pool=pool) if de.max() > 0 else None
 
     def follow(self, ev, back=False):
         d = self.nxt[:, ev].sum(1) if back else self.nxt[ev].sum(0)
@@ -237,6 +245,7 @@ class Thinker:
                 continue
             old = self.read(ev)
             hit = cue & self.cells_of(old)
+            self._used_links.append((ev, nx))
             match = float((self.gain[hit] ** 3).sum() / ((self.gain[cue] ** 3).sum() + 1e-9))
             of = {f: w for w, f in old}
             swap = {of[f]: w for w, f in msg if f in of and of[f] != w} if self.subst else {}
@@ -301,7 +310,7 @@ class Thinker:
     def ponder(self, depth=3):
         """入力なしで1つ考える。話題は気になり具合とゆらぎで決まる。わけを1つさかのぼり、そこから先へ、分からなくなるまで進む。"""
         self.tired[:] = 0
-        topic = self._settle(0.6 * self.fresh + 0.4 * self.rng.random(self.mem.ne) - self.bored, 0.1, self.real)
+        topic = self._settle(self._topic_drive() + 0.4 * self.rng.random(self.mem.ne) - self.bored, 0.1, self.real)
         self.bored *= 0.97
         self.bored[topic] += 0.5
         self.fresh[topic] *= 0.3
@@ -316,6 +325,32 @@ class Thinker:
             start = back
         cur = self.read(start)
         rec["はじまり"] = cur
+        if self.drive == "進み":
+            before = self.two_ahead(cur)
+            self._ponder_from(rec, start, cur, depth)
+            self._learn_worth(msg, cur, 1.0 if before is None and rec["仮説"] is not None else 0.0)
+            return rec
+        return self._ponder_from(rec, start, cur, depth)
+
+    def _topic_drive(self):
+        """どの出来事が浮かびやすいか。「進み」では、考えて新しいことが分かった語を含む出来事ほど浮かびやすい。"""
+        if self.drive == "気になる":
+            return 0.6 * self.fresh
+        if self.drive == "でたらめ":
+            return 0.0
+        w, g = self.mem.p2e.w, self.gain ** 3
+        return 0.6 * ((g * self.worth) @ w) / (g @ w + 1e-6)
+
+    def _learn_worth(self, topic, start, progress):
+        """考えた結果の「進み」と予想の差（ドーパミンにあたる）で、その語について考える価値を変える。"""
+        if self.worth_random:                           # 対照：進みの量は同じで、話題とは無関係に届く
+            self._prog = getattr(self, "_prog", []) + [progress]
+            progress = self._prog[int(self.rng.integers(len(self._prog)))]
+        c = self.cells_of(topic) | self.cells_of(start)
+        self.worth[c] += 0.3 * (progress - float(self.worth[c].mean()))
+        np.clip(self.worth, 0, 1, self.worth)
+
+    def _ponder_from(self, rec, start, cur, depth):
         for _ in range(depth):
             r = self.foresee(cur)
             if r["msg"] is not None and r["sure"] < 0.6:      # 答えが割れたら、すぐ「知らない」とせず、もう少し考える
@@ -419,11 +454,40 @@ class Thinker:
 
     def notice(self, before, now):
         """見聞きした「次」が思っていた先と違ったら驚く。驚いた出来事は気になり、聞きたくなる。"""
+        self._used_links = []
         r = self.foresee(before)
         if r["msg"] is not None and sorted(r["msg"]) != sorted(now):
             self._wonder(before, 2.0)
+            if self.prune:
+                self._prune(r["msg"])
             return True
         return False
+
+    def _prune(self, wrong):
+        """外れた予想の刈り込み（Kim ほか 2014 を参考に自作）：いま半端に燃えて外れた「出来事→次」の結合だけを弱める。
+        外れた先と同じ中身の仮説も、いま思い浮かんだので同じだけ弱まる。似た出来事を探しなおす手順は使わない。"""
+        keep = 1 - self.prune
+        links = list({(a.tobytes(), b.tobytes()): (a, b) for a, b in self._used_links}.values())
+        cue = self.cells_of(wrong)
+        self.tired[:] = 0
+        hyps = {}
+        for _ in range(12):
+            h = self._recall_in(cue, ~self.real)
+            if h is None or not self.used[h].all():
+                break
+            self._tire(h, 2.0)
+            if self._match(wrong, self.read(h)) >= self.theta:
+                hyps[h.tobytes()] = h
+        hyps = list(hyps.values())
+        if self.prune_random:                           # 対照：同じ数だけ、関係のない結合を弱める
+            some = lambda pool: self._settle(self.rng.random(self.mem.ne), 0.3, pool)
+            links = [(a, b) for a in (some(self.real) for _ in links) if (b := self.follow(a)) is not None]
+            hyps = [some(~self.real) for _ in hyps]
+        for a, b in links:
+            self.nxt[np.ix_(a, b)] *= keep
+        for h in hyps:
+            self.hyp[:, h] *= keep
+        self.pruned = getattr(self, "pruned", 0) + len(links) + len(hyps)
 
     def curious(self, threshold=2.0):
         """いちばん気になっている「知らないこと」。聞きたい気持ちがしきい値を超えていれば返す。"""
