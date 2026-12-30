@@ -88,6 +88,17 @@ class Thinker:
         self.loop = True        # G → C の放送
         self.workspace = True   # 舞台そのもの
         self.noise_scale = 1.0
+        # 欲求・身体の状態（brain/core/drives.py）から外づけで足される入力。None なら何もしない
+        self.c_bias: np.ndarray | None = None   # 皮質のニューロンごと [mV]（内受容：身体の状態）
+        self.g_bias: np.ndarray | None = None   # 舞台のニューロンごと [mV]（気になる・目標）
+        # 舞台の概念ごとの「利得」（神経修飾物質による入力の増幅, 1 で何もしない）。
+        # 舞台の中は強い抑制（平均約70mV）がかかっているので、足し算の入力はほとんど効かない。
+        # ドーパミンやノルアドレナリンは入力を足すより「増幅率」を変える、という説に合わせる。
+        self.g_gain: np.ndarray | None = None   # 概念ごと
+        # 起きて考えている間の学習（「考えて気づく」）。0 なら学習しない。
+        # 1 以上の値のとき、舞台で燃えている概念の皮質細胞だけが、経験時の awake_lr 倍の速さで学ぶ。
+        self.awake_lr = 0.0
+        self.g_tr = np.zeros(self.m, dtype=np.float32)  # 概念ごとの舞台の最近の活動（約20ms）
 
     # ---- 1ミリ秒 -----------------------------------------------------------
     def step(self, ext_c: np.ndarray | float = 0.0, learn: bool = False) -> tuple[np.ndarray, np.ndarray]:
@@ -99,6 +110,8 @@ class Thinker:
         cnt_g = np.bincount(self.of_g[sg], weights=self.res_g[sg], minlength=self.m).astype(np.float32)
         self.res_g[sg] -= c.u_std * self.res_g[sg]
         self.res_g += (1.0 - self.res_g) / c.tau_rec
+        self.g_tr *= np.float32(0.95)
+        self.g_tr += cnt_g
 
         cur_c = c.w_self_c * cnt_c[self.of_c]
         if not learn:
@@ -111,18 +124,37 @@ class Thinker:
             cur_c = cur_c + c.w_gc * cnt_g[self.of_c]
         self.C.receive(cur_c)
         if self.workspace:
-            self.G.receive(c.w_self_g * cnt_g[self.of_g] + c.w_cg * cnt_c[self.of_g])
+            cur_g = c.w_self_g * cnt_g[self.of_g] + c.w_cg * cnt_c[self.of_g]
+            if self.g_gain is not None:
+                cur_g = cur_g * self.g_gain[self.of_g]
+            self.G.receive(cur_g)
 
         self.inh_c = self.inh_c * self._di + c.g_inh_c * sc.sum()
         self.inh_g = self.inh_g * self._di + c.g_inh_g * sg.sum()
+        if self.c_bias is not None:
+            ext_c = ext_c + self.c_bias
         new_c = self.C.step(ext_c, self.inh_c, self.noise_scale)
         if self.workspace:
-            new_g = self.G.step(0.0, self.inh_g, self.noise_scale)
+            new_g = self.G.step(0.0 if self.g_bias is None else self.g_bias, self.inh_g, self.noise_scale)
         else:
             new_g = np.zeros(self.ng, dtype=bool)
         if learn:
             self.assoc.learn(new_c, new_c)
+        elif self.awake_lr > 0 and self.workspace:
+            self._awake_learn(new_c)
         return new_c, new_g
+
+    def _awake_learn(self, new_c: np.ndarray) -> None:
+        """舞台で燃えている（意識にのぼっている）概念どうしだけを、皮質でゆっくり結ぶ。
+
+        仮説 H1 の「放送されたものだけが記憶や学習に使われる」をそのまま学習則にしたもの。
+        燃えていない概念の細胞は、たまたま発火しても学習しない。
+        """
+        gate = new_c & (self.g_tr[self.of_c] > 6.0)   # 1概念10細胞で約30Hz以上燃えている
+        lr = self.assoc.lr
+        self.assoc.lr = lr * self.awake_lr
+        self.assoc.learn(gate, gate)
+        self.assoc.lr = lr
 
     def reset_activity(self) -> None:
         self.C.reset()

@@ -80,6 +80,8 @@ class MemoryBrain(Thinker):
         cnt_g = np.bincount(self.of_g[sg], weights=self.res_g[sg], minlength=self.m).astype(np.float32)
         self.res_g[sg] -= c.u_std * self.res_g[sg]
         self.res_g += (1.0 - self.res_g) / c.tau_rec
+        self.g_tr *= np.float32(0.95)
+        self.g_tr += cnt_g
         cnt_h = np.bincount(self.of_h[sh], weights=self.res_h[sh], minlength=self.m).astype(np.float32)
         self.res_h[sh] -= h.u_std * self.res_h[sh]
         self.res_h += (1.0 - self.res_h) / h.tau_rec
@@ -104,6 +106,8 @@ class MemoryBrain(Thinker):
             if self.hippo and h.w_hg > 0:
                 # 海馬も舞台に候補を出す処理系の1つ（グローバル・ワークスペース説）
                 cur_g = cur_g + h.w_hg * cnt_h[self.of_g]
+            if self.g_gain is not None:
+                cur_g = cur_g * self.g_gain[self.of_g]
             self.G.receive(cur_g)
         if self.hippo:
             cur_h = h.w_self * cnt_h[self.of_h] + h.w_ch * cnt_c[self.of_h]
@@ -114,8 +118,11 @@ class MemoryBrain(Thinker):
         self.inh_c = self.inh_c * self._di + c.g_inh_c * sc.sum()
         self.inh_g = self.inh_g * self._di + c.g_inh_g * sg.sum()
         self.inh_h = self.inh_h * self._di + h.g_inh * sh.sum()
+        if self.c_bias is not None:
+            ext_c = ext_c + self.c_bias
         new_c = self.C.step(ext_c, self.inh_c, self.noise_scale)
-        new_g = self.G.step(0.0, self.inh_g, self.noise_scale) if self.workspace else np.zeros(self.ng, bool)
+        new_g = (self.G.step(0.0 if self.g_bias is None else self.g_bias, self.inh_g, self.noise_scale)
+                 if self.workspace else np.zeros(self.ng, bool))
         new_h = self.H.step(0.0, self.inh_h, self.noise_scale) if self.hippo else np.zeros(self.nh, bool)
         if mode == "encode":
             self.assoc.learn(new_c, new_c)
@@ -128,6 +135,8 @@ class MemoryBrain(Thinker):
             self.assoc.learn(g, g)
         elif mode in ("sleep", "rehearse"):
             self.assoc.learn(new_c, new_c)   # 眠っている間の再生で皮質が育つ
+        elif mode == "wake" and self.awake_lr > 0 and self.workspace:
+            self._awake_learn(new_c)
         return new_c, new_g
 
     def experience(self, episode: list[str]) -> None:
