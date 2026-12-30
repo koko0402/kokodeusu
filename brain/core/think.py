@@ -326,20 +326,19 @@ class Thinker:
         cur = self.read(start)
         rec["はじまり"] = cur
         if self.drive == "進み":
-            before = self.two_ahead(cur)
             self._ponder_from(rec, start, cur, depth)
-            self._learn_worth(msg, cur, 1.0 if before is None and rec["仮説"] is not None else 0.0)
+            self._learn_worth(msg, cur, 1.0 if rec["仮説"] is not None else 0.0)
             return rec
         return self._ponder_from(rec, start, cur, depth)
 
     def _topic_drive(self):
-        """どの出来事が浮かびやすいか。「進み」では、考えて新しいことが分かった語を含む出来事ほど浮かびやすい。"""
+        """どの出来事が浮かびやすいか。「進み」では、考えて新しい仮説ができた語を含む出来事ほど浮かびやすい。"""
         if self.drive == "気になる":
             return 0.6 * self.fresh
         if self.drive == "でたらめ":
             return 0.0
         w, g = self.mem.p2e.w, self.gain ** 3
-        return 0.6 * ((g * self.worth) @ w) / (g @ w + 1e-6)
+        return 3.0 * ((g * self.worth) @ w) / (g @ w + 1e-6)
 
     def _learn_worth(self, topic, start, progress):
         """考えた結果の「進み」と予想の差（ドーパミンにあたる）で、その語について考える価値を変える。"""
