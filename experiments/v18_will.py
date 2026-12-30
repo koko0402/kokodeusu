@@ -37,7 +37,7 @@ def state(idea, gap, cue, p):
     return [FEAT[0 if idea else 1], FEAT[2 if gap else 3], FEAT[4 + cue], FEAT[7 + p]]
 
 
-def one(seed, cond, yoke=None):
+def one(seed, cond, yoke=None, brain=False):
     from brain.core.will import Will
     P, r = Partners(seed), np.random.default_rng(seed)
     W = Will(FEAT, seed, **({"bore": 0.0} if cond == "退屈なし" else {}))
@@ -55,7 +55,7 @@ def one(seed, cond, yoke=None):
         if cond != "決まりどおり":
             W.feel(rew if yoke is None else yoke[t], int(r.integers(200, 1000)))
         got[t] = rew, best, cue == P.bad[p] and (idea or gap), cue == P.bad[p] and said is not None, p
-    return got
+    return W if brain else got
 
 
 def score(g):

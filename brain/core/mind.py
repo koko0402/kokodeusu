@@ -43,14 +43,15 @@ def parse(text):
 
 
 class Mind:
-    def __init__(self, seed=0, spare=150, ask_at=2.0, n_real=4000, n_hyp=1000, **kw):
+    def __init__(self, seed=0, spare=150, ask_at=2.0, n_real=4000, n_hyp=1000, will=None, **kw):
         # まだ名前のない語の細胞。はじめて聞いた語に、空いている細胞を1組ずつ割り当てる
-        self.t = Thinker([f"＿{i}" for i in range(spare)], FUNC, seed=seed, n_real=n_real, n_hyp=n_hyp, revise_all=True, **kw)
+        self.t = Thinker([f"＿{i}" for i in range(spare)], FUNC, seed=seed, n_real=n_real, n_hyp=n_hyp, **{"prune": 0.5, **kw})
         self.free, self.ask_at = 0, ask_at
         self.today: list = []
         self.told: set = set()
         self.waiting = None
         self.want: list = []
+        self.will = will                      # あれば、聞く・話す・黙るを Will（反応から覚える回路）が決める
 
     def _words(self, msg):
         m = self.t.mem
@@ -84,7 +85,19 @@ class Mind:
         self._words(msg)
         return self.t.foresee(msg, back)
 
-    def live(self):
+    def _by_will(self, q, scene, th):
+        """予想があるか・知らないことがあるか・まわりの様子（scene）から、何をするかを Will が選ぶ。"""
+        a = self.will.choose(["予想がある" if self.want else "予想がない", "知らないことがある" if q is not None else "知らないことがない", *scene])
+        if a == "聞く" and q is not None:
+            self.t.asked(q)
+            self.waiting = q
+            return a, "".join(self.t.say(q, "聞く")), th
+        if a == "話す" and self.want:
+            self.said = self.want.pop(0)
+            return a, "".join(self.t.say(self.said, "予想")), th
+        return "黙る", "", th                 # 言うことがないのに口を開こうとしたときも、何も出ない
+
+    def live(self, scene=()):
         """入力なしで1つ考える。(したこと, 言った文, 頭の中)"""
         th = self.t.ponder()
         # 今日の出来事から2つ以上先を思いついたら、言いたいことになる。1度に1つずつ、すぐ言えなければあとで言う
@@ -95,12 +108,15 @@ class Mind:
                     self.told.add(k)
                     self.want.append(new)
         q = self.t.curious(self.ask_at)
+        if self.will is not None:
+            return self._by_will(q, scene, th)
         if q is not None and self.waiting is None:
             self.t.asked(q)
             self.waiting = q
             return "聞く", "".join(self.t.say(q, "聞く")), th
         if self.want:
-            return "話す", "".join(self.t.say(self.want.pop(0), "予想")), th
+            self.said = self.want.pop(0)
+            return "話す", "".join(self.t.say(self.said, "予想")), th
         return "黙る", "", th
 
     def sleep(self):
