@@ -103,6 +103,8 @@ class Drives:
         self.gave_up: list = []
         self.intent: dict = {}       # 話す意図（H16）
         self.spoken = None           # 言った言葉への飽き（H17）
+        self.habit = None            # 考えた話題への、日をまたぐ慣れ（H23）
+        self.habit_k = 0.0
         self.apply()
 
     # ---- 予想と驚き --------------------------------------------------------
@@ -180,6 +182,8 @@ class Drives:
         gain += c.salience_gain * sal
         if c.salience_mv and sal.any():
             cb += c.salience_mv * sal[th.of_c]
+        if self.habit is not None and self.habit_k > 0:
+            gain = gain / (1.0 + self.habit_k * self.habit)
         if self.spoken is not None:   # 言ったことには飽きる（H17、agent.py が設定する）
             gain = gain * (1.0 - self.spoken)
         for word, mv in self.intent.items():   # 話す意図（H16、agent.py が設定する）

@@ -349,7 +349,7 @@ def e11(summary):
 
 def e14(summary):
     conds = [("_trace", "そのまま"), ("_down", "H18（合計を戻す）"), ("_down_inter", "H18＋交互の再生（H22）"),
-             ("_down_slr0.5", "H18＋眠る学習0.5倍"), ("_down_slr0.3", "H18＋眠る学習0.3倍"), ("_nolearn", "何も学ばない")]
+             ("_down_habit30", "H18＋日をまたぐ慣れ（H23）"), ("_down_slr0.5", "H18＋眠る学習0.5倍"), ("_down_slr0.3", "H18＋眠る学習0.3倍"), ("_nolearn", "何も学ばない")]
     data = {}
     for tag, name in conds:
         runs = load("e14_days_seed{s}" + tag + ".json")

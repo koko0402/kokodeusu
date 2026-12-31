@@ -47,6 +47,7 @@ def main() -> None:
     ap.add_argument("--sleep-lr", type=float, default=1.0, help="仮説 H21：眠っている間の皮質の学習の速さの倍率")
     ap.add_argument("--interleave", action="store_true",
                     help="仮説 H22：眠っている間、今日の出来事の再生と、皮質が昔の連想を再生する時間を交互にする")
+    ap.add_argument("--habit-k", type=float, default=0.0, help="仮説 H23：考えた話題への、日をまたぐ慣れの強さ")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     t_start = time.perf_counter()
@@ -74,7 +75,7 @@ def main() -> None:
     br.novelty[:] = 0
     print(f"これまでの人生を学習: {time.perf_counter() - t_start:.0f}秒", flush=True)
     ag = Agent(br, dcfg=DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=0.5, need_priority=6.0),
-               cortex_once=1.0)
+               cortex_once=1.0, habit_k=a.habit_k)
     w_total0 = float(br.assoc.w.sum())
     if a.no_learn:
         br.assoc.learning = False

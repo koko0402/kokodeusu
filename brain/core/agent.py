@@ -52,6 +52,11 @@ class Agent:
     # 話す理由の言葉（さみしい）は下げない。0 で使わない。
     spoken_drop: float = 0.0
     spoken_tau_ms: float = 30000.0
+    # 仮説 H23（考えた話題への、日をまたぐ慣れ）：舞台で燃えた割合を、起きている時間で
+    # habit_tau_ms の移動平均として概念ごとに覚えておき、舞台の利得を 1/(1 + habit_k × 慣れ) にする。
+    # 眠っても消えないので、前の日にずっと考えていた話題は、次の日には燃えにくい。0 で使わない。
+    habit_k: float = 0.0
+    habit_tau_ms: float = 120000.0
     speak_gap_ms: int = 8000
     max_words: int = 4
     log: list[Say] = field(default_factory=list)
@@ -103,6 +108,13 @@ class Agent:
                 if sg.any():
                     cnt += np.bincount(th.of_g[sg], minlength=th.m)
             dr.update(cnt, win)
+            if self.habit_k > 0 and cnt.sum() > 0:
+                if dr.habit is None:
+                    dr.habit = np.zeros(th.m, dtype=np.float32)
+                    dr.habit_k = self.habit_k
+                dr.habit += (cnt / cnt.sum() - dr.habit) * np.float32(win / self.habit_tau_ms)
+                if (t0 + win) % 1000 == 0:
+                    dr.apply()
             if self.spoken_drop > 0 and dr.spoken is not None:
                 dr.spoken *= np.float32(np.exp(-win / self.spoken_tau_ms))
                 if (t0 + win) % 1000 == 0:
