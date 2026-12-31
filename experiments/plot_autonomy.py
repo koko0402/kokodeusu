@@ -347,9 +347,33 @@ def e11(summary):
                                   ("ignited_fraction", "cortex_max_hz", "unique_concepts", "follow", "null", "repeat")}
 
 
+def e14(summary):
+    conds = [("_trace", "そのまま"), ("_down", "H18（合計を戻す）"), ("_down_inter", "H18＋交互の再生（H22）"),
+             ("_down_slr0.5", "H18＋眠る学習0.5倍"), ("_down_slr0.3", "H18＋眠る学習0.3倍"), ("_nolearn", "何も学ばない")]
+    data = {}
+    for tag, name in conds:
+        runs = load("e14_days_seed{s}" + tag + ".json")
+        if runs:
+            data[name] = [r["days"] for r in runs]
+    if "そのまま" not in data:
+        return
+    names = list(data)
+    rec = [[float(np.mean(d[-1]["recall_by_day"])) for d in data[n]] for n in names]
+    div12 = [[float(np.mean([x["unique_on"] for x in d[:2]])) / 144 for d in data[n]] for n in names]
+    div45 = [[float(np.mean([x["unique_on"] for x in d[3:]])) / 144 for d in data[n]] for n in names]
+    cv = P.Canvas(1700, 560, "E14 5日間暮らすと：覚えることと、考えが広いことの釣り合い（3個体）")
+    P.bars(cv, (20, 110, 1680, 540), names, {"5日目の翌朝に各日の出来事を思い出せた割合": rec,
+                                              "40秒で舞台に出た概念の割合（1〜2日目）": div12,
+                                              "同じく4〜5日目": div45},
+           ymax=1.0, subtitle="概念の割合は全144概念に対して。学習を弱めるほど考えは広いままだが、思い出せなくなる")
+    cv.save(R / "fig_e14_days.png")
+    summary["E14"] = {n: {"recall_day5": r, "unique_day12": [v * 144 for v in a], "unique_day45": [v * 144 for v in b]}
+                      for n, r, a, b in zip(names, rec, div12, div45)}
+
+
 def main():
     summary = {}
-    for f in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11):
+    for f in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e14):
         f(summary)
     (R / "autonomy_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])

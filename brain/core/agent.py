@@ -192,6 +192,18 @@ class Agent:
         self.dr.apply()
 
     # ---- 眠る -------------------------------------------------------------------
+    def fade_salience(self, ms: int) -> None:
+        """仮説 H19：眠っている間も時間は過ぎるので、気になる印もその分だけ薄れる。
+        薄れきった組（印 0.1 未満）は、順番待ちからも外す。"""
+        dr = self.dr
+        dr.salience *= np.float32(np.exp(-ms / (dr.cfg.tau_salience_s * 1000.0)))
+        alive = lambda p: min(dr.salience[self.brain.index[w]] for w in p[:2]) >= 0.1
+        dr.queue = [p for p in dr.queue if alive(p)]
+        dr.pairs = [p for p in dr.pairs if alive(p)]
+        if dr.focus is not None and not alive(dr.focus):
+            dr.focus = None
+        dr.apply()
+
     def sleep(self, ms: int) -> np.ndarray:
         th = self.brain
         cb, gg = th.c_bias, th.g_gain

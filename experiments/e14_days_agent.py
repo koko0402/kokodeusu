@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import pickle
 import time
 
 import numpy as np
@@ -35,19 +36,36 @@ def main() -> None:
     ap.add_argument("--hippo-keep", type=float, default=0.5)
     ap.add_argument("--downscale", action="store_true",
                     help="仮説 H18：眠ったあと、皮質の結合の合計を、暮らし始める前の合計に戻す（睡眠中のシナプスの縮小）")
+    ap.add_argument("--fade", type=float, default=0.0,
+                    help="仮説 H19：一晩で気になる印が薄れる時間 [秒]（0 で薄れない）")
+    ap.add_argument("--wake-hippo-off", action="store_true",
+                    help="切り分け用：ひとりで考えている間だけ、海馬から皮質・舞台への出力を止める")
+    ap.add_argument("--reverse", action="store_true", help="切り分け用：5日分の出来事を逆の順で暮らす")
+    ap.add_argument("--reset-a2", action="store_true",
+                    help="仮説 H20：眠ると、考えの舞台の「飽き」（ゆっくりした後過分極）が抜ける")
+    ap.add_argument("--no-learn", action="store_true", help="切り分け用：暮らしている間、皮質も海馬も何も学ばない")
+    ap.add_argument("--sleep-lr", type=float, default=1.0, help="仮説 H21：眠っている間の皮質の学習の速さの倍率")
+    ap.add_argument("--interleave", action="store_true",
+                    help="仮説 H22：眠っている間、今日の出来事の再生と、皮質が昔の連想を再生する時間を交互にする")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     t_start = time.perf_counter()
     base = C.load_episodes(C.ROOT / "data" / "experiences_plus.txt")
     days = load_days(C.ROOT / "data" / "days.txt")
+    order = list(range(len(days)))[::-1] if a.reverse else list(range(len(days)))
     concepts = sorted({w for e in base for w in e} | {w for d in days for e in d for w in e})
-    br = MemoryBrain(concepts, ThinkerConfig(seed=a.seed, w_cg=1.5), HippoConfig(gate_sleep=True))
-    rng = np.random.default_rng(a.seed)
-    br.hippo = False
-    for _ in range(3):   # これまでの人生（経験ファイル＋さみしい・知りたい出来事）を3周
-        for i in rng.permutation(len(base)):
-            br.experience(base[i])
-    br.hippo = True
+    cache = C.ROOT / "results" / f"e14_base_seed{a.seed}.pkl"
+    if cache.exists():
+        br = pickle.loads(cache.read_bytes())
+    else:
+        br = MemoryBrain(concepts, ThinkerConfig(seed=a.seed, w_cg=1.5), HippoConfig(gate_sleep=True))
+        rng = np.random.default_rng(a.seed)
+        br.hippo = False
+        for _ in range(3):   # これまでの人生（経験ファイル＋さみしい・知りたい出来事）を3周
+            for i in rng.permutation(len(base)):
+                br.experience(base[i])
+        br.hippo = True
+        cache.write_bytes(pickle.dumps(br))
     br.assoc.lr = br.cfg.lr * P.CORTEX_SLOW   # days.py と同じく、起きて聞いたときの皮質の学習はゆっくり
     br.seen = np.zeros(br.m, dtype=np.float32)
     for e in base:
@@ -58,11 +76,14 @@ def main() -> None:
     ag = Agent(br, dcfg=DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=0.5, need_priority=6.0),
                cortex_once=1.0)
     w_total0 = float(br.assoc.w.sum())
+    if a.no_learn:
+        br.assoc.learning = False
+        br.hproj.learning = False
     co, _ = C.context(br)
     lone = br.index["さみしい"]
     base_words = {w for e in base for w in e}
     seen, log = [], []
-    for d, eps in enumerate(days, start=1):
+    for d, eps in enumerate([days[i] for i in order], start=1):
         found = []
         for ep in eps:
             found += ag.hear(ep)
@@ -72,7 +93,10 @@ def main() -> None:
 
         def body(t, b):
             b["さみしさ"] = min(1.0, t / al)
+        if a.wake_hippo_off:
+            br.hippo = False
         ag.live(al, body)
+        br.hippo = True
         says = ag.log[n0:]
         tr = ag.trace[tr0:]
         on_sets = [x["on"] for x in tr]
@@ -84,8 +108,26 @@ def main() -> None:
                   for s in lonely]
         ag.hear(["友達", "話す", "嬉しい"], from_person=True)   # 夕方に話しかけてもらう（さみしさ → 0）
         ag.live(3000)
-        ag.sleep(int(a.sleep_s * 1000))
+        lr = br.assoc.lr
+        br.assoc.lr = lr * a.sleep_lr
+        if a.interleave:
+            cb, gg = br.c_bias, br.g_gain
+            br.c_bias = br.g_gain = None
+            br.sleep(int(a.sleep_s * 1000), interleave=True)
+            br.c_bias, br.g_gain = cb, gg
+            ag.dr.body["眠気"] = ag.dr.body["疲れ"] = 0.0
+            ag.dr.apply()
+            ag.clock += int(a.sleep_s * 1000)
+        else:
+            ag.sleep(int(a.sleep_s * 1000))
+        br.assoc.lr = lr
         br.hproj.w *= a.hippo_keep
+        a2_mean = float(br.G.a2.mean())
+        if a.reset_a2:
+            br.G.a2[:] = 0
+        if a.fade > 0:
+            ag.fade_salience(int(a.fade * 1000))
+        q = [f"{x}→{y}" for x, y, _ in ag.dr.queue]
         if a.downscale:
             br.assoc.w *= np.float32(w_total0 / float(br.assoc.w.sum()))
         by_day = [P.recall_score(br, s) for s in seen]
@@ -98,7 +140,8 @@ def main() -> None:
                "n_inner": sum(1 for s in says if not s.aloud), "aloud": [(s.t_ms, " ".join(s.words), s.reason) for s in aloud],
                "lonely_linked": float(np.mean(linked)) if linked else None,
                "unique_on": len({w for o in on_sets for w in o}), "mean_on": float(np.mean([len(o) for o in on_sets])),
-               "silent_s": sum(1 for o in on_sets if not o), "on_per_s": on_sets}
+               "silent_s": sum(1 for o in on_sets if not o), "on_per_s": on_sets, "queue_after_night": q,
+               "stage_a2_mean_before_reset": a2_mean, "w_total": float(br.assoc.w.sum())}
         log.append(row)
         print(f"{d}日目  予想外: {'、'.join(row['surprise']) or 'なし'}  心の中のひと言 {row['n_inner']} 回、"
               f"今日の新しい言葉 {row['inner_new_word_frac']:.0%}、出てきた概念 {row['unique_on']} 種類、"
