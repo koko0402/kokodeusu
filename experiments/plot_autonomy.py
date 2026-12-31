@@ -154,10 +154,23 @@ def e5(summary):
             ymax=1.0, subtitle="その秒に舞台で燃えていたか（棒）", xlabel="秒", step=True,
             marks=[(u["t"] / 1000, "話") for u in r["utterances"] if u["aloud"]])
     cv.save(R / "fig_e5_day.png")
+    ns = load("e5_day_seed{s}_nosleep.json")
+    def top3(rr):
+        vals = [v for ep in rr.values() for v in ep.values()]
+        return float(np.mean([v <= 3 for v in vals]))
+    if ns:
+        cv2 = P.Canvas(900, 520, "E5 翌朝の思い出し：海馬を消して皮質だけで（今日の出来事3つ、7語）")
+        P.bars(cv2, (20, 110, 880, 500), ["眠った", "眠らない（対照）"],
+               {"手がかりから3位以内に出た語の割合": [[top3(x["recall_cortex"]) for x in runs],
+                                                [top3(x["recall_cortex"]) for x in ns]]}, ymax=1.0,
+               subtitle="118概念中、残りの語が何位に出たか")
+        cv2.save(R / "fig_e5_recall.png")
+        summary["E5_recall_cortex_top3"] = {"sleep": [top3(x["recall_cortex"]) for x in runs],
+                                            "no_sleep": [top3(x["recall_cortex"]) for x in ns]}
     summary["E5"] = {f"seed{x['seed']}": {"r10": x["r10"], "r2_linked": x["r2_linked"],
                                           "n_aloud": sum(1 for u in x["utterances"] if u["aloud"]),
                                           "n_inner": sum(1 for u in x["utterances"] if not u["aloud"]),
-                                          "recall": x["recall"]} for x in runs}
+                                          "recall": x["recall"], "recall_cortex": x.get("recall_cortex")} for x in runs}
 
 
 def e6(summary):

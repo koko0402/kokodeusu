@@ -41,10 +41,13 @@ def main() -> None:
     ap.add_argument("--sleep", type=float, default=40.0)
     ap.add_argument("--awake-lr", type=float, default=0.0)
     ap.add_argument("--tag", type=str, default="")
+    ap.add_argument("--insight-lr", type=float, default=0.5, help="0 で「わかった瞬間の学習」を切る")
     a = ap.parse_args()
     t_start = time.perf_counter()
     d = np.load(C.ROOT / "results" / f"assoc_seed{a.seed}.npz")
-    ag = make_agent(list(d["concepts"]), d["w"], seed=a.seed, awake_lr=a.awake_lr)
+    from brain.core.drives import DriveConfig
+    ag = make_agent(list(d["concepts"]), d["w"], seed=a.seed, awake_lr=a.awake_lr,
+                    dcfg=DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=a.insight_lr))
     br = ag.brain
     diary = []
 
@@ -87,13 +90,17 @@ def main() -> None:
     for s in last:
         note(f"  {s.t_ms / 1000:6.1f}秒 （心の中）「{' '.join(s.words)}」 眠気 {s.state.get('眠気', 0):.2f}")
 
-    note("== 眠る")
-    rep = ag.sleep(int(a.sleep * 1000))
-    top = np.argsort(-rep)[:8]
-    note("  眠っている間に海馬がよく再生した概念: " + "、".join(br.concepts[i] for i in top))
+    if a.sleep > 0:
+        note("== 眠る")
+        rep = ag.sleep(int(a.sleep * 1000))
+        top = np.argsort(-rep)[:8]
+        note("  眠っている間に海馬がよく再生した概念: " + "、".join(br.concepts[i] for i in top))
+    else:
+        note("== 眠らない（対照）")
 
     note("== 翌朝：思い出す（海馬の記憶を半分に薄めてから）")
     br.hproj.w *= 0.5
+    br.c_bias = br.g_gain = None   # 思い出しテストの間は、欲求や気になる印の入力を止める（条件をそろえる）
     recall = {}
     for ep in MORNING:
         act = br.recall(ep[:2] if ep[0] == "朝" else ep[0], ach=0.7)
@@ -105,6 +112,20 @@ def main() -> None:
         ranks = {w: order.index(br.index[w]) + 1 for w in rest}
         recall[" ".join(ep)] = ranks
         note(f"  手がかり「{' '.join(cues)}」→ 残りの語の順位 " + "、".join(f"{w}:{r}位" for w, r in ranks.items()))
+
+    # 海馬を消して皮質だけで思い出す（眠って皮質へ移った分だけが残る）
+    br.forget_hippocampus()
+    note("== 海馬を消して、皮質だけで思い出す")
+    recall_ctx = {}
+    for ep in MORNING:
+        cues = ep[:2] if ep[0] == "朝" else ep[:1]
+        act = br.recall(cues if len(cues) > 1 else cues[0], ach=0.7)
+        rest = [w for w in ep if w not in cues]
+        for w in cues:
+            act[br.index[w]] = -1
+        order = list(np.argsort(-act))
+        recall_ctx[" ".join(ep)] = {w: order.index(br.index[w]) + 1 for w in rest}
+        note(f"  手がかり「{' '.join(cues)}」→ " + "、".join(f"{w}:{r}位" for w, r in recall_ctx[' '.join(ep)].items()))
 
     # 要求 R10：自分の状態の言葉が、状態の量に合わせて考えに出るか
     tr = ag.trace
@@ -128,7 +149,7 @@ def main() -> None:
     r2 = float(np.mean(linked)) if linked else None
     note(f"  話しかけ {len(aloud)} 回。さみしさが理由の話しかけのうち、中身が「さみしい」とつながっていた割合: "
          + (f"{r2:.0%}" if r2 is not None else "なし"))
-    out = {"seed": a.seed, "diary": diary, "recall": recall, "r10": r10, "r2_linked": r2,
+    out = {"seed": a.seed, "diary": diary, "recall": recall, "recall_cortex": recall_ctx, "r10": r10, "r2_linked": r2,
            "utterances": [{"t": s.t_ms, "words": s.words, "aloud": s.aloud, "reason": s.reason,
                            "state": s.state} for s in ag.log],
            "trace": tr, "wall_s": time.perf_counter() - t_start}
