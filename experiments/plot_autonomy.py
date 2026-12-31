@@ -309,7 +309,8 @@ def e10(summary):
 
 def e11(summary):
     conds = [("_plus", "E10"), ("_plus_sal0", "気になる印を切る"), ("_plus_np2", "H15 p=2"),
-             ("_plus_np6", "H15 p=6（修正前）"), ("_plus_np6_fix", "H15 p=6＋修正")]
+             ("_plus_np6", "H15 p=6（修正前）"), ("_plus_np6_fix", "H15 p=6＋修正"),
+             ("_plus_np6_fix_int50", "＋H16 50mV"), ("_plus_np6_fix_int100", "＋H16 100mV")]
     data = {}
     for tag, name in conds:
         runs = load("e5_day_seed{s}" + tag + ".json")
@@ -322,11 +323,11 @@ def e11(summary):
     link = [[x["r2_linked"] or 0 for x in data[n]] for n in names]
     sur = [[float(any(u["aloud"] and u["reason"].startswith("気になっていた") for u in x["utterances"])) for x in data[n]]
            for n in names]
-    cv = P.Canvas(1300, 560, "E11 さみしいのに、さみしさを考えない理由（1日のデモ、3個体）")
-    P.bars(cv, (20, 110, 1280, 540), names, {"さみしさが高い秒に「さみしい」が燃えた": hi,
+    cv = P.Canvas(1700, 560, "E11・E12 さみしいのに、さみしさを考えない・話さない理由（1日のデモ、3個体）")
+    P.bars(cv, (20, 110, 1680, 540), names, {"さみしさが高い秒に「さみしい」が燃えた": hi,
                                               "さみしさが理由の話しかけの中身がつながった": link,
                                               "驚いた組を考え直して話しかけた個体": sur},
-           ymax=1.0, subtitle="気になる印との注意の取り合い（H15）と、わかった瞬間の学習のバグ修正")
+           ymax=1.0, subtitle="気になる印との注意の取り合い（H15）、わかった瞬間の学習のバグ修正、話す前の準備（H16）")
     cv.save(R / "fig_e11_need.png")
 
     def top3(rc):

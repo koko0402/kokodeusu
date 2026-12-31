@@ -45,6 +45,7 @@ def main() -> None:
     ap.add_argument("--cortex-once", type=float, default=1.0, help="起きて聞いたときの皮質の学習の倍率（H14）")
     ap.add_argument("--sal-mv", type=float, default=100.0, help="気になる印の皮質への入力 [mV]（0 で気になる印を切る、診断用）")
     ap.add_argument("--need-priority", type=float, default=0.0, help="仮説 H15：欲求が強いと気になる印を弱める指数")
+    ap.add_argument("--intent-mv", type=float, default=0.0, help="仮説 H16：話す前に、言いたいこと（さみしい）を押す強さ [mV]")
     a = ap.parse_args()
     t_start = time.perf_counter()
     d = np.load(C.assoc_file(a.seed))
@@ -52,7 +53,7 @@ def main() -> None:
     ag = make_agent(list(d["concepts"]), d["w"], seed=a.seed, awake_lr=a.awake_lr,
                     dcfg=DriveConfig(salience_mv=a.sal_mv, salience_gain=1.0 if a.sal_mv > 0 else 0.0, focus_one=True,
                                      insight_lr=a.insight_lr, need_priority=a.need_priority),
-                    cortex_once=a.cortex_once)
+                    cortex_once=a.cortex_once, intent_mv=a.intent_mv)
     br = ag.brain
     import os
     for k, v in json.loads(os.environ.get("KOKO_CFG", "{}")).items():   # 実験E8：舞台のかたまりを小さくした脳

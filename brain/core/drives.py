@@ -178,6 +178,9 @@ class Drives:
         gain += c.salience_gain * sal
         if c.salience_mv and sal.any():
             cb += c.salience_mv * sal[th.of_c]
+        for word, mv in getattr(self, "intent", {}).items():   # 話す意図（H16、agent.py が設定する）
+            if word in th.index:
+                cb[th.of_c == th.index[word]] += mv
         th.g_gain = gain if (gain != 1.0).any() else None
         if c.anti_habituation > 0:
             want = gain - 1.0

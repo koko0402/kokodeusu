@@ -42,6 +42,11 @@ class Agent:
     # 1.0 だと、聞いたばかりの出来事が強いかたまりになって、20秒以上ほかのことを考えなくなった（E9）。
     cortex_once: float = 0.3
     speak_thr: float = 0.6
+    # 仮説 H16（話す前に、言いたいことを準備する）：さみしさで話しかけたくなったら、すぐには
+    # 話さず、prepare_ms のあいだ「さみしい」の皮質の集団を intent_mv だけ余分に押す。
+    # 準備を始めて 300ms 以上たってから出てきた話題を口に出す。0 で使わない（実験E12）。
+    intent_mv: float = 50.0
+    prepare_ms: int = 1500
     speak_gap_ms: int = 8000
     max_words: int = 4
     log: list[Say] = field(default_factory=list)
@@ -57,6 +62,7 @@ class Agent:
         self._insight_done: set[tuple[str, str]] = set()
         self._reply_pending = False   # 話しかけられたら、次のひと言は返事として口に出す
         self.trace: list[dict] = []   # 1秒ごとの状態と舞台の様子
+        self._prep_t: int | None = None   # 話す準備を始めた時刻（H16）
 
     # ---- 外からの出来事 --------------------------------------------------------
     def hear(self, episode: list[str], from_person: bool = False) -> list:
@@ -92,6 +98,8 @@ class Agent:
                 if sg.any():
                     cnt += np.bincount(th.of_g[sg], minlength=th.m)
             dr.update(cnt, win)
+            if self._prep_t is not None and self.clock + t0 + win - self._prep_t >= self.prepare_ms:
+                self._end_prep()   # 準備の時間内に話題が出なかったら、準備をやめる（次の機会にまた話そうとする）
             if (self.clock + t0) % 2000 == 0 and dr.pairs:
                 dr.check_resolved()
             hz = cnt / th.cfg.kg / win * 1000
@@ -144,10 +152,26 @@ class Agent:
                 words = rest
                 self._reply_pending = False
         if not aloud and body.get("さみしさ", 0) >= self.speak_thr and t - self._last_aloud >= self.speak_gap_ms:
-            aloud, reason = True, f"さみしさ {body['さみしさ']:.2f}"
+            if self.intent_mv <= 0:
+                aloud, reason = True, f"さみしさ {body['さみしさ']:.2f}"
+            elif self._prep_t is None:
+                self._start_prep(t)      # この話題は心の中のまま。言いたいことを準備する
+            elif t - self._prep_t >= 300:
+                aloud, reason = True, f"さみしさ {body['さみしさ']:.2f}・話す準備のあと"
+                self._end_prep()
         if aloud:
             self._last_aloud = t
         self.log.append(Say(t, words, aloud, reason, body))
+
+    def _start_prep(self, t: int) -> None:
+        self._prep_t = t
+        self.dr.intent = {BODY_WORDS["さみしさ"]: self.intent_mv}
+        self.dr.apply()
+
+    def _end_prep(self) -> None:
+        self._prep_t = None
+        self.dr.intent = {}
+        self.dr.apply()
 
     # ---- 眠る -------------------------------------------------------------------
     def sleep(self, ms: int) -> np.ndarray:
