@@ -97,7 +97,7 @@ def main() -> None:
     summ["chance"] = float(np.mean(chance))
     print("正解率", {k: f"{v:.0%}" for k, v in summ.items()})
     (C.ROOT / "results" / f"e4_bridge_seed{a.seed}{a.tag}.json").write_text(
-        json.dumps({"seed": a.seed, "mv": a.mv, "ms": a.ms, "conj": a.conj, "off_stage": a.off_stage, "summary": summ, "trials": trials}, ensure_ascii=False, indent=1))
+        json.dumps({"seed": a.seed, "mv": a.mv, "ms": a.ms, "conj": a.conj, "off_stage": a.off_stage, "summary": summ, "trials": trials}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

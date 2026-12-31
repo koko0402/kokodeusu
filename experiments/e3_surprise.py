@@ -125,7 +125,7 @@ def main() -> None:
             f"{k}:{snap0[k]['rank']}→{snap1[k]['rank']}" for k in snap0), flush=True)
         print("   驚き " + " ".join(f"{k}:{snap0[k]['surprise']:.2f}→{snap1[k]['surprise']:.2f}" for k in snap0)
               + f"  関係ない連想の変化 {side:.1%}  驚いた概念の時間 {out['conds'][cond]['tagged_time_share']:.2f}", flush=True)
-    (C.ROOT / "results" / f"e3_surprise_seed{a.seed}{a.tag}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    (C.ROOT / "results" / f"e3_surprise_seed{a.seed}{a.tag}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -32,7 +34,11 @@ def learn(episodes, epochs: int, seed: int, cls=Thinker, **kw) -> Thinker:
 
 
 def load_thinker(seed: int, cls=Thinker, run_seed: int | None = None, **kw) -> Thinker:
-    """経験を3周学んだ脳。results/assoc_seed{seed}.npz があれば読み込む（なければ学習して保存）。"""
+    """経験を3周学んだ脳。results/assoc_seed{seed}.npz があれば読み込む（なければ学習して保存）。
+
+    環境変数 KOKO_CFG に JSON（例 '{"w_cg": 1.5}'）を入れると、ThinkerConfig の値を上書きする
+    （実験E8：舞台のかたまりを小さくした脳で、ほかの実験をやり直すため）。
+    """
     f = ROOT / "results" / f"assoc_seed{seed}.npz"
     if not f.exists():
         th = learn(load_episodes(), 3, seed)
@@ -40,6 +46,8 @@ def load_thinker(seed: int, cls=Thinker, run_seed: int | None = None, **kw) -> T
     d = np.load(f)
     th = cls(list(d["concepts"]), ThinkerConfig(seed=seed if run_seed is None else run_seed), **kw)
     th.assoc.w[:] = d["w"]
+    for k, v in json.loads(os.environ.get("KOKO_CFG", "{}")).items():
+        setattr(th.cfg, k, v)
     return th
 
 

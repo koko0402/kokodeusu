@@ -206,11 +206,53 @@ def e7(summary):
                      for l in lrs}
 
 
+def e8(summary):
+    base = load("e1_topics_seed{s}.json")
+    sp = load("e1_topics_seed{s}_sparse.json")
+    r7b, r7s = load("e7_rumination_seed{s}.json"), load("e7_rumination_seed{s}_sparse.json")
+    e4b, e4s = load("e4_bridge_seed{s}_off120.json"), load("e4_bridge_seed{s}_sparse_off120.json")
+    if not (base and sp):
+        return
+    g = lambda runs, k: [r["conds"]["いまの脳"][k] for r in runs]  # noqa: E731
+    cv = P.Canvas(1500, 560, "E8 考えの舞台で一度に燃える概念を減らす（皮質→舞台の結合 3.0 → 1.5）")
+    P.bars(cv, (20, 110, 700, 540), ["話題の大きさ（概念数）", "2分で出た概念の種類（÷10）"],
+           {"いまの脳": [g(base, "topic_size"), [v / 10 for v in g(base, "unique_concepts")]],
+            "かたまりを小さく": [g(sp, "topic_size"), [v / 10 for v in g(sp, "unique_concepts")]]},
+           ymax=12, pct=False, subtitle="話題の大きさと広がり（120秒×3個体）")
+    groups, ser = ["逆戻り", "問いを保つだけで正解（E4）"], {}
+    if e4b and e4s:
+        ser = {"いまの脳": [g(base, "repeat_rate"), [r["summary"]["両方"] for r in e4b]],
+               "かたまりを小さく": [g(sp, "repeat_rate"), [r["summary"]["両方"] for r in e4s]]}
+        P.bars(cv, (740, 110, 1480, 540), groups, ser, ymax=0.7, subtitle="同じ話題への逆戻り と 2つの問いをつなぐ答え")
+    cv.save(R / "fig_e8_sparse.png")
+    out = {"base": {k: float(np.mean(g(base, k))) for k in ("topic_size", "unique_concepts", "repeat_rate", "follow_topic", "null_random_time", "null_random_concept")},
+           "sparse": {k: float(np.mean(g(sp, k))) for k in ("topic_size", "unique_concepts", "repeat_rate", "follow_topic", "null_random_time", "null_random_concept")}}
+    if e4s:
+        out["E4_sparse_hold_only"] = {k: float(np.mean([r["summary"][k] for r in e4s])) for k in ("両方", "Aだけ", "Bだけ", "chance")}
+    if r7s:
+        out["E7_sparse"] = {l: {k: float(np.mean([r[l][k] for r in r7s])) for k in ("unique", "repeat", "assoc_change")} for l in r7s[0]}
+    e2s = load("e2_body_seed{s}_sparse.json")
+    if e2s:
+        sh = {}
+        for st in BODY_WORDS:
+            sh[BODY_WORDS[st]] = {
+                "なし": float(np.mean([row["shares"][st]["word"] for r in e2s for row in r["runs"] if row["state"] == "なし"])),
+                "1.0": float(np.mean([row["shares"][st]["word"] for r in e2s for row in r["runs"] if row["state"] == st and row["level"] == 1.0]))}
+        out["E2_sparse_word_share"] = sh
+    e5s = load("e5_day_seed{s}_sparse.json")
+    if e5s:
+        out["E5_sparse"] = {f"seed{x['seed']}": {"r10": x["r10"], "r2_linked": x["r2_linked"],
+                                                 "n_aloud": sum(1 for u in x["utterances"] if u["aloud"]),
+                                                 "n_inner": sum(1 for u in x["utterances"] if not u["aloud"]),
+                                                 "recall_cortex": x.get("recall_cortex")} for x in e5s}
+    summary["E8"] = out
+
+
 def main():
     summary = {}
-    for f in (e1, e2, e3, e4, e5, e6, e7):
+    for f in (e1, e2, e3, e4, e5, e6, e7, e8):
         f(summary)
-    (R / "autonomy_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))
+    (R / "autonomy_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])
 
 

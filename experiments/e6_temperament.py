@@ -78,7 +78,7 @@ def main() -> None:
     out = {"seed": a.seed, "sec": a.sec, "temperaments": TEMPERAMENTS, "rows": rows,
            "identify_accuracy": hit, "chance": 1 / len(names), "dist_within": within, "dist_between": between,
            "style_names": ["逆戻り", "種類/100", "話題の速さ/200", "気持ちの言葉", "眠い・疲れる"]}
-    (C.ROOT / "results" / f"e6_temperament_seed{a.seed}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    (C.ROOT / "results" / f"e6_temperament_seed{a.seed}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

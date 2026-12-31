@@ -60,6 +60,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--awake-lr", type=float, default=0.0, help="起きて考えながら学ぶ速さ（0.05 など。遅くなる）")
     ap.add_argument("--quiet", action="store_true", help="心の中のひと言を表示しない")
+    ap.add_argument("--wide", action="store_true",
+                    help="考えの舞台を以前の設定（皮質→舞台の結合 3.0）に戻す。既定は E8 の小さいかたまり（1.5）")
     a = ap.parse_args()
     f = ROOT / "results" / f"assoc_seed{a.seed}.npz"
     if not f.exists():
@@ -69,6 +71,8 @@ def main() -> None:
         C.load_thinker(a.seed)
     d = np.load(f)
     ag = make_agent(list(d["concepts"]), d["w"], seed=a.seed, awake_lr=a.awake_lr)
+    if not a.wide:
+        ag.brain.cfg.w_cg = 1.5   # 実験E8：一度に燃える概念を約6→3に減らすと、話題が広がり逆戻りが減った
     vocab = list(ag.brain.concepts)
     q: queue.Queue = queue.Queue()
 

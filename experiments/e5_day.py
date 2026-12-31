@@ -49,6 +49,9 @@ def main() -> None:
     ag = make_agent(list(d["concepts"]), d["w"], seed=a.seed, awake_lr=a.awake_lr,
                     dcfg=DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=a.insight_lr))
     br = ag.brain
+    import os
+    for k, v in json.loads(os.environ.get("KOKO_CFG", "{}")).items():   # 実験E8：舞台のかたまりを小さくした脳
+        setattr(br.cfg, k, v)
     diary = []
 
     def note(s):
@@ -153,7 +156,7 @@ def main() -> None:
            "utterances": [{"t": s.t_ms, "words": s.words, "aloud": s.aloud, "reason": s.reason,
                            "state": s.state} for s in ag.log],
            "trace": tr, "wall_s": time.perf_counter() - t_start}
-    (C.ROOT / "results" / f"e5_day_seed{a.seed}{a.tag}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    (C.ROOT / "results" / f"e5_day_seed{a.seed}{a.tag}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"計算 {out['wall_s']:.0f}秒")
 
 

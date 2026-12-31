@@ -25,6 +25,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sec", type=float, default=120.0)
+    ap.add_argument("--tag", type=str, default="")
     a = ap.parse_args()
     ms = int(a.sec * 1000)
     out = {"seed": a.seed, "sec": a.sec, "conds": {}}
@@ -43,7 +44,7 @@ def main() -> None:
               f"無作為な概念 {met.get('null_random_concept', 0):.2f}  逆戻り {met.get('repeat_rate', 0):.2f} "
               f"種類 {met.get('unique_concepts')} かたより {met.get('entropy_bits', 0):.2f}bit "
               f"思い出し型 {met.get('episode_like', 0):.2f}", flush=True)
-    (C.ROOT / "results" / f"e1_topics_seed{a.seed}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    (C.ROOT / "results" / f"e1_topics_seed{a.seed}{a.tag}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

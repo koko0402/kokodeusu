@@ -40,6 +40,7 @@ def main() -> None:
     ap.add_argument("--levels", type=str, default="0.5,1.0")
     ap.add_argument("--gain", type=float, default=1.0)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--tag", type=str, default="")
     a = ap.parse_args()
     ms = int((5 if a.quick else a.sec) * 1000)
     levels = [float(x) for x in a.levels.split(",")]
@@ -60,8 +61,8 @@ def main() -> None:
         print(f"[{state} {lv}] " + " ".join(f"{BODY_WORDS[k]}:{v['word']:.2f}/{v['assoc8']:.2f}" for k, v in s.items())
               + f"  関係{met.get('follow_topic', 0):.2f} 対照{met.get('null_random_time', 0):.2f} 戻り{met.get('repeat_rate', 0):.2f}",
               flush=True)
-    out = C.ROOT / "results" / f"e2_body_seed{a.seed}{'_quick' if a.quick else ''}.json"
-    out.write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    out = C.ROOT / "results" / f"e2_body_seed{a.seed}{a.tag}{'_quick' if a.quick else ''}.json"
+    out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

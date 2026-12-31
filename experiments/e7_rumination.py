@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np, common as C
 from brain.core.drives import run_with_drives
-seed=int(sys.argv[1]); out={}
+seed=int(sys.argv[1]); tag=sys.argv[2] if len(sys.argv)>2 else ''; out={}
 for lr in [0.0,0.02,0.05]:
     th=C.load_thinker(seed); th.awake_lr=lr
     A0=th.concept_assoc()
@@ -23,4 +23,4 @@ for lr in [0.0,0.02,0.05]:
                   'first_half_tpm':halves[0].get('topics_per_min'),'second_half_tpm':halves[1].get('topics_per_min'),
                   'assoc_change':float(np.abs(A1-A0).sum()/A0.sum()), 'follow':met.get('follow_topic'),'null':met.get('null_random_time')}
     print(seed,lr,out[str(lr)],flush=True)
-(C.ROOT / 'results' / f'e7_rumination_seed{seed}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
+(C.ROOT / 'results' / f'e7_rumination_seed{seed}{tag}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
