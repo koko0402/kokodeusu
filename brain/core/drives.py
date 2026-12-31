@@ -53,9 +53,10 @@ class DriveConfig:
     # 欲求や気になる印がある概念は、飽き（ゆっくりした疲れ）がたまりにくくなる。
     # 1/(1 + この値×強さ) 倍。0 で使わない（仮説 H8b：興味のあることには飽きにくい）
     anti_habituation: float = 0.0
+    salience_mv: float = 100.0  # 気になる印が 1 のとき、その概念の皮質の集団を押す強さ [mV]
     tau_salience_s: float = 120.0   # 印は何もしなくても2分ほどで薄れる
     resolve_thr: float = 0.5    # 驚きがこれより下がったら解決とみなして印を外していく
-    surprise_thr: float = 0.7   # これより大きい驚きに印をつける
+    surprise_thr: float = 0.85  # これより大きい驚きに印をつける
     boredom_gain: float = 0.0   # 退屈 1 のとき、ゆらぎを (1 + gain) 倍にする。0 で使わない
     tau_fast_ms: float = 300.0  # 「いまの舞台」の時定数
     tau_slow_ms: float = 5000.0  # 「最近の舞台」の時定数
@@ -132,6 +133,8 @@ class Drives:
                 if c.intero_mv:
                     cb[th.of_c == th.index[BODY_WORDS[state]]] += c.intero_mv * lv
         gain += c.salience_gain * self.salience
+        if c.salience_mv and self.salience.any():
+            cb += c.salience_mv * self.salience[th.of_c]
         th.g_gain = gain if (gain != 1.0).any() else None
         if c.anti_habituation > 0:
             want = gain - 1.0

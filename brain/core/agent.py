@@ -1,0 +1,154 @@
+"""ひとりで暮らす人工脳（統合版）：考える・感じる・気になる・話しかける・眠る。
+
+これまで別々に作った部品を1つにつなぐ。
+  MemoryBrain（thinker.py ＋ hippocampus.py） 連想・考えの舞台・海馬・睡眠
+  Drives（drives.py）                        身体と気持ちの状態、驚き→気になる、退屈
+  話題の切り出し（このファイル）              舞台の様子を 100ms ごとに見て、話題が
+                                              200ms 以上続いたら「心の中のひと言」にする
+
+口に出すかどうか（運動の出口）
+  心の中のひと言のうち、次のどちらかのときだけ外に向けて話す（話しかける）。
+    ・さみしさが speak_thr 以上で、前に話してから speak_gap_ms 以上たっている
+    ・気になる組（驚いた組）の2つが同時に舞台で燃えた（「気づいた」）とき
+  ここだけは閾値の判定（if 文）で決めている。何を話すか（中身）は舞台が決め、
+  話すかどうかの理由は、そのときの内部状態としてかならず記録する（要求 R2）。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from brain.core.drives import BODY_WORDS, DriveConfig, Drives
+from brain.core.hippocampus import HippoConfig, MemoryBrain
+
+
+@dataclass
+class Say:
+    t_ms: int
+    words: list[str]
+    aloud: bool
+    reason: str
+    state: dict
+
+
+@dataclass
+class Agent:
+    brain: MemoryBrain
+    dcfg: DriveConfig = field(default_factory=DriveConfig)
+    awake_lr: float = 0.05
+    speak_thr: float = 0.6
+    speak_gap_ms: int = 8000
+    max_words: int = 4
+    log: list[Say] = field(default_factory=list)
+    clock: int = 0
+
+    def __post_init__(self) -> None:
+        self.dr = Drives(self.brain, self.dcfg)
+        self._cur: set[int] = set()
+        self._onset: dict[int, int] = {}
+        self._stable = 0
+        self._said: set[int] = set()
+        self._last_aloud = -10**9
+        self._insight_done: set[tuple[str, str]] = set()
+        self.trace: list[dict] = []   # 1秒ごとの状態と舞台の様子
+
+    # ---- 外からの出来事 --------------------------------------------------------
+    def hear(self, episode: list[str], from_person: bool = False) -> list:
+        found = self.dr.hear(episode)
+        th = self.brain
+        cb, gg = th.c_bias, th.g_gain
+        th.c_bias = th.g_gain = None
+        th.experience(episode)
+        th.c_bias, th.g_gain = cb, gg
+        if from_person:
+            self.dr.body["さみしさ"] = 0.0   # 話しかけてもらえた
+            self.dr.apply()
+        self.clock += len(episode) * (th.cfg.present_ms + th.cfg.gap_ms) + 200
+        return found
+
+    # ---- 起きている時間 --------------------------------------------------------
+    def live(self, ms: int, body_fn=None, win: int = 100) -> None:
+        th, dr = self.brain, self.dr
+        th.awake_lr = self.awake_lr
+        th.mode = "wake"
+        for t0 in range(0, ms, win):
+            if body_fn:
+                body_fn(t0, dr.body)
+                dr.apply()
+            cnt = np.zeros(th.m, dtype=np.float32)
+            for _ in range(win):
+                _, sg = th.step()
+                if sg.any():
+                    cnt += np.bincount(th.of_g[sg], minlength=th.m)
+            dr.update(cnt, win)
+            if (self.clock + t0) % 2000 == 0 and dr.pairs:
+                dr.check_resolved()
+            hz = cnt / th.cfg.kg / win * 1000
+            self._topic(set(np.flatnonzero(hz >= 40.0).tolist()), self.clock + t0 + win)
+            if (t0 + win) % 1000 == 0:
+                self.trace.append({"t": self.clock + t0 + win, **{k: round(v, 3) for k, v in dr.body.items()},
+                                   "on": [th.concepts[c] for c in np.flatnonzero(hz >= 40.0)]})
+        th.awake_lr = 0.0
+        self.clock += ms
+
+    def _topic(self, now: set[int], t: int) -> None:
+        th = self.brain
+        for c in now - set(self._onset):
+            self._onset[c] = t
+        for c in set(self._onset) - now:
+            self._onset.pop(c)
+        j = len(now & self._cur) / max(len(now | self._cur), 1)
+        if now and j >= 0.5:
+            self._stable += 100
+        else:
+            self._stable = 0
+            self._cur = now
+            self._said = set()
+        if self._stable >= 200 and self._cur and not (self._cur <= self._said):
+            new = sorted((self._cur | now) - self._said, key=lambda c: self._onset.get(c, t))[: self.max_words]
+            if not new:
+                return
+            words = [th.concepts[c] for c in new]
+            self._said |= set(new) | self._cur
+            self._emit(t, words, {th.concepts[c] for c in self._cur | now})
+
+    def _emit(self, t: int, words: list[str], on: set[str]) -> None:
+        body = dict(self.dr.body)
+        aloud, reason = False, "（心の中）"
+        # 気になる組が同時に燃えた ＝ 気になっていたことを考えた
+        for a, b, s in self.dr.pairs:
+            if a in on and b in on and (a, b) not in self._insight_done:
+                aloud, reason = True, f"気になっていた「{a}→{b}」のことを考えた（驚き {s:.2f}）"
+                self._insight_done.add((a, b))
+                words = [a, b] + [w for w in words if w not in (a, b)][: self.max_words - 2]
+                break
+        if not aloud and body.get("さみしさ", 0) >= self.speak_thr and t - self._last_aloud >= self.speak_gap_ms:
+            aloud, reason = True, f"さみしさ {body['さみしさ']:.2f}"
+        if aloud:
+            self._last_aloud = t
+        self.log.append(Say(t, words, aloud, reason, body))
+
+    # ---- 眠る -------------------------------------------------------------------
+    def sleep(self, ms: int) -> np.ndarray:
+        th = self.brain
+        cb, gg = th.c_bias, th.g_gain
+        th.c_bias = th.g_gain = None   # 眠っている間は身体の状態や気になる印の入力を止める
+        rep = th.sleep(ms)
+        th.c_bias, th.g_gain = cb, gg
+        self.dr.body["眠気"] = 0.0
+        self.dr.body["疲れ"] = 0.0
+        self.dr.apply()
+        self.clock += ms
+        return rep
+
+
+def make_agent(concepts: list[str], assoc_w: np.ndarray, seed: int = 0, **kw) -> Agent:
+    from brain.core.thinker import ThinkerConfig
+    br = MemoryBrain(concepts, ThinkerConfig(seed=seed), HippoConfig(gate_sleep=True))
+    br.assoc.w[:] = assoc_w
+    return Agent(br, **kw)
+
+
+__all__ = ["Agent", "Say", "make_agent", "BODY_WORDS"]

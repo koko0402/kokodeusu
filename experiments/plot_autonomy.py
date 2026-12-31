@@ -1,0 +1,169 @@
+"""E1〜E5 の結果を図と表（results/autonomy_summary.json）にまとめる。
+
+    python experiments/plot_autonomy.py
+"""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+
+import common as C
+import plotlib as P
+from brain.core.drives import BODY_WORDS
+
+R = C.ROOT / "results"
+SEEDS = (0, 1, 2)
+
+
+def load(pattern):
+    out = []
+    for s in SEEDS:
+        f = R / pattern.format(s=s)
+        if f.exists():
+            out.append(json.loads(f.read_text(encoding="utf-8")))
+    return out
+
+
+def e1(summary):
+    runs = load("e1_topics_seed{s}.json")
+    if not runs:
+        return
+    conds = list(runs[0]["conds"])
+    get = lambda k: [[r["conds"][c].get(k, 0) for r in runs] for c in conds]  # noqa: E731
+    cv = P.Canvas(1300, 560, "E1 話題から話題への移り変わり（120秒×3個体、点は個体）")
+    P.bars(cv, (20, 110, 760, 540), conds,
+           {"直前の話題と関係あり": get("follow_topic"), "無作為な時刻の話題と": get("null_random_time"),
+            "無作為な概念（出現回数をそろえる）": get("null_random_concept")}, ymax=1.0,
+           subtitle="新しく燃えた概念が、直前の話題と一緒に経験したものか")
+    P.bars(cv, (800, 110, 1280, 540), conds, {"同じ話題への逆戻り": get("repeat_rate")}, ymax=1.0,
+           subtitle="直前5話題への逆戻り")
+    cv.save(R / "fig_e1_topics.png")
+    summary["E1"] = {c: {k: float(np.mean([r["conds"][c].get(k, 0) for r in runs]))
+                         for k in ("follow_topic", "null_random_time", "null_random_concept", "repeat_rate",
+                                   "unique_concepts", "entropy_bits", "topic_size", "topics_per_min")}
+                     for c in conds}
+
+
+def e2(summary):
+    runs = load("e2_body_seed{s}.json")
+    if not runs:
+        return
+    states = list(BODY_WORDS)
+    def val(state, lv, key, target):
+        out = []
+        for r in runs:
+            for row in r["runs"]:
+                if row["state"] == state and abs(row["level"] - lv) < 1e-9:
+                    out.append(row["shares"][target][key])
+        return out
+    groups = [BODY_WORDS[s] for s in states]
+    ser_w = {"状態なし": [val("なし", 0.0, "word", s) for s in states],
+             "状態0.5": [val(s, 0.5, "word", s) for s in states],
+             "状態1.0": [val(s, 1.0, "word", s) for s in states]}
+    ser_a = {"状態なし": [val("なし", 0.0, "assoc8", s) for s in states],
+             "状態0.5": [val(s, 0.5, "assoc8", s) for s in states],
+             "状態1.0": [val(s, 1.0, "assoc8", s) for s in states]}
+    cv = P.Canvas(1300, 560, "E2 身体と気持ちの状態で、考える内容が変わるか（30秒×3個体）")
+    P.bars(cv, (20, 110, 640, 540), groups, ser_w, ymax=0.7, subtitle="その状態の言葉が舞台で燃えていた時間")
+    P.bars(cv, (670, 110, 1280, 540), groups, ser_a, ymax=0.7, subtitle="その言葉と連想の強い8概念が燃えていた割合")
+    cv.save(R / "fig_e2_body.png")
+    # 考えの中身から状態を当てる：状態の言葉の時間が、状態なしより最も増えた状態を答えにする
+    acc = {}
+    for lv in (0.5, 1.0):
+        ok = []
+        for r in runs:
+            base = next(row for row in r["runs"] if row["state"] == "なし")["shares"]
+            for row in r["runs"]:
+                if row["state"] == "なし" or abs(row["level"] - lv) > 1e-9:
+                    continue
+                inc = {s: row["shares"][s]["word"] - base[s]["word"] for s in states}
+                ok.append(max(inc, key=inc.get) == row["state"])
+        acc[str(lv)] = float(np.mean(ok))
+    summary["E2"] = {"word_share": {k: {g: float(np.mean(v)) for g, v in zip(groups, vs)} for k, vs in ser_w.items()},
+                     "assoc8_share": {k: {g: float(np.mean(v)) for g, v in zip(groups, vs)} for k, vs in ser_a.items()},
+                     "decode_accuracy": acc, "chance": 1 / len(states)}
+
+
+def e3(summary):
+    runs = load("e3_surprise_seed{s}.json")
+    if not runs:
+        return
+    conds = ["none", "tag", "learn", "full"]
+    names = ["どちらもなし", "気になる印だけ", "考えて学ぶだけ", "印＋考えて学ぶ"]
+    co = [[float(np.mean(list(r["conds"][c]["pair_co_ignition"].values()))) for r in runs if c in r["conds"]] for c in conds]
+    def rank_gain(r, c):
+        a0, a1 = r["conds"][c]["after_hearing"], r["conds"][c]["after_thinking"]
+        return float(np.mean([a1[k]["rank"] <= a0[k]["rank"] - 1 for k in a0]))
+    def worse(r, c):
+        a0, a1 = r["conds"][c]["after_hearing"], r["conds"][c]["after_thinking"]
+        return float(np.mean([a1[k]["rank"] > a0[k]["rank"] + 1 for k in a0]))
+    imp = [[rank_gain(r, c) for r in runs if c in r["conds"]] for c in conds]
+    wor = [[worse(r, c) for r in runs if c in r["conds"]] for c in conds]
+    side = [[r["conds"][c]["side_effect_rel"] for r in runs if c in r["conds"]] for c in conds]
+    cv = P.Canvas(1300, 560, "E3 驚いたことを、あとで自分から考え直して覚えるか（30秒×3個体、驚いた組4つ）")
+    P.bars(cv, (20, 110, 600, 540), names, {"驚いた組の2つが同時に燃えた時間": co}, ymax=0.4,
+           subtitle="考え直した量")
+    P.bars(cv, (640, 110, 1280, 540), names, {"思い出しの順位が上がった組": imp, "下がった組": wor,
+                                              "関係ない連想の変化": side}, ymax=1.0, subtitle="覚えたか（手がかり→2つ目の語）")
+    cv.save(R / "fig_e3_surprise.png")
+    summary["E3"] = {n: {"co_ignition": float(np.mean(a)), "rank_improved": float(np.mean(b)),
+                         "rank_worse": float(np.mean(w)), "side_effect": float(np.mean(s))}
+                     for n, a, b, w, s in zip(names, co, imp, wor, side)}
+
+
+def e4(summary):
+    out = {}
+    series = {}
+    for tag, label in [("", "問いを舞台にも上げる（60mV）"), ("_off120", "問いは作業記憶だけ（120mV）"),
+                       ("_conj", "＋両方から届く概念を強める")]:
+        runs = load("e4_bridge_seed{s}" + tag + ".json")
+        runs = [r for r in runs if len(r["trials"]) >= 20]
+        if not runs:
+            continue
+        out[label] = {k: float(np.mean([r["summary"][k] for r in runs])) for k in ("両方", "Aだけ", "Bだけ", "chance")}
+        out[label]["n_seeds"] = len(runs)
+        out[label]["n_trials"] = int(sum(len(r["trials"]) for r in runs))
+        series[label] = [[r["summary"][k] for r in runs] for k in ("両方", "Aだけ", "Bだけ")]
+    if not series:
+        return
+    cv = P.Canvas(1100, 560, "E4 2つの概念をつなぐ答えを、考えて見つけるか（3秒ずつ）")
+    chance = float(np.mean([v["chance"] for v in out.values()]))
+    P.bars(cv, (20, 110, 1080, 540), ["AとBの両方を保つ", "Aだけ保つ", "Bだけ保つ"], series, ymax=0.5,
+           subtitle="答え（いちばん長く燃えた概念）がAともBとも一緒に経験した概念だった割合", chance=chance)
+    cv.save(R / "fig_e4_bridge.png")
+    summary["E4"] = out
+
+
+def e5(summary):
+    runs = load("e5_day_seed{s}.json")
+    if not runs:
+        return
+    r = runs[0]
+    tr = r["trace"]
+    xs = [x["t"] / 1000 for x in tr]
+    cv = P.Canvas(1300, 700, f"E5 ひとりで過ごす1日（個体 {r['seed']}）：状態と、考えの中に出た言葉")
+    P.lines(cv, (20, 110, 1280, 380), xs, {"さみしさ": [x["さみしさ"] for x in tr], "眠気": [x["眠気"] for x in tr]},
+            ymax=1.0, subtitle="身体と気持ちの状態（0〜1）", xlabel="秒")
+    P.lines(cv, (20, 440, 1280, 690), xs, {"舞台に「さみしい」": [1.0 if "さみしい" in x["on"] else 0 for x in tr],
+                                           "舞台に「眠い」": [0.5 if "眠い" in x["on"] else 0 for x in tr]},
+            ymax=1.0, subtitle="その秒に舞台で燃えていたか（棒）", xlabel="秒", step=True,
+            marks=[(u["t"] / 1000, "話") for u in r["utterances"] if u["aloud"]])
+    cv.save(R / "fig_e5_day.png")
+    summary["E5"] = {f"seed{x['seed']}": {"r10": x["r10"], "r2_linked": x["r2_linked"],
+                                          "n_aloud": sum(1 for u in x["utterances"] if u["aloud"]),
+                                          "n_inner": sum(1 for u in x["utterances"] if not u["aloud"]),
+                                          "recall": x["recall"]} for x in runs}
+
+
+def main():
+    summary = {}
+    for f in (e1, e2, e3, e4, e5):
+        f(summary)
+    (R / "autonomy_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))
+    print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])
+
+
+if __name__ == "__main__":
+    main()
