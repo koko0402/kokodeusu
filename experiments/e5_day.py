@@ -47,6 +47,7 @@ def main() -> None:
     ap.add_argument("--need-priority", type=float, default=0.0, help="仮説 H15：欲求が強いと気になる印を弱める指数")
     ap.add_argument("--intent-mv", type=float, default=0.0, help="仮説 H16：話す前に、言いたいこと（さみしい）を押す強さ [mV]")
     ap.add_argument("--spoken-drop", type=float, default=0.0, help="仮説 H17：口に出した言葉の舞台の利得を下げる量（0〜1）")
+    ap.add_argument("--lang", action="store_true", help="仮説 H25・H26：口に出す言葉を、言葉の順番の回路で文にする")
     a = ap.parse_args()
     t_start = time.perf_counter()
     d = np.load(C.assoc_file(a.seed))
@@ -57,6 +58,9 @@ def main() -> None:
                     cortex_once=a.cortex_once, intent_mv=a.intent_mv,
                     spoken_drop=a.spoken_drop)
     br = ag.brain
+    if a.lang:
+        from brain.core.language import make_language
+        ag.lang = make_language(extra_words=br.concepts, seed=a.seed)
     import os
     for k, v in json.loads(os.environ.get("KOKO_CFG", "{}")).items():   # 実験E8：舞台のかたまりを小さくした脳
         setattr(br.cfg, k, v)
@@ -80,7 +84,7 @@ def main() -> None:
     note("== ひとりで考える（さみしさが増えていく）")
     for s in ag.log[n_before:]:
         if s.aloud:
-            note(f"  {s.t_ms / 1000:6.1f}秒 話しかける「{' '.join(s.words)}」 理由: {s.reason}")
+            note(f"  {s.t_ms / 1000:6.1f}秒 話しかける「{s.sentence or ' '.join(s.words)}」 理由: {s.reason}")
     note(f"  心の中のひと言 {sum(1 for s in ag.log[n_before:] if not s.aloud)} 回、話しかけ {sum(1 for s in ag.log[n_before:] if s.aloud)} 回")
 
     ag.hear(PERSON, from_person=True)
@@ -96,7 +100,7 @@ def main() -> None:
     note("== 夕方（だんだん眠くなる）")
     for s in ag.log[n_mid:]:
         if s.aloud:
-            note(f"  {s.t_ms / 1000:6.1f}秒 話しかける「{' '.join(s.words)}」 理由: {s.reason}")
+            note(f"  {s.t_ms / 1000:6.1f}秒 話しかける「{s.sentence or ' '.join(s.words)}」 理由: {s.reason}")
     last = [s for s in ag.log[n_mid:] if not s.aloud][-6:]
     for s in last:
         note(f"  {s.t_ms / 1000:6.1f}秒 （心の中）「{' '.join(s.words)}」 眠気 {s.state.get('眠気', 0):.2f}")
@@ -160,8 +164,16 @@ def main() -> None:
     r2 = float(np.mean(linked)) if linked else None
     note(f"  話しかけ {len(aloud)} 回。さみしさが理由の話しかけのうち、中身が「さみしい」とつながっていた割合: "
          + (f"{r2:.0%}" if r2 is not None else "なし"))
-    out = {"seed": a.seed, "diary": diary, "recall": recall, "recall_cortex": recall_ctx, "r10": r10, "r2_linked": r2,
-           "utterances": [{"t": s.t_ms, "words": s.words, "aloud": s.aloud, "reason": s.reason,
+    explains = []
+    if a.lang:
+        note("== 「どうして？」と聞かれたら")
+        for s in aloud:
+            e = ag.explain(s)
+            if e:
+                explains.append({"said": s.sentence, "reason": s.reason, "explain": e})
+                note(f"  「{s.sentence}」 → どうして？ → 「{e}」")
+    out = {"seed": a.seed, "diary": diary, "explains": explains, "recall": recall, "recall_cortex": recall_ctx, "r10": r10, "r2_linked": r2,
+           "utterances": [{"t": s.t_ms, "words": s.words, "aloud": s.aloud, "reason": s.reason, "sentence": s.sentence,
                            "state": s.state} for s in ag.log],
            "trace": tr, "wall_s": time.perf_counter() - t_start}
     (C.ROOT / "results" / f"e5_day_seed{a.seed}{a.tag}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

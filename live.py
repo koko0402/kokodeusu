@@ -66,6 +66,7 @@ def main() -> None:
     ap.add_argument("--quiet", action="store_true", help="心の中のひと言を表示しない")
     ap.add_argument("--wide", action="store_true",
                     help="考えの舞台を以前の設定（皮質→舞台の結合 3.0）に戻す。既定は E8 の小さいかたまり（1.5）")
+    ap.add_argument("--words", action="store_true", help="文にせず、言葉を並べるだけで話す（E15 より前の話し方）")
     ap.add_argument("--base", action="store_true",
                     help="元の経験ファイルだけで学んだ脳を使う。既定は、さみしい・知りたい出来事を足した脳（E10）")
     a = ap.parse_args()
@@ -87,6 +88,9 @@ def main() -> None:
     ag = make_agent(list(d["concepts"]), d["w"], seed=a.seed, awake_lr=a.awake_lr)
     if not a.wide:
         ag.brain.cfg.w_cg = 1.5   # 実験E8：一度に燃える概念を約6→3に減らすと、話題が広がり逆戻りが減った
+    if not a.words:
+        from brain.core.language import make_language
+        ag.lang = make_language(extra_words=ag.brain.concepts, seed=a.seed)   # 実験E15・E16：文にして話す
     vocab = list(ag.brain.concepts)
     q: queue.Queue = queue.Queue()
 
@@ -95,13 +99,13 @@ def main() -> None:
             q.put(line.strip())
         q.put("/終わり")
     threading.Thread(target=reader, daemon=True).start()
-    print("人工脳が起きました。話しかけるときは言葉を打ってください（/状態 /寝る /言葉 /終わり）。\n")
+    print("人工脳が起きました。話しかけるときは言葉を打ってください（/状態 /寝る /言葉 /終わり）。脳が話しかけてきたあとに「どうして？」と聞くと、理由を答えます。\n")
     alone = 0
 
     def show(s):
         t = s.t_ms / 1000
         if s.aloud:
-            print(f"\n★ {t:6.1f}秒 「{' '.join(s.words)}」　（{s.reason}）\n", flush=True)
+            print(f"\n★ {t:6.1f}秒 「{s.sentence or ' '.join(s.words)}」　（{s.reason}）\n", flush=True)
         elif not a.quiet:
             print(f"   {t:6.1f}秒 （心の中）{' '.join(s.words)}", flush=True)
 
@@ -126,6 +130,11 @@ def main() -> None:
                 print(f"   （{sec:.0f}秒 眠ります…）", flush=True)
                 rep = ag.sleep(int(sec * 1000))
                 print("   （起きました。夢に出てきた: " + "、".join(ag.brain.concepts[i] for i in np.argsort(-rep)[:5]) + "）")
+                continue
+            if ("どうして" in line or "なぜ" in line or "なんで" in line) and ag.lang is not None:
+                e = ag.explain()
+                print(f"\n★ 「{e}」　（理由を聞かれたので答えた）\n" if e else
+                      "\n★ 「……」　（理由をうまく言葉にできない）\n", flush=True)
                 continue
             words, unknown = tokenize(line, vocab)
             if unknown:

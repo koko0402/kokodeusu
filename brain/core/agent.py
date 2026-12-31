@@ -31,6 +31,7 @@ class Say:
     aloud: bool
     reason: str
     state: dict
+    sentence: str = ""   # 言葉の順番の回路（H25）で文にしたもの。口に出したときだけ
 
 
 @dataclass
@@ -57,6 +58,7 @@ class Agent:
     # 眠っても消えないので、前の日にずっと考えていた話題は、次の日には燃えにくい。0 で使わない。
     habit_k: float = 0.0
     habit_tau_ms: float = 120000.0
+    lang: object = None   # 言葉の順番の回路（brain.core.language.LanguageArea）。None なら単語を並べるだけ
     speak_gap_ms: int = 8000
     max_words: int = 4
     log: list[Say] = field(default_factory=list)
@@ -180,6 +182,9 @@ class Agent:
             elif t - self._prep_t >= 300:
                 aloud, reason = True, f"さみしさ {body['さみしさ']:.2f}・話す準備のあと"
                 self._end_prep()
+        sentence = ""
+        if aloud and self.lang is not None:
+            sentence = self._sentence(words, reason)
         if aloud:
             self._last_aloud = t
             if self.spoken_drop > 0:
@@ -191,7 +196,38 @@ class Agent:
                     if w not in keep:
                         self.dr.spoken[th.index[w]] = self.spoken_drop
                 self.dr.apply()
-        self.log.append(Say(t, words, aloud, reason, body))
+        self.log.append(Say(t, words, aloud, reason, body, sentence))
+
+    def explain(self, say: Say | None = None) -> str:
+        """「どうして？」と聞かれたときに、口に出した言葉の理由を文で答える（H26）。
+        理由の言葉（さみしい・不思議）と、理由をつなぐ「から」を言いたい言葉に加え、
+        並べ方は言葉の順番の回路にまかせる。理由を言葉にできないとき（返事など）は空文字。"""
+        if self.lang is None:
+            return ""
+        if say is None:
+            loud = [x for x in self.log if x.aloud]
+            if not loud:
+                return ""
+            say = loud[-1]
+        if say.reason.startswith("さみしさ"):
+            content = [w for w in say.words if w != "さみしい"]
+            return " ".join(self.lang.decode(["さみしい", "から"] + content))
+        if say.reason.startswith("気になっていた"):
+            # 気になっていた組の2つと「不思議」を文にする（「〜の は 不思議」の形は経験から学ぶ）
+            return " ".join(self.lang.decode(say.words[:2] + ["不思議"]))
+        return ""
+
+    def _sentence(self, words: list[str], reason: str) -> str:
+        """仮説 H26（理由と問いを言葉にする）：話す理由の言葉も、言いたい言葉に加えて文にする。
+        さみしさが理由なら「さみしい」を、気になっていた組なら問いの言葉「どうして」を足す。
+        どこに置くか、どの助詞でつなぐかは、言葉の順番の回路が学んだ結合で決める。"""
+        if reason.startswith("さみしさ"):
+            want = ["さみしい"] + [w for w in words if w != "さみしい"]
+        elif reason.startswith("気になっていた"):
+            want = ["どうして"] + words[:2]
+        else:
+            want = list(words)
+        return " ".join(self.lang.decode(want))
 
     def _start_prep(self, t: int) -> None:
         self._prep_t = t

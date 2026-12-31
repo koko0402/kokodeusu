@@ -50,6 +50,7 @@ def main() -> None:
     ap.add_argument("--habit-k", type=float, default=0.0, help="仮説 H23：考えた話題への、日をまたぐ慣れの強さ")
     ap.add_argument("--wake-ach", type=float, default=0.0,
                     help="仮説 H24：ひとりで考えている間のアセチルコリン（皮質の連想の信号を 1−この値 倍に弱める）")
+    ap.add_argument("--habit-tau", type=float, default=120.0, help="H23 の慣れの時定数 [秒]（起きている時間で数える）")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     t_start = time.perf_counter()
@@ -77,7 +78,8 @@ def main() -> None:
     br.novelty[:] = 0
     print(f"これまでの人生を学習: {time.perf_counter() - t_start:.0f}秒", flush=True)
     ag = Agent(br, dcfg=DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=0.5, need_priority=6.0),
-               cortex_once=1.0, habit_k=a.habit_k)
+               cortex_once=1.0, habit_k=a.habit_k,
+               habit_tau_ms=a.habit_tau * 1000)
     w_total0 = float(br.assoc.w.sum())
     if a.no_learn:
         br.assoc.learning = False
