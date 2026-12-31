@@ -38,6 +38,9 @@ class Agent:
     brain: MemoryBrain
     dcfg: DriveConfig = field(default_factory=DriveConfig)
     awake_lr: float = 0.0   # 燃えている概念すべてを学ぶ学習（E7 で堂々めぐりになったので既定はオフ）
+    # 起きているときに出来事を聞いたときの、皮質の学習の速さの倍率（仮説 H14）。
+    # 1.0 だと、聞いたばかりの出来事が強いかたまりになって、20秒以上ほかのことを考えなくなった（E9）。
+    cortex_once: float = 0.3
     speak_thr: float = 0.6
     speak_gap_ms: int = 8000
     max_words: int = 4
@@ -61,7 +64,10 @@ class Agent:
         th = self.brain
         cb, gg = th.c_bias, th.g_gain
         th.c_bias = th.g_gain = None
+        lr = th.assoc.lr
+        th.assoc.lr = lr * self.cortex_once
         th.experience(episode)
+        th.assoc.lr = lr
         th.c_bias, th.g_gain = cb, gg
         if from_person:
             self.dr.body["さみしさ"] = 0.0   # 話しかけてもらえた

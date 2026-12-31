@@ -35,6 +35,7 @@ def tokenize(text: str, vocab: list[str]) -> tuple[list[str], list[str]]:
     """スペースなしの日本語でも、知っている言葉を長い順に見つけて取り出す。"""
     words, unknown = [], []
     vs = sorted(vocab, key=len, reverse=True)
+    particles = set("がのをにとはもでへやねよなかだ")   # 助詞などの1文字は、知らない言葉として表示しない
     for chunk in text.replace("、", " ").replace("。", " ").split():
         i = 0
         miss = ""
@@ -48,6 +49,9 @@ def tokenize(text: str, vocab: list[str]) -> tuple[list[str], list[str]]:
                     i += len(v)
                     break
             else:
+                if chunk[i] in particles and not miss:
+                    i += 1
+                    continue
                 miss += chunk[i]
                 i += 1
         if miss:

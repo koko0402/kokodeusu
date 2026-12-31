@@ -42,12 +42,14 @@ def main() -> None:
     ap.add_argument("--awake-lr", type=float, default=0.0)
     ap.add_argument("--tag", type=str, default="")
     ap.add_argument("--insight-lr", type=float, default=0.5, help="0 で「わかった瞬間の学習」を切る")
+    ap.add_argument("--cortex-once", type=float, default=1.0, help="起きて聞いたときの皮質の学習の倍率（H14）")
     a = ap.parse_args()
     t_start = time.perf_counter()
     d = np.load(C.ROOT / "results" / f"assoc_seed{a.seed}.npz")
     from brain.core.drives import DriveConfig
     ag = make_agent(list(d["concepts"]), d["w"], seed=a.seed, awake_lr=a.awake_lr,
-                    dcfg=DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=a.insight_lr))
+                    dcfg=DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=a.insight_lr),
+                    cortex_once=a.cortex_once)
     br = ag.brain
     import os
     for k, v in json.loads(os.environ.get("KOKO_CFG", "{}")).items():   # 実験E8：舞台のかたまりを小さくした脳

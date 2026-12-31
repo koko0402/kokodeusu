@@ -248,9 +248,36 @@ def e8(summary):
     summary["E8"] = out
 
 
+def e9(summary):
+    runs, ns = load("e5_day_seed{s}_h14.json"), load("e5_day_seed{s}_h14_nosleep.json")
+    base = load("e5_day_seed{s}_sparse.json")
+    if not runs:
+        return
+    def top3(rr):
+        vals = [v for ep in rr.values() for v in ep.values()]
+        return float(np.mean([v <= 3 for v in vals]))
+    def inner60(x):
+        return sum(1 for u in x["utterances"] if not u["aloud"] and u["t"] <= 62000)
+    out = {"inner_first_60s": {"h14": [inner60(x) for x in runs], "before": [inner60(x) for x in base]},
+           "recall_cortex_top3": {"sleep": [top3(x["recall_cortex"]) for x in runs],
+                                  "no_sleep": [top3(x["recall_cortex"]) for x in ns]},
+           "r10": {f"seed{x['seed']}": x["r10"] for x in runs},
+           "r2_linked": [x["r2_linked"] for x in runs]}
+    cv = P.Canvas(1200, 560, "E9 起きて聞いたときの皮質の学習を弱める（H14、かたまりを小さくした脳で3個体）")
+    P.bars(cv, (20, 110, 560, 540), ["弱める前", "弱めた後（0.3倍）"],
+           {"ひとりの60秒に心の中で言ったひと言の数": [out["inner_first_60s"]["before"], out["inner_first_60s"]["h14"]]},
+           ymax=20, pct=False, subtitle="話題が動いたか")
+    if ns:
+        P.bars(cv, (600, 110, 1180, 540), ["眠った", "眠らない"],
+               {"翌朝、皮質だけで3位以内に出た語": [out["recall_cortex_top3"]["sleep"], out["recall_cortex_top3"]["no_sleep"]]},
+               ymax=1.0, subtitle="眠りで皮質に移ったか")
+    cv.save(R / "fig_e9_cortex_once.png")
+    summary["E9"] = out
+
+
 def main():
     summary = {}
-    for f in (e1, e2, e3, e4, e5, e6, e7, e8):
+    for f in (e1, e2, e3, e4, e5, e6, e7, e8, e9):
         f(summary)
     (R / "autonomy_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])
