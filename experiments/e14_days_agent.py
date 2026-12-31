@@ -48,6 +48,8 @@ def main() -> None:
     ap.add_argument("--interleave", action="store_true",
                     help="仮説 H22：眠っている間、今日の出来事の再生と、皮質が昔の連想を再生する時間を交互にする")
     ap.add_argument("--habit-k", type=float, default=0.0, help="仮説 H23：考えた話題への、日をまたぐ慣れの強さ")
+    ap.add_argument("--wake-ach", type=float, default=0.0,
+                    help="仮説 H24：ひとりで考えている間のアセチルコリン（皮質の連想の信号を 1−この値 倍に弱める）")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     t_start = time.perf_counter()
@@ -96,7 +98,9 @@ def main() -> None:
             b["さみしさ"] = min(1.0, t / al)
         if a.wake_hippo_off:
             br.hippo = False
+        br.ach = a.wake_ach
         ag.live(al, body)
+        br.ach = 0.0
         br.hippo = True
         says = ag.log[n0:]
         tr = ag.trace[tr0:]
