@@ -171,11 +171,14 @@ def make_agent(concepts: list[str], assoc_w: np.ndarray, seed: int = 0, dcfg: Dr
     ひとかたまりで燃え続けて、ほかのことを考えなくなった（実験E3・E5の予備実行）。
     起きている間の学習は「わかった」瞬間の2概念だけ（insight_lr, H12）。燃えている概念を
     すべて学ばせると、30秒で考えが10概念の堂々めぐりに落ちた（実験E7）。
+    強い欲求があるときは気になる印を弱める（need_priority, H15、実験E11）。
     """
     from brain.core.thinker import ThinkerConfig
     br = MemoryBrain(concepts, ThinkerConfig(seed=seed), HippoConfig(gate_sleep=True))
     br.assoc.w[:] = assoc_w
-    dcfg = dcfg or DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=0.5)
+    # need_priority（H15）：眠気・さみしさ・疲れが強いときは、気になる印を弱める。
+    # 弱めないと、さみしいときも気になることばかり考えて、「さみしい」が考えに出なかった（実験E11）。
+    dcfg = dcfg or DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=0.5, need_priority=6.0)
     return Agent(br, dcfg=dcfg, **kw)
 
 

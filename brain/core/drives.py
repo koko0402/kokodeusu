@@ -58,6 +58,10 @@ class DriveConfig:
     # その組を focus_ms のあいだ考えたら（2つが同時に燃えた時間の合計）、次の組に移る。
     # False だと、気になる組すべてに同時に入力が出る（E3 の最初の版。全部が混ざった）。
     focus_one: bool = False
+    # 仮説 H15（欲求の優先順位）：眠気・さみしさ・疲れのいちばん強いものを need として、
+    # 気になる印の強さを (1 - need) ** need_priority 倍にする。0 で使わない。
+    # 強い欲求があるときは、気になることより欲求のほうに注意が向く、という仮説。
+    need_priority: float = 0.0
     focus_ms: float = 4000.0
     focus_timeout_ms: float = 8000.0   # これだけ考えても2つが一緒に燃えなければ、あきらめて次へ
     # 仮説 H12（三要素学習）：起きている間の学習は、気になる組の2つが同時に燃えた瞬間
@@ -168,6 +172,9 @@ class Drives:
             if self.focus is not None:
                 for w in self.focus[:2]:
                     sal[th.index[w]] = self.salience[th.index[w]]
+        if c.need_priority > 0:
+            need = max(self.body.get(k, 0.0) for k in ("眠気", "さみしさ", "疲れ"))
+            sal = sal * (1.0 - min(need, 1.0)) ** c.need_priority
         gain += c.salience_gain * sal
         if c.salience_mv and sal.any():
             cb += c.salience_mv * sal[th.of_c]
@@ -198,9 +205,15 @@ class Drives:
                 self.focus_t += dt_ms
             if c.insight_lr > 0:
                 if both:
+                    if not getattr(self, "_learning", False):
+                        # 学習の余韻（直前に聞いた出来事の発火の記録）を消してから学ぶ。
+                        # 消さないと、前に聞いた出来事の細胞まで、気になる2つと結ばれてしまう。
+                        self.th.assoc.x[:] = 0
+                        self.th.assoc.y[:] = 0
                     mask = np.zeros(self.th.m, dtype=bool)
                     mask[[a, b]] = True
                     self.th.learn_mask, self.th.awake_lr = mask, c.insight_lr
+                self._learning = bool(both)
             self.focus_wall += dt_ms
             if self.focus_t >= c.focus_ms:
                 self.done_focus.append(self.focus)

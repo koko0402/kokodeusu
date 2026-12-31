@@ -33,13 +33,21 @@ def learn(episodes, epochs: int, seed: int, cls=Thinker, **kw) -> Thinker:
     return th
 
 
+def assoc_file(seed: int) -> Path:
+    """学習ずみの連想のファイル。環境変数 KOKO_ASSOC=plus なら、経験を足した脳（実験E10）を使う。"""
+    tag = os.environ.get("KOKO_ASSOC", "")
+    return ROOT / "results" / (f"assoc_{tag}_seed{seed}.npz" if tag else f"assoc_seed{seed}.npz")
+
+
 def load_thinker(seed: int, cls=Thinker, run_seed: int | None = None, **kw) -> Thinker:
     """経験を3周学んだ脳。results/assoc_seed{seed}.npz があれば読み込む（なければ学習して保存）。
 
     環境変数 KOKO_CFG に JSON（例 '{"w_cg": 1.5}'）を入れると、ThinkerConfig の値を上書きする
     （実験E8：舞台のかたまりを小さくした脳で、ほかの実験をやり直すため）。
     """
-    f = ROOT / "results" / f"assoc_seed{seed}.npz"
+    f = assoc_file(seed)
+    if not f.exists() and os.environ.get("KOKO_ASSOC"):
+        raise FileNotFoundError(f"{f} がありません。先に experiments/learn_plus.py {seed} を実行してください")
     if not f.exists():
         th = learn(load_episodes(), 3, seed)
         np.savez_compressed(f, w=th.assoc.w, concepts=np.array(th.concepts))

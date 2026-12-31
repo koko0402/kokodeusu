@@ -275,9 +275,80 @@ def e9(summary):
     summary["E9"] = out
 
 
+def e10(summary):
+    h14, plus = load("e5_day_seed{s}_h14.json"), load("e5_day_seed{s}_plus.json")
+    e2b, e2p = load("e2_body_seed{s}_sparse.json"), load("e2_body_seed{s}_plus.json")
+    if not (plus and e2p):
+        return
+    def share(runs, state, lv):
+        return [float(np.mean([row["shares"][state]["word"] for row in r["runs"]
+                               if row["state"] == state and abs(row["level"] - lv) < 1e-9])) for r in runs]
+    out = {"E2_word_share": {}, "E5": {}}
+    for st in ("さみしさ", "好奇心"):
+        out["E2_word_share"][BODY_WORDS[st]] = {"元の経験_0.5": share(e2b, st, 0.5), "元の経験_1.0": share(e2b, st, 1.0),
+                                                 "足した経験_0.5": share(e2p, st, 0.5), "足した経験_1.0": share(e2p, st, 1.0)}
+    for name, runs in (("元の経験", h14), ("足した経験", plus)):
+        out["E5"][name] = {"lonely_on_when_high": [x["r10"]["さみしい"]["on_when_high"] for x in runs],
+                           "lonely_corr": [x["r10"]["さみしい"]["corr"] for x in runs],
+                           "sleepy_corr": [x["r10"]["眠い"]["corr"] for x in runs],
+                           "r2_linked": [x["r2_linked"] for x in runs],
+                           "recall_cortex": [x.get("recall_cortex") for x in runs]}
+    cv = P.Canvas(1300, 560, "E10 さみしい・知りたいの出来事を14個足して学ぶと（かたまりを小さくした脳、3個体）")
+    P.bars(cv, (20, 110, 640, 540), ["さみしい（状態1.0）", "知りたい（状態1.0）"],
+           {"元の経験": [share(e2b, "さみしさ", 1.0), share(e2b, "好奇心", 1.0)],
+            "足した経験": [share(e2p, "さみしさ", 1.0), share(e2p, "好奇心", 1.0)]},
+           ymax=0.8, subtitle="E2：状態の言葉が舞台で燃えていた時間")
+    if h14:
+        P.bars(cv, (680, 110, 1280, 540), ["さみしさが高い秒に「さみしい」", "さみしさが理由の話しかけの中身"],
+               {"元の経験": [out["E5"]["元の経験"]["lonely_on_when_high"], [v or 0 for v in out["E5"]["元の経験"]["r2_linked"]]],
+                "足した経験": [out["E5"]["足した経験"]["lonely_on_when_high"], [v or 0 for v in out["E5"]["足した経験"]["r2_linked"]]]},
+               ymax=1.0, subtitle="E5：1日のデモで、さみしさが考えと言葉に出たか")
+    cv.save(R / "fig_e10_experience.png")
+    summary["E10"] = out
+
+
+def e11(summary):
+    conds = [("_plus", "E10"), ("_plus_sal0", "気になる印を切る"), ("_plus_np2", "H15 p=2"),
+             ("_plus_np6", "H15 p=6（修正前）"), ("_plus_np6_fix", "H15 p=6＋修正")]
+    data = {}
+    for tag, name in conds:
+        runs = load("e5_day_seed{s}" + tag + ".json")
+        if runs:
+            data[name] = runs
+    if "H15 p=6＋修正" not in data:
+        return
+    names = list(data)
+    hi = [[x["r10"]["さみしい"]["on_when_high"] for x in data[n]] for n in names]
+    link = [[x["r2_linked"] or 0 for x in data[n]] for n in names]
+    sur = [[float(any(u["aloud"] and u["reason"].startswith("気になっていた") for u in x["utterances"])) for x in data[n]]
+           for n in names]
+    cv = P.Canvas(1300, 560, "E11 さみしいのに、さみしさを考えない理由（1日のデモ、3個体）")
+    P.bars(cv, (20, 110, 1280, 540), names, {"さみしさが高い秒に「さみしい」が燃えた": hi,
+                                              "さみしさが理由の話しかけの中身がつながった": link,
+                                              "驚いた組を考え直して話しかけた個体": sur},
+           ymax=1.0, subtitle="気になる印との注意の取り合い（H15）と、わかった瞬間の学習のバグ修正")
+    cv.save(R / "fig_e11_need.png")
+
+    def top3(rc):
+        v = [r for ep in rc.values() for r in ep.values()]
+        return sum(r <= 3 for r in v) / len(v)
+    nos = load("e5_day_seed{s}_plus_np6_fix_nosleep.json")
+    summary["E11"] = {n: {"lonely_on_when_high": h, "r2_linked": l, "surprise_talk": u,
+                          "lonely_corr": [x["r10"]["さみしい"]["corr"] for x in data[n]],
+                          "sleepy_corr": [x["r10"]["眠い"]["corr"] for x in data[n]],
+                          "recall_cortex_top3": [top3(x["recall_cortex"]) for x in data[n]]}
+                      for n, h, l, u in zip(names, hi, link, sur)}
+    if nos:
+        summary["E11"]["H15 p=6＋修正・眠らない"] = {"recall_cortex_top3": [top3(x["recall_cortex"]) for x in nos]}
+    longs = load("e8_r1_long_seed{s}.json")
+    if longs:
+        summary["E8_R1_10min"] = {k: [x[k] for x in longs] for k in
+                                  ("ignited_fraction", "cortex_max_hz", "unique_concepts", "follow", "null", "repeat")}
+
+
 def main():
     summary = {}
-    for f in (e1, e2, e3, e4, e5, e6, e7, e8, e9):
+    for f in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11):
         f(summary)
     (R / "autonomy_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])

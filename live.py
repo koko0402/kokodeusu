@@ -66,13 +66,23 @@ def main() -> None:
     ap.add_argument("--quiet", action="store_true", help="心の中のひと言を表示しない")
     ap.add_argument("--wide", action="store_true",
                     help="考えの舞台を以前の設定（皮質→舞台の結合 3.0）に戻す。既定は E8 の小さいかたまり（1.5）")
+    ap.add_argument("--base", action="store_true",
+                    help="元の経験ファイルだけで学んだ脳を使う。既定は、さみしい・知りたい出来事を足した脳（E10）")
     a = ap.parse_args()
     f = ROOT / "results" / f"assoc_seed{a.seed}.npz"
+    sys.path.insert(0, str(ROOT / "experiments"))
     if not f.exists():
         print("学習ずみの連想がないので、先に学習します（数分かかります）…")
-        sys.path.insert(0, str(ROOT / "experiments"))
         import common as C
         C.load_thinker(a.seed)
+    if not a.base:
+        fp = ROOT / "results" / f"assoc_plus_seed{a.seed}.npz"
+        if not fp.exists():
+            print("さみしい・知りたい出来事を足した経験を学びます（数分かかります）…")
+            import common as C
+            th = C.learn(C.load_episodes(ROOT / "data" / "experiences_plus.txt"), 3, a.seed)
+            np.savez_compressed(fp, w=th.assoc.w, concepts=np.array(th.concepts))
+        f = fp
     d = np.load(f)
     ag = make_agent(list(d["concepts"]), d["w"], seed=a.seed, awake_lr=a.awake_lr)
     if not a.wide:
