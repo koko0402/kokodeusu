@@ -90,34 +90,37 @@ def e3(summary):
     runs = load("e3_surprise_seed{s}.json")
     if not runs:
         return
-    conds = ["none", "tag", "learn", "full"]
-    names = ["どちらもなし", "気になる印だけ", "考えて学ぶだけ", "印＋考えて学ぶ"]
+    conds = ["none", "tag", "learn", "full", "focus"]
+    names = ["どちらもなし", "印だけ", "学ぶだけ", "印＋学ぶ", "1組ずつ＋学ぶ"]
+    conds_names = [(c, n) for c, n in zip(conds, names) if all(c in r["conds"] for r in runs)]
+    conds, names = [c for c, _ in conds_names], [n for _, n in conds_names]
     co = [[float(np.mean(list(r["conds"][c]["pair_co_ignition"].values()))) for r in runs if c in r["conds"]] for c in conds]
     def rank_gain(r, c):
         a0, a1 = r["conds"][c]["after_hearing"], r["conds"][c]["after_thinking"]
-        return float(np.mean([a1[k]["rank"] <= a0[k]["rank"] - 1 for k in a0]))
+        return float(np.mean([a1[k]["rank"] <= a0[k]["rank"] - 3 for k in a0]))   # 思い出しの順位は何もしなくても ±3 位ほどゆれる
     def worse(r, c):
         a0, a1 = r["conds"][c]["after_hearing"], r["conds"][c]["after_thinking"]
-        return float(np.mean([a1[k]["rank"] > a0[k]["rank"] + 1 for k in a0]))
+        return float(np.mean([a1[k]["rank"] >= a0[k]["rank"] + 3 for k in a0]))
     imp = [[rank_gain(r, c) for r in runs if c in r["conds"]] for c in conds]
     wor = [[worse(r, c) for r in runs if c in r["conds"]] for c in conds]
     side = [[r["conds"][c]["side_effect_rel"] for r in runs if c in r["conds"]] for c in conds]
-    cv = P.Canvas(1300, 560, "E3 驚いたことを、あとで自分から考え直して覚えるか（30秒×3個体、驚いた組4つ）")
-    P.bars(cv, (20, 110, 600, 540), names, {"驚いた組の2つが同時に燃えた時間": co}, ymax=0.4,
-           subtitle="考え直した量")
-    P.bars(cv, (640, 110, 1280, 540), names, {"思い出しの順位が上がった組": imp, "下がった組": wor,
+    tshare = [[r["conds"][c]["tagged_time_share"] for r in runs] for c in conds]
+    cv = P.Canvas(1500, 560, "E3 驚いたことを、あとで自分から考え直して覚えるか（30秒×3個体、驚いた組4つ）")
+    P.bars(cv, (20, 110, 700, 540), names, {"驚いた概念が燃えていた割合": tshare, "驚いた組の2つが同時に燃えた時間": co},
+           ymax=0.6, subtitle="考え直した量")
+    P.bars(cv, (740, 110, 1480, 540), names, {"思い出しの順位が3位以上上がった組": imp, "3位以上下がった組": wor,
                                               "関係ない連想の変化": side}, ymax=1.0, subtitle="覚えたか（手がかり→2つ目の語）")
     cv.save(R / "fig_e3_surprise.png")
-    summary["E3"] = {n: {"co_ignition": float(np.mean(a)), "rank_improved": float(np.mean(b)),
-                         "rank_worse": float(np.mean(w)), "side_effect": float(np.mean(s))}
-                     for n, a, b, w, s in zip(names, co, imp, wor, side)}
+    summary["E3"] = {n: {"tagged_time": float(np.mean(t)), "co_ignition": float(np.mean(a)),
+                         "rank_improved": float(np.mean(b)), "rank_worse": float(np.mean(w)),
+                         "side_effect": float(np.mean(s)), "improved_per_seed": b}
+                     for n, t, a, b, w, s in zip(names, tshare, co, imp, wor, side)}
 
 
 def e4(summary):
     out = {}
     series = {}
-    for tag, label in [("", "問いを舞台にも上げる（60mV）"), ("_off120", "問いは作業記憶だけ（120mV）"),
-                       ("_conj", "＋両方から届く概念を強める")]:
+    for tag, label in [("_off120", "問いを作業記憶に保つだけ"), ("_conj", "＋両方から届く概念を強める（H11b）")]:
         runs = load("e4_bridge_seed{s}" + tag + ".json")
         runs = [r for r in runs if len(r["trials"]) >= 20]
         if not runs:
@@ -157,9 +160,25 @@ def e5(summary):
                                           "recall": x["recall"]} for x in runs}
 
 
+def e6(summary):
+    runs = load("e6_temperament_seed{s}.json")
+    if not runs:
+        return
+    cv = P.Canvas(1100, 560, "E6 気質のちがう6個体：2回目のくせから1回目の個体を当てられるか（40秒×2回）")
+    labels = [f"経験{r['seed']}" for r in runs]
+    P.bars(cv, (20, 110, 520, 540), labels, {"当てた割合": [[r["identify_accuracy"]] for r in runs]}, ymax=1.0,
+           subtitle="個体の当てやすさ", chance=runs[0]["chance"])
+    P.bars(cv, (560, 110, 1080, 540), labels, {"同じ個体の1回目と2回目": [[r["dist_within"]] for r in runs],
+                                              "ちがう個体どうし": [[r["dist_between"]] for r in runs]},
+           ymax=4.0, pct=False, subtitle="くせの距離（小さいほど似ている）")
+    cv.save(R / "fig_e6_temperament.png")
+    summary["E6"] = {"identify_accuracy": [r["identify_accuracy"] for r in runs], "chance": runs[0]["chance"],
+                     "dist_within": [r["dist_within"] for r in runs], "dist_between": [r["dist_between"] for r in runs]}
+
+
 def main():
     summary = {}
-    for f in (e1, e2, e3, e4, e5):
+    for f in (e1, e2, e3, e4, e5, e6):
         f(summary)
     (R / "autonomy_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])

@@ -54,10 +54,17 @@ class DriveConfig:
     # 1/(1 + この値×強さ) 倍。0 で使わない（仮説 H8b：興味のあることには飽きにくい）
     anti_habituation: float = 0.0
     salience_mv: float = 100.0  # 気になる印が 1 のとき、その概念の皮質の集団を押す強さ [mV]
+    # 仮説 H9b：気になることは一度に1つだけ考える。いちばん驚いた組だけに印の入力を出し、
+    # その組を focus_ms のあいだ考えたら（2つが同時に燃えた時間の合計）、次の組に移る。
+    # False だと、気になる組すべてに同時に入力が出る（E3 の最初の版。全部が混ざった）。
+    focus_one: bool = False
+    focus_ms: float = 4000.0
+    focus_timeout_ms: float = 8000.0   # これだけ考えても2つが一緒に燃えなければ、あきらめて次へ
     tau_salience_s: float = 120.0   # 印は何もしなくても2分ほどで薄れる
     resolve_thr: float = 0.5    # 驚きがこれより下がったら解決とみなして印を外していく
     surprise_thr: float = 0.85  # これより大きい驚きに印をつける
     boredom_gain: float = 0.0   # 退屈 1 のとき、ゆらぎを (1 + gain) 倍にする。0 で使わない
+    base_noise: float = 1.0     # 退屈していないときのゆらぎの倍率（気質, 実験E6）
     tau_fast_ms: float = 300.0  # 「いまの舞台」の時定数
     tau_slow_ms: float = 5000.0  # 「最近の舞台」の時定数
     tau_bored_ms: float = 2000.0
@@ -78,6 +85,12 @@ class Drives:
             self.salience = np.zeros(m, dtype=np.float32)
         self.fast = np.zeros(m, dtype=np.float32)
         self.slow = np.zeros(m, dtype=np.float32)
+        self.queue: list = []        # 1つずつ考えるときの順番待ち [(a, b, 驚き)]
+        self.focus = None            # いま考えている組
+        self.focus_t = 0.0
+        self.focus_wall = 0.0
+        self.done_focus: list = []
+        self.gave_up: list = []
         self.apply()
 
     # ---- 予想と驚き --------------------------------------------------------
@@ -103,6 +116,8 @@ class Drives:
                     i = self.th.index[w]
                     self.salience[i] = max(self.salience[i], s)
         self.pairs.extend(found)
+        self.queue.extend(found)
+        self.queue.sort(key=lambda x: -x[2])
         self.apply()
         return found
 
@@ -132,9 +147,17 @@ class Drives:
                 gain += c.intero_gain * lv * a
                 if c.intero_mv:
                     cb[th.of_c == th.index[BODY_WORDS[state]]] += c.intero_mv * lv
-        gain += c.salience_gain * self.salience
-        if c.salience_mv and self.salience.any():
-            cb += c.salience_mv * self.salience[th.of_c]
+        sal = self.salience
+        if c.focus_one:
+            sal = np.zeros_like(self.salience)
+            if self.focus is None and self.queue:
+                self.focus, self.focus_t, self.focus_wall = self.queue.pop(0), 0.0, 0.0
+            if self.focus is not None:
+                for w in self.focus[:2]:
+                    sal[th.index[w]] = self.salience[th.index[w]]
+        gain += c.salience_gain * sal
+        if c.salience_mv and sal.any():
+            cb += c.salience_mv * sal[th.of_c]
         th.g_gain = gain if (gain != 1.0).any() else None
         if c.anti_habituation > 0:
             want = gain - 1.0
@@ -151,7 +174,21 @@ class Drives:
             nf, ns = np.linalg.norm(self.fast), np.linalg.norm(self.slow)
             sim = float(self.fast @ self.slow / (nf * ns)) if nf > 0 and ns > 0 else 0.0
             self.boredom += (sim - self.boredom) * (dt_ms / c.tau_bored_ms)
-            self.th.noise_scale = 1.0 + c.boredom_gain * max(self.boredom - 0.5, 0.0) * 2.0
+            self.th.noise_scale = c.base_noise * (1.0 + c.boredom_gain * max(self.boredom - 0.5, 0.0) * 2.0)
+        if c.focus_one and self.focus is not None:
+            a, b = (self.th.index[w] for w in self.focus[:2])
+            thr = 0.4 * self.th.cfg.kg * dt_ms / 1000 * 40   # 40Hz の4割以上なら「燃えている」とみなす
+            if g_counts[a] >= thr and g_counts[b] >= thr:
+                self.focus_t += dt_ms
+            self.focus_wall += dt_ms
+            if self.focus_t >= c.focus_ms:
+                self.done_focus.append(self.focus)
+                self.focus = None
+                self.apply()
+            elif self.focus_wall >= c.focus_timeout_ms:
+                self.gave_up.append(self.focus)
+                self.focus = None
+                self.apply()
         # 気になる印：時間で薄れる。組が予想できるようになっていれば（解決）早く外れる
         self.salience *= np.float32(np.exp(-dt_ms / (c.tau_salience_s * 1000.0)))
 

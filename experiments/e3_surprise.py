@@ -69,15 +69,21 @@ def main() -> None:
     ap.add_argument("--conds", type=str, default="none,tag,learn,full")
     ap.add_argument("--sal-mv", type=float, default=40.0)
     ap.add_argument("--tag", type=str, default="")
+    ap.add_argument("--merge", action="store_true", help="同じ個体の既存の結果に条件を足して保存する")
     a = ap.parse_args()
     ms = int(a.sec * 1000)
     out = {"seed": a.seed, "sec": a.sec, "awake_lr": a.awake_lr, "episodes": SURPRISES, "conds": {}}
     pairs = [(e[0], e[1]) for e in SURPRISES]
+    if a.merge:
+        f = C.ROOT / "results" / f"e3_surprise_seed{a.seed}.json"
+        if f.exists():
+            out["conds"] = json.loads(f.read_text(encoding="utf-8"))["conds"]
     for cond in a.conds.split(","):
         th = C.load_thinker(a.seed)
-        tag = cond in ("tag", "full")
+        tag = cond in ("tag", "full", "focus", "focus_tag")
         dr = Drives(th, DriveConfig(salience_gain=1.0 if tag else 0.0,
-                                    salience_mv=a.sal_mv if tag else 0.0))
+                                    salience_mv=a.sal_mv if tag else 0.0,
+                                    focus_one=cond.startswith("focus")))
         before_hear = {f"{x}→{y}": dr.surprise(x, y) for x, y in pairs}
         for ep in SURPRISES:
             if tag:
@@ -90,7 +96,7 @@ def main() -> None:
         if not tag:
             dr.pairs = [(x, y, dr.surprise(x, y)) for x, y in pairs]   # 測り直しのためだけに持つ
         snap0, A0 = snapshot(th, dr, pairs)
-        th.awake_lr = a.awake_lr if cond in ("learn", "full") else 0.0
+        th.awake_lr = a.awake_lr if cond in ("learn", "full", "focus") else 0.0
         r = run_with_drives(th, dr if tag else None, ms)
         th.awake_lr = 0.0
         on = r["g_hz"] >= 40.0
@@ -107,6 +113,8 @@ def main() -> None:
             "surprise_before_hearing": before_hear, "after_hearing": snap0, "after_thinking": snap1,
             "pair_co_ignition": co_on, "tagged_time_share": float(on[:, words].sum() / max(on.sum(), 1)),
             "side_effect_rel": side, "metrics": met,
+            "focus_done": [f"{x}→{y}" for x, y, _ in dr.done_focus] if tag else [],
+            "focus_gave_up": [f"{x}→{y}" for x, y, _ in dr.gave_up] if tag else [],
             "topics": [" ".join(th.concepts[c] for c in t.order[:6]) for t in T[:15]],
         }
         print(f"[{cond}] 組が同時に燃えた時間 " + " ".join(f"{k}:{v:.3f}" for k, v in co_on.items()), flush=True)

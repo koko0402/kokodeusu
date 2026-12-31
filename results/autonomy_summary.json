@@ -90,38 +90,94 @@
  },
  "E3": {
   "どちらもなし": {
-   "co_ignition": NaN,
-   "rank_improved": NaN,
-   "rank_worse": NaN,
-   "side_effect": NaN
+   "tagged_time": 0.06882869875001268,
+   "co_ignition": 0.006388888888888888,
+   "rank_improved": 0.08333333333333333,
+   "rank_worse": 0.0,
+   "side_effect": 0.0,
+   "improved_per_seed": [
+    0.0,
+    0.25,
+    0.0
+   ]
   },
-  "気になる印だけ": {
-   "co_ignition": NaN,
-   "rank_improved": NaN,
-   "rank_worse": NaN,
-   "side_effect": NaN
+  "印だけ": {
+   "tagged_time": 0.15379002657443405,
+   "co_ignition": 0.04611111111111111,
+   "rank_improved": 0.08333333333333333,
+   "rank_worse": 0.0,
+   "side_effect": 0.0,
+   "improved_per_seed": [
+    0.0,
+    0.25,
+    0.0
+   ]
   },
-  "考えて学ぶだけ": {
-   "co_ignition": NaN,
-   "rank_improved": NaN,
-   "rank_worse": NaN,
-   "side_effect": NaN
+  "学ぶだけ": {
+   "tagged_time": 0.2207796361458966,
+   "co_ignition": 0.04722222222222222,
+   "rank_improved": 0.08333333333333333,
+   "rank_worse": 0.3333333333333333,
+   "side_effect": 0.1216922402381897,
+   "improved_per_seed": [
+    0.0,
+    0.25,
+    0.0
+   ]
   },
-  "印＋考えて学ぶ": {
-   "co_ignition": 0.6745,
-   "rank_improved": 0.0,
-   "rank_worse": 1.0,
-   "side_effect": 0.0837738886475563
+  "印＋学ぶ": {
+   "tagged_time": 0.5340431786071246,
+   "co_ignition": 0.25066666666666665,
+   "rank_improved": 0.4166666666666667,
+   "rank_worse": 0.25,
+   "side_effect": 0.0867669905225436,
+   "improved_per_seed": [
+    0.5,
+    0.5,
+    0.25
+   ]
+  },
+  "1組ずつ＋学ぶ": {
+   "tagged_time": 0.1954971734808333,
+   "co_ignition": 0.04033333333333333,
+   "rank_improved": 0.08333333333333333,
+   "rank_worse": 0.25,
+   "side_effect": 0.10589730242888133,
+   "improved_per_seed": [
+    0.0,
+    0.25,
+    0.0
+   ]
   }
  },
  "E4": {
-  "問いを舞台にも上げる（60mV）": {
-   "両方": 0.10416666666666666,
-   "Aだけ": 0.14583333333333331,
+  "問いを作業記憶に保つだけ": {
+   "両方": 0.125,
+   "Aだけ": 0.15277777777777776,
    "Bだけ": 0.08333333333333333,
-   "chance": 0.010057471264367816,
-   "n_seeds": 2,
-   "n_trials": 48
+   "chance": 0.009578544061302681,
+   "n_seeds": 3,
+   "n_trials": 72
+  },
+  "＋両方から届く概念を強める（H11b）": {
+   "両方": 0.2638888888888889,
+   "Aだけ": 0.125,
+   "Bだけ": 0.09722222222222221,
+   "chance": 0.009578544061302681,
+   "n_seeds": 3,
+   "n_trials": 72
   }
+ },
+ "E6": {
+  "identify_accuracy": [
+   0.3333333333333333
+  ],
+  "chance": 0.16666666666666666,
+  "dist_within": [
+   2.208344628918754
+  ],
+  "dist_between": [
+   3.262831019473047
+  ]
  }
 }

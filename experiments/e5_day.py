@@ -39,7 +39,7 @@ def main() -> None:
     ap.add_argument("--alone1", type=float, default=60.0)
     ap.add_argument("--alone2", type=float, default=50.0)
     ap.add_argument("--sleep", type=float, default=40.0)
-    ap.add_argument("--awake-lr", type=float, default=0.05)
+    ap.add_argument("--awake-lr", type=float, default=0.0)
     ap.add_argument("--tag", type=str, default="")
     a = ap.parse_args()
     t_start = time.perf_counter()

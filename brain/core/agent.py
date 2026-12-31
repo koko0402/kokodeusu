@@ -52,6 +52,7 @@ class Agent:
         self._said: set[int] = set()
         self._last_aloud = -10**9
         self._insight_done: set[tuple[str, str]] = set()
+        self._reply_pending = False   # 話しかけられたら、次のひと言は返事として口に出す
         self.trace: list[dict] = []   # 1秒ごとの状態と舞台の様子
 
     # ---- 外からの出来事 --------------------------------------------------------
@@ -65,11 +66,13 @@ class Agent:
         if from_person:
             self.dr.body["さみしさ"] = 0.0   # 話しかけてもらえた
             self.dr.apply()
+            self._reply_pending = True
+            self._heard = set(episode)
         self.clock += len(episode) * (th.cfg.present_ms + th.cfg.gap_ms) + 200
         return found
 
     # ---- 起きている時間 --------------------------------------------------------
-    def live(self, ms: int, body_fn=None, win: int = 100) -> None:
+    def live(self, ms: int, body_fn=None, win: int = 100, on_say=None) -> None:
         th, dr = self.brain, self.dr
         th.awake_lr = self.awake_lr
         th.mode = "wake"
@@ -86,7 +89,10 @@ class Agent:
             if (self.clock + t0) % 2000 == 0 and dr.pairs:
                 dr.check_resolved()
             hz = cnt / th.cfg.kg / win * 1000
+            n_log = len(self.log)
             self._topic(set(np.flatnonzero(hz >= 40.0).tolist()), self.clock + t0 + win)
+            if on_say and len(self.log) > n_log:
+                on_say(self.log[-1])
             if (t0 + win) % 1000 == 0:
                 self.trace.append({"t": self.clock + t0 + win, **{k: round(v, 3) for k, v in dr.body.items()},
                                    "on": [th.concepts[c] for c in np.flatnonzero(hz >= 40.0)]})
@@ -124,6 +130,13 @@ class Agent:
                 self._insight_done.add((a, b))
                 words = [a, b] + [w for w in words if w not in (a, b)][: self.max_words - 2]
                 break
+        if not aloud and self._reply_pending:
+            # 聞いた言葉をそのまま返すのではなく、そこから連想した言葉を返す
+            rest = [w for w in words if w not in getattr(self, "_heard", set())]
+            if rest:
+                aloud, reason = True, "話しかけられたので返事をした"
+                words = rest
+                self._reply_pending = False
         if not aloud and body.get("さみしさ", 0) >= self.speak_thr and t - self._last_aloud >= self.speak_gap_ms:
             aloud, reason = True, f"さみしさ {body['さみしさ']:.2f}"
         if aloud:
@@ -144,11 +157,18 @@ class Agent:
         return rep
 
 
-def make_agent(concepts: list[str], assoc_w: np.ndarray, seed: int = 0, **kw) -> Agent:
+def make_agent(concepts: list[str], assoc_w: np.ndarray, seed: int = 0, dcfg: DriveConfig | None = None,
+               **kw) -> Agent:
+    """学習ずみの連想から、海馬つきの脳と欲求をそなえた Agent を作る。
+
+    気になる印は「一度に1組だけ」（focus_one）。全部の組に同時に印を出すと、驚いた概念が
+    ひとかたまりで燃え続けて、ほかのことを考えなくなった（実験E3・E5の予備実行）。
+    """
     from brain.core.thinker import ThinkerConfig
     br = MemoryBrain(concepts, ThinkerConfig(seed=seed), HippoConfig(gate_sleep=True))
     br.assoc.w[:] = assoc_w
-    return Agent(br, **kw)
+    dcfg = dcfg or DriveConfig(salience_mv=60.0, focus_one=True)
+    return Agent(br, dcfg=dcfg, **kw)
 
 
 __all__ = ["Agent", "Say", "make_agent", "BODY_WORDS"]
