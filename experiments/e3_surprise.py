@@ -70,6 +70,7 @@ def main() -> None:
     ap.add_argument("--sal-mv", type=float, default=40.0)
     ap.add_argument("--tag", type=str, default="")
     ap.add_argument("--merge", action="store_true", help="同じ個体の既存の結果に条件を足して保存する")
+    ap.add_argument("--insight-lr", type=float, default=0.5)
     a = ap.parse_args()
     ms = int(a.sec * 1000)
     out = {"seed": a.seed, "sec": a.sec, "awake_lr": a.awake_lr, "episodes": SURPRISES, "conds": {}}
@@ -80,10 +81,11 @@ def main() -> None:
             out["conds"] = json.loads(f.read_text(encoding="utf-8"))["conds"]
     for cond in a.conds.split(","):
         th = C.load_thinker(a.seed)
-        tag = cond in ("tag", "full", "focus", "focus_tag")
+        tag = cond in ("tag", "full", "focus", "focus_tag", "insight")
         dr = Drives(th, DriveConfig(salience_gain=1.0 if tag else 0.0,
                                     salience_mv=a.sal_mv if tag else 0.0,
-                                    focus_one=cond.startswith("focus")))
+                                    focus_one=cond.startswith("focus") or cond == "insight",
+                                    insight_lr=a.insight_lr if cond == "insight" else 0.0))
         before_hear = {f"{x}→{y}": dr.surprise(x, y) for x, y in pairs}
         for ep in SURPRISES:
             if tag:
@@ -99,6 +101,7 @@ def main() -> None:
         th.awake_lr = a.awake_lr if cond in ("learn", "full", "focus") else 0.0
         r = run_with_drives(th, dr if tag else None, ms)
         th.awake_lr = 0.0
+        th.learn_mask = None
         on = r["g_hz"] >= 40.0
         co_on = {f"{x}→{y}": float((on[:, th.index[x]] & on[:, th.index[y]]).mean()) for x, y in pairs}
         words = sorted({th.index[w] for p in pairs for w in p})

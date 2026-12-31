@@ -60,9 +60,15 @@ class DriveConfig:
     focus_one: bool = False
     focus_ms: float = 4000.0
     focus_timeout_ms: float = 8000.0   # これだけ考えても2つが一緒に燃えなければ、あきらめて次へ
+    # 仮説 H12（三要素学習）：起きている間の学習は、気になる組の2つが同時に燃えた瞬間
+    # （「わかった」のとき）だけ、その2つの概念にだけ起きる。ドーパミンの一時的な放出が
+    # 学習の「許可」になる、という三要素学習則（Frémaux & Gerstner 2016 など）をもとにした仮説。
+    # 0 で使わない。使うときは focus_one=True と組み合わせる。
+    insight_lr: float = 0.0
     tau_salience_s: float = 120.0   # 印は何もしなくても2分ほどで薄れる
     resolve_thr: float = 0.5    # 驚きがこれより下がったら解決とみなして印を外していく
     surprise_thr: float = 0.85  # これより大きい驚きに印をつける
+    max_tags_per_episode: int = 1
     boredom_gain: float = 0.0   # 退屈 1 のとき、ゆらぎを (1 + gain) 倍にする。0 で使わない
     base_noise: float = 1.0     # 退屈していないときのゆらぎの倍率（気質, 実験E6）
     tau_fast_ms: float = 300.0  # 「いまの舞台」の時定数
@@ -106,15 +112,22 @@ class Drives:
         return float(np.clip(1.0 - p[self.th.index[b]] / top, 0.0, 1.0))
 
     def hear(self, episode: list[str]) -> list[tuple[str, str, float]]:
-        """出来事を聞く前に、となりあう語の組ごとの驚きを測り、大きいものに印をつける。"""
+        """出来事を聞く前に、となりあう語の組ごとの驚きを測り、大きいものに印をつける。
+
+        印をつけるのは1つの出来事につき、いちばん驚いた組だけ（max_tags_per_episode）。
+        「朝 鳥 歌う 気持ちいい」のように3組とも予想外だと、3組すべてに印がついて
+        その出来事だけを考え続けた（E5 の予備実行）。
+        """
         found = []
         for a, b in zip(episode, episode[1:]):
             s = self.surprise(a, b)
             if s >= self.cfg.surprise_thr:
                 found.append((a, b, s))
-                for w in (a, b):
-                    i = self.th.index[w]
-                    self.salience[i] = max(self.salience[i], s)
+        found = sorted(found, key=lambda x: -x[2])[: self.cfg.max_tags_per_episode]
+        for a, b, s in found:
+            for w in (a, b):
+                i = self.th.index[w]
+                self.salience[i] = max(self.salience[i], s)
         self.pairs.extend(found)
         self.queue.extend(found)
         self.queue.sort(key=lambda x: -x[2])
@@ -175,11 +188,19 @@ class Drives:
             sim = float(self.fast @ self.slow / (nf * ns)) if nf > 0 and ns > 0 else 0.0
             self.boredom += (sim - self.boredom) * (dt_ms / c.tau_bored_ms)
             self.th.noise_scale = c.base_noise * (1.0 + c.boredom_gain * max(self.boredom - 0.5, 0.0) * 2.0)
+        if c.insight_lr > 0:
+            self.th.awake_lr = 0.0      # 「わかった」瞬間以外は学習しない
         if c.focus_one and self.focus is not None:
             a, b = (self.th.index[w] for w in self.focus[:2])
             thr = 0.4 * self.th.cfg.kg * dt_ms / 1000 * 40   # 40Hz の4割以上なら「燃えている」とみなす
-            if g_counts[a] >= thr and g_counts[b] >= thr:
+            both = g_counts[a] >= thr and g_counts[b] >= thr
+            if both:
                 self.focus_t += dt_ms
+            if c.insight_lr > 0:
+                if both:
+                    mask = np.zeros(self.th.m, dtype=bool)
+                    mask[[a, b]] = True
+                    self.th.learn_mask, self.th.awake_lr = mask, c.insight_lr
             self.focus_wall += dt_ms
             if self.focus_t >= c.focus_ms:
                 self.done_focus.append(self.focus)

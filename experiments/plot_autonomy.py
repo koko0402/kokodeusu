@@ -90,8 +90,8 @@ def e3(summary):
     runs = load("e3_surprise_seed{s}.json")
     if not runs:
         return
-    conds = ["none", "tag", "learn", "full", "focus"]
-    names = ["どちらもなし", "印だけ", "学ぶだけ", "印＋学ぶ", "1組ずつ＋学ぶ"]
+    conds = ["none", "tag", "learn", "full", "focus", "insight"]
+    names = ["どちらもなし", "印だけ", "学ぶだけ", "印＋学ぶ", "1組ずつ＋学ぶ", "わかった時だけ学ぶ"]
     conds_names = [(c, n) for c, n in zip(conds, names) if all(c in r["conds"] for r in runs)]
     conds, names = [c for c, _ in conds_names], [n for _, n in conds_names]
     co = [[float(np.mean(list(r["conds"][c]["pair_co_ignition"].values()))) for r in runs if c in r["conds"]] for c in conds]
@@ -105,10 +105,10 @@ def e3(summary):
     wor = [[worse(r, c) for r in runs if c in r["conds"]] for c in conds]
     side = [[r["conds"][c]["side_effect_rel"] for r in runs if c in r["conds"]] for c in conds]
     tshare = [[r["conds"][c]["tagged_time_share"] for r in runs] for c in conds]
-    cv = P.Canvas(1500, 560, "E3 驚いたことを、あとで自分から考え直して覚えるか（30秒×3個体、驚いた組4つ）")
-    P.bars(cv, (20, 110, 700, 540), names, {"驚いた概念が燃えていた割合": tshare, "驚いた組の2つが同時に燃えた時間": co},
+    cv = P.Canvas(1700, 560, "E3 驚いたことを、あとで自分から考え直して覚えるか（30秒×3個体、驚いた組4つ）")
+    P.bars(cv, (20, 110, 820, 540), names, {"驚いた概念が燃えていた割合": tshare, "驚いた組の2つが同時に燃えた時間": co},
            ymax=0.6, subtitle="考え直した量")
-    P.bars(cv, (740, 110, 1480, 540), names, {"思い出しの順位が3位以上上がった組": imp, "3位以上下がった組": wor,
+    P.bars(cv, (860, 110, 1680, 540), names, {"思い出しの順位が3位以上上がった組": imp, "3位以上下がった組": wor,
                                               "関係ない連想の変化": side}, ymax=1.0, subtitle="覚えたか（手がかり→2つ目の語）")
     cv.save(R / "fig_e3_surprise.png")
     summary["E3"] = {n: {"tagged_time": float(np.mean(t)), "co_ignition": float(np.mean(a)),
@@ -176,9 +176,26 @@ def e6(summary):
                      "dist_within": [r["dist_within"] for r in runs], "dist_between": [r["dist_between"] for r in runs]}
 
 
+def e7(summary):
+    runs = load("e7_rumination_seed{s}.json")
+    if not runs:
+        return
+    lrs = ["0.0", "0.02", "0.05"]
+    labels = ["学習なし", "学ぶ速さ0.02", "学ぶ速さ0.05"]
+    cv = P.Canvas(1100, 560, "E7 燃えている概念をすべて学ばせながら考えると（30秒×3個体）")
+    P.bars(cv, (20, 110, 520, 540), labels, {"出てきた概念の種類": [[r[l]["unique"] for r in runs] for l in lrs]},
+           ymax=100, pct=False, subtitle="出てきた概念の種類（全118）")
+    P.bars(cv, (560, 110, 1080, 540), labels, {"同じ話題への逆戻り": [[r[l]["repeat"] for r in runs] for l in lrs],
+                                              "連想の結合の変化": [[r[l]["assoc_change"] for r in runs] for l in lrs]},
+           ymax=1.0, subtitle="逆戻りと、連想の結合が30秒で変わった量")
+    cv.save(R / "fig_e7_rumination.png")
+    summary["E7"] = {l: {k: float(np.mean([r[l][k] for r in runs])) for k in ("unique", "repeat", "assoc_change", "topics_per_min")}
+                     for l in lrs}
+
+
 def main():
     summary = {}
-    for f in (e1, e2, e3, e4, e5, e6):
+    for f in (e1, e2, e3, e4, e5, e6, e7):
         f(summary)
     (R / "autonomy_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])

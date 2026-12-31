@@ -96,9 +96,10 @@ class Thinker:
         # ドーパミンやノルアドレナリンは入力を足すより「増幅率」を変える、という説に合わせる。
         self.g_gain: np.ndarray | None = None   # 概念ごと
         # 起きて考えている間の学習（「考えて気づく」）。0 なら学習しない。
-        # 1 以上の値のとき、舞台で燃えている概念の皮質細胞だけが、経験時の awake_lr 倍の速さで学ぶ。
+        # 0 より大きいとき、舞台で燃えている概念の皮質細胞だけが、経験時の awake_lr 倍の速さで学ぶ。
         self.awake_lr = 0.0
         self.g_tr = np.zeros(self.m, dtype=np.float32)  # 概念ごとの舞台の最近の活動（約20ms）
+        self.learn_mask: np.ndarray | None = None   # 起きている間に学習してよい概念（None なら燃えている概念すべて）
 
     # ---- 1ミリ秒 -----------------------------------------------------------
     def step(self, ext_c: np.ndarray | float = 0.0, learn: bool = False) -> tuple[np.ndarray, np.ndarray]:
@@ -151,6 +152,8 @@ class Thinker:
         燃えていない概念の細胞は、たまたま発火しても学習しない。
         """
         gate = new_c & (self.g_tr[self.of_c] > 6.0)   # 1概念10細胞で約30Hz以上燃えている
+        if self.learn_mask is not None:
+            gate &= self.learn_mask[self.of_c]
         lr = self.assoc.lr
         self.assoc.lr = lr * self.awake_lr
         self.assoc.learn(gate, gate)

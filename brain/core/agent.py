@@ -37,7 +37,7 @@ class Say:
 class Agent:
     brain: MemoryBrain
     dcfg: DriveConfig = field(default_factory=DriveConfig)
-    awake_lr: float = 0.05
+    awake_lr: float = 0.0   # 燃えている概念すべてを学ぶ学習（E7 で堂々めぐりになったので既定はオフ）
     speak_thr: float = 0.6
     speak_gap_ms: int = 8000
     max_words: int = 4
@@ -163,11 +163,13 @@ def make_agent(concepts: list[str], assoc_w: np.ndarray, seed: int = 0, dcfg: Dr
 
     気になる印は「一度に1組だけ」（focus_one）。全部の組に同時に印を出すと、驚いた概念が
     ひとかたまりで燃え続けて、ほかのことを考えなくなった（実験E3・E5の予備実行）。
+    起きている間の学習は「わかった」瞬間の2概念だけ（insight_lr, H12）。燃えている概念を
+    すべて学ばせると、30秒で考えが10概念の堂々めぐりに落ちた（実験E7）。
     """
     from brain.core.thinker import ThinkerConfig
     br = MemoryBrain(concepts, ThinkerConfig(seed=seed), HippoConfig(gate_sleep=True))
     br.assoc.w[:] = assoc_w
-    dcfg = dcfg or DriveConfig(salience_mv=60.0, focus_one=True)
+    dcfg = dcfg or DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=0.5)
     return Agent(br, dcfg=dcfg, **kw)
 
 
