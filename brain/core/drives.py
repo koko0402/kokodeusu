@@ -101,6 +101,8 @@ class Drives:
         self.focus_wall = 0.0
         self.done_focus: list = []
         self.gave_up: list = []
+        self.intent: dict = {}       # 話す意図（H16）
+        self.spoken = None           # 言った言葉への飽き（H17）
         self.apply()
 
     # ---- 予想と驚き --------------------------------------------------------
@@ -178,7 +180,9 @@ class Drives:
         gain += c.salience_gain * sal
         if c.salience_mv and sal.any():
             cb += c.salience_mv * sal[th.of_c]
-        for word, mv in getattr(self, "intent", {}).items():   # 話す意図（H16、agent.py が設定する）
+        if self.spoken is not None:   # 言ったことには飽きる（H17、agent.py が設定する）
+            gain = gain * (1.0 - self.spoken)
+        for word, mv in self.intent.items():   # 話す意図（H16、agent.py が設定する）
             if word in th.index:
                 cb[th.of_c == th.index[word]] += mv
         th.g_gain = gain if (gain != 1.0).any() else None

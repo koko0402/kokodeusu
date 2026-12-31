@@ -47,6 +47,11 @@ class Agent:
     # 準備を始めて 300ms 以上たってから出てきた話題を口に出す。0 で使わない（実験E12）。
     intent_mv: float = 50.0
     prepare_ms: int = 1500
+    # 仮説 H17（言ったことには飽きる）：口に出した言葉の舞台の利得を、spoken_drop だけ下げ、
+    # spoken_tau_ms でゆっくり戻す（自分の声を聞いて、同じことを言いにくくなる）。
+    # 話す理由の言葉（さみしい）は下げない。0 で使わない。
+    spoken_drop: float = 0.0
+    spoken_tau_ms: float = 30000.0
     speak_gap_ms: int = 8000
     max_words: int = 4
     log: list[Say] = field(default_factory=list)
@@ -98,6 +103,10 @@ class Agent:
                 if sg.any():
                     cnt += np.bincount(th.of_g[sg], minlength=th.m)
             dr.update(cnt, win)
+            if self.spoken_drop > 0 and dr.spoken is not None:
+                dr.spoken *= np.float32(np.exp(-win / self.spoken_tau_ms))
+                if (t0 + win) % 1000 == 0:
+                    dr.apply()
             if self._prep_t is not None and self.clock + t0 + win - self._prep_t >= self.prepare_ms:
                 self._end_prep()   # 準備の時間内に話題が出なかったら、準備をやめる（次の機会にまた話そうとする）
             if (self.clock + t0) % 2000 == 0 and dr.pairs:
@@ -161,6 +170,15 @@ class Agent:
                 self._end_prep()
         if aloud:
             self._last_aloud = t
+            if self.spoken_drop > 0:
+                th = self.brain
+                if self.dr.spoken is None:
+                    self.dr.spoken = np.zeros(th.m, dtype=np.float32)
+                keep = set(BODY_WORDS.values())
+                for w in words:
+                    if w not in keep:
+                        self.dr.spoken[th.index[w]] = self.spoken_drop
+                self.dr.apply()
         self.log.append(Say(t, words, aloud, reason, body))
 
     def _start_prep(self, t: int) -> None:
