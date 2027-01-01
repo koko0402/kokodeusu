@@ -1,7 +1,7 @@
 // 1つのHTMLにまとめる：node build.mjs → dist/index.html（通信なしで動く）
 import fs from 'fs'; import { Mind } from './src/mind.js'; import { data } from './src/node.js'; import { Rng } from './src/lif.js';
 const here = (p) => new URL(p, import.meta.url), read = (p) => fs.readFileSync(here(p), 'utf8');
-const SEED = 7, m = new Mind(data, { seed: SEED, now: Date.parse('2027-01-02T00:00:00+09:00') }); m.grow(2);
+const SEED = 7, m = new Mind(data, { seed: SEED, now: Date.parse('2027-01-02T00:00:00+09:00') }); m.grow(2); for (let i = 0; i < 300; i++) { m.tick(3000, 0); m.think(); } m.mem.rest(0.1); m.want = []; m.ask = [];   // 渡す前に、ひとりで300回考えさせておく
 const S = m.st, n = S.m, r = new Rng(4), P = Array.from({ length: n }, () => [r.normal(), r.normal()]), N = [];   // 図の位置：結びつきの強い言葉どうしを近くに置く
 for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (a !== b && S.W[a * S.cap + b] > 0.15) N.push([a, b, S.W[a * S.cap + b]]);
 for (let t = 0; t < 500; t++) {

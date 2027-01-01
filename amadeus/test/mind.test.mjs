@@ -24,3 +24,9 @@ test('静かにしてと言われると、話しかけにくくなる', () => { 
 test('閉じていた時間も、考えと眠りが進む', () => { const m = mk(); talk(m, 'タマは猫だよ'); const r = m.away(DAY); assert.ok(r.slept >= 1 && r.think > 0 && r.hyp.length > 0); });
 test('めちゃくちゃな入力でも止まらない', () => { const m = mk(); for (const s of ['？？？', 'ああああああああ', '<script>alert(1)</script>', '😀😀', 'a'.repeat(500), '。', 'のはがをに', '1234567890', 'です', 'なんで', 'うん', '違う']) assert.ok(Array.isArray(m.hear(s))); });
 test('同じ言葉でも、別の日の出来事は別に覚える', () => { const m = mk(); talk(m, '明日テストがある'); assert.ok(m.mem.eps.some((e) => e.src === 'heard' && e.future && get(e, '主') === 'テスト')); assert.ok(m.mem.eps.some((e) => e.src === 'child' && e.day === undefined && get(e, '主') === 'テスト')); });
+const steps = (m, n) => { for (let i = 0; i < n; i++) { m.tick(3000, 0); m.think(); } };
+const teach4 = (m) => talk(m, ...[['タキ', 'ムロ', 'セト'], ['ヨネ', 'カジ', 'ホリ'], ['ナギ', 'ソマ', 'クレ'], ['リツ', 'モカ', 'ハヤ']].flatMap(([a, b, c]) => [`${a}のミトリは${b}だよ`, `${b}のカナリは${c}だよ`, `${a}のソラノは${c}だよ`]), 'ユズのミトリはトワだよ', 'トワのカナリはシキだよ');
+test('教わった新しい関係から、考え方を自分で見つけて使う', () => { const m = mk(); teach4(m); steps(m, 200); assert.match(talk(m, 'ユズのソラノは誰？'), /シキかもしれません/); assert.match(talk(m, 'どうしてそう思うの？'), /トワ.*回当たっています/); });
+test('見つけた考え方は、保存して読み直しても残る', () => { const m = mk(); teach4(m); steps(m, 200); const k = Mind.load(data, JSON.parse(JSON.stringify(m.save())), { flow: false }), on = (x) => x.rules.L.filter((r) => x.rules.ok(r)).map((r) => r.k).sort(); assert.ok(on(m).length > 0); assert.deepEqual(on(k), on(m)); });
+test('考え方がさがせないと、同じ質問に知らないと答える', () => { const m = mk(); m.rules.on = false; m.rules.L = []; teach4(m); steps(m, 50); assert.match(talk(m, 'ユズのソラノは誰？'), /知りません/); });
+test('くらべる文：逆向きには、はいと言わない', () => { const m = mk(); assert.match(talk(m, '象はねずみより大きいよ', 'ねずみは象より大きい？'), /^(いいえ|たぶん違います|わかりません)/); });
