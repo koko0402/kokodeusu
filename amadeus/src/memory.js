@@ -1,6 +1,7 @@
 // 海馬：出来事を1回で覚える。brain/core/events.py の考え方（語＋役の結びつきの細胞 → 出来事の細胞）を、
 // 会話で語が増えつづけても動くように書き直したもの。結合は「ある所だけ」持つ（計算結果は全部持つのと同じ）。
 import { LIF, Rng } from './lif.js';
+import { rels } from './rules.js';
 const NP = 3000, KE = 12;                               // 結びつきの細胞の数、出来事1つに割り当てる細胞の数
 const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 export const key = (p) => p.f.map((x) => x.join('/')).sort().join('|') + (p.neg ? '|否' : '');
@@ -27,7 +28,8 @@ export class Hippo {
     this.index(e); return e;
   }
   index(e) {
-    e.cells = [...new Set(e.f.flatMap(([w, r]) => this.cells(w, r)))];
+    const own = rels(e).filter((z) => /\|の$/.test(z[0])).flatMap((z) => [[z[1], 'の'], [z[2], 'の先']]);   // 「ケンの父はタロウ」は、ケンからもタロウからも思い出せる
+    e.cells = [...new Set([...e.f, ...own].flatMap(([w, r]) => this.cells(w, r)))];
     for (const c of e.cells) this.inv[c].push(e); this.eps.push(e); this.id.set(e.id, e); this.byKey.set(key(e), e);
   }
   drop(e) {
