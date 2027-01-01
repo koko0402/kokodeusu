@@ -219,6 +219,30 @@ class Agent:
             return " ".join(self.lang.decode(say.words[:2] + ["不思議"]))
         return ""
 
+    def answer(self, words: list[str], top: int = 2, ach: float = 0.15, hippo: bool = False) -> tuple[list[str], str]:
+        """聞かれたことに、自分の記憶から答える（H32）。
+
+        聞いた言葉（「猫」「好き」）を手がかりに皮質と海馬を押し、ほかにいちばん強く燃えた概念を
+        top 個まで答えの言葉にする（思い出しの回路 recall と同じ）。それを聞いた言葉と一緒に、言葉の順番の
+        回路で文にする。何も燃えなければ答えの言葉は空。考えの流れは一度止まる。
+        既定は皮質だけで思い出す（海馬を使うと、直前に聞いた質問の言葉が答えに混ざった。実験E20）。
+        そのため、今日聞いたばかりで眠って移していない出来事には答えにくい。
+        """
+        br = self.brain
+        cues = [w for w in dict.fromkeys(words) if w in br.index]
+        if not cues:
+            return [], ""
+        h, cb, gg = br.hippo, br.c_bias, br.g_gain
+        br.hippo = hippo
+        br.c_bias = br.g_gain = None   # 気になっている組や欲求の押しは、答えの思い出しに混ぜない
+        act = br.recall(cues, ach=ach)
+        br.hippo, br.c_bias, br.g_gain = h, cb, gg
+        for w in cues:
+            act[br.index[w]] = -1
+        ans = [br.concepts[i] for i in np.argsort(-act)[:top] if act[i] > 0]
+        sent = " ".join(self.lang.decode(cues + ans)) if (self.lang is not None and ans) else " ".join(ans)
+        return ans, sent
+
     def _sentence(self, words: list[str], reason: str) -> str:
         """仮説 H26（理由と問いを言葉にする）：話す理由の言葉も、言いたい言葉に加えて文にする。
         さみしさが理由なら「さみしい」を、気になっていた組なら問いの言葉「どうして」を足す。

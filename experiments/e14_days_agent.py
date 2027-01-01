@@ -57,6 +57,9 @@ def main() -> None:
                     help="仮説 H30：起きている間の皮質の連想の結合の短期抑圧（1回の発火で使う伝達物質の割合、0 で使わない）")
     ap.add_argument("--std-tau", type=float, default=2000.0, help="H30 の伝達物質が回復する時定数 [ms]")
     ap.add_argument("--std-exempt-body", action="store_true", help="H30 の抑圧を、体の状態の言葉の集団にはかけない")
+    ap.add_argument("--pair-u", type=float, default=0.0,
+                    help="仮説 H31：一緒に燃えている概念どうしの結合だけが疲れる強さ（0 で使わない）")
+    ap.add_argument("--pair-tau", type=float, default=5000.0, help="H31 の回復の時定数 [ms]")
     ap.add_argument("--save-w", action="store_true", help="5日後の概念どうしの結合の強さを保存する（分析用）")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
@@ -92,6 +95,7 @@ def main() -> None:
         br.assoc.soft_bound = a.soft_bound
     from brain.core.agent import set_cortex_std
     set_cortex_std(br, a.std_u, a.std_tau, exempt_body=a.std_exempt_body)
+    br.pair_u, br.pair_tau, br.pair_R = a.pair_u, a.pair_tau, None
     def concept_w():
         W = br.assoc.w
         M = np.add.reduceat(np.add.reduceat(W, np.arange(0, W.shape[0], br.cfg.k), axis=0),

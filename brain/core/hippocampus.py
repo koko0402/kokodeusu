@@ -87,6 +87,15 @@ class MemoryBrain(Thinker):
         self.res_h += (1.0 - self.res_h) / h.tau_rec
         self.h_tr *= np.float32(np.exp(-1.0 / h.gate_tau))
         self.h_tr += cnt_h
+        if getattr(self, "pair_u", 0.0) > 0 and self.mode == "wake":
+            if getattr(self, "pair_R", None) is None:
+                self.pair_R = np.ones((self.m, self.m), dtype=np.float32)
+                self.pair_a = np.zeros(self.m, dtype=np.float32)
+            self.pair_a *= np.float32(np.exp(-1.0 / 20.0))
+            self.pair_a += cnt_c / self.cfg.k
+            act = np.minimum(self.pair_a, 1.0)
+            self.pair_R -= self.pair_u * np.outer(act, act) * self.pair_R
+            self.pair_R += (1.0 - self.pair_R) / self.pair_tau
         if getattr(self, "std_u_c", 0.0) > 0:
             if getattr(self, "res_c", None) is None:
                 self.res_c = np.ones(self.nc, dtype=np.float32)
@@ -102,7 +111,18 @@ class MemoryBrain(Thinker):
             if mode != "sleep":
                 # アセチルコリンが多い（注意して起きている）ほど、皮質の連想の信号は弱まる
                 u_c = getattr(self, "std_u_c", 0.0)
-                if u_c > 0 and mode == "wake":
+                if getattr(self, "pair_u", 0.0) > 0 and mode == "wake":
+                    # 仮説 H31：一緒に燃えている概念どうしの結合だけが一時的に疲れる（後ろの細胞も燃えているときだけ
+                    # 伝達が細る、逆行性の抑圧に近いと推測）。かたまりの中で燃え合う力は弱まるが、
+                    # 燃えている概念から、まだ燃えていない概念へ出る連想の道は疲れない
+                    idx = np.flatnonzero(sc)
+                    if idx.size:
+                        R = self.pair_R[self.of_c[idx]][:, self.of_c]
+                        a = (self.assoc.w[idx] * R).sum(axis=0)
+                    else:
+                        a = 0.0
+                    cur_c = cur_c + (1.0 - self.ach) * a
+                elif u_c > 0 and mode == "wake":
                     # 仮説 H30：皮質の連想の結合にも短期抑圧。燃え続けた概念の集団は、ほかの概念へ送る
                     # 信号が一時的に細る（伝達物質の枯渇、Tsodyks–Markram）。短い手がかりの思い出しには
                     # ほとんど効かず、同じ記憶が長く居座るのだけを弱める、という予想
@@ -179,6 +199,8 @@ class MemoryBrain(Thinker):
         「交互の再生」。新しい記憶だけを入れると古い記憶が弱まるのを防ぐ案）。
         """
         ws, self.workspace, self.mode = self.workspace, False, "sleep"
+        if getattr(self, "pair_R", None) is not None:
+            self.pair_R[:] = 1.0   # H31：眠ると疲れは抜ける
         nz, self.H.p.noise = self.H.p.noise, self.hc.noise_sleep
         replayed = np.zeros(self.m)
         hip = self.hippo

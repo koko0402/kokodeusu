@@ -31,6 +31,9 @@ sys.path.insert(0, str(ROOT))
 from brain.core.agent import make_agent  # noqa: E402
 
 
+QWORDS = ("何", "なに", "なん", "どこ", "だれ", "誰", "いつ", "どんな", "どう")
+
+
 def tokenize(text: str, vocab: list[str]) -> tuple[list[str], list[str]]:
     """スペースなしの日本語でも、知っている言葉を長い順に見つけて取り出す。"""
     words, unknown = [], []
@@ -67,6 +70,7 @@ def main() -> None:
     ap.add_argument("--wide", action="store_true",
                     help="考えの舞台を以前の設定（皮質→舞台の結合 3.0）に戻す。既定は E8 の小さいかたまり（1.5）")
     ap.add_argument("--words", action="store_true", help="文にせず、言葉を並べるだけで話す（E15 より前の話し方）")
+    ap.add_argument("--old-reply", action="store_true", help="返事を、聞いた言葉から思い出して答えるのではなく、次に考えたことにする（E20 より前）")
     ap.add_argument("--base", action="store_true",
                     help="元の経験ファイルだけで学んだ脳を使う。既定は、さみしい・知りたい出来事を足した脳（E10）")
     a = ap.parse_args()
@@ -137,6 +141,8 @@ def main() -> None:
                       "\n★ 「……」　（理由をうまく言葉にできない）\n", flush=True)
                 continue
             words, unknown = tokenize(line, vocab)
+            unknown = [u for u in unknown if u.strip("？?がのをにはもでへやねよなかだ") and
+                       not u.strip("？?がのをにはもでへやねよなかだ").startswith(QWORDS)]
             if unknown:
                 print("   （知らない言葉: " + "、".join(unknown) + "）")
             if words:
@@ -144,6 +150,14 @@ def main() -> None:
                 alone = 0
                 print("   （聞きとった: " + " ".join(words) + "）"
                       + ("　…え、" + "、".join(f"{x}のあとに{y}？" for x, y, _ in found) if found else ""))
+                if not a.old_reply:
+                    # H32：聞いた言葉を手がかりに思い出して答える（いまの考えの続きではなく）
+                    ans, sent = ag.answer(words)
+                    ag._reply_pending = False
+                    if ans:
+                        why = "聞かれたことを思い出して答えた" if any(q in line for q in QWORDS) or line.rstrip().endswith(("？", "?")) \
+                            else "聞いたことから思い出して返事をした"
+                        print(f"\n★ 「{sent}」　（{why}）\n", flush=True)
         t0 = time.perf_counter()
 
         def body(t, b, base=alone):

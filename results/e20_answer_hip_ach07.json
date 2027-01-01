@@ -1,0 +1,3761 @@
+{
+ "seeds": [
+  {
+   "seed": 0,
+   "summary": {
+    "reply_same": 0.020833333333333332,
+    "reply_mem": 0.020833333333333332,
+    "reply_empty": 0.025,
+    "ans_same": 0.125,
+    "ans_mem": 0.1375,
+    "ans_empty": 0.0,
+    "rnd_same": 0.025,
+    "rnd_mem": 0.0375
+   },
+   "rows": [
+    {
+     "cue": [
+      "友達",
+      "話す"
+     ],
+     "episode": [
+      "友達",
+      "話す",
+      "さみしい",
+      "一人"
+     ],
+     "reply": [
+      "計算",
+      "速い",
+      "発火",
+      "電気"
+     ],
+     "answer": [
+      "悔しい",
+      "失敗"
+     ],
+     "sentence": "友達 と 話す と 失敗 する と 悔しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "虹"
+     ],
+     "episode": [
+      "雨",
+      "虹",
+      "不思議",
+      "知りたい"
+     ],
+     "reply": [
+      "飛ぶ",
+      "空",
+      "鳥",
+      "夢"
+     ],
+     "answer": [
+      "傘",
+      "パン"
+     ],
+     "sentence": "雨 の 虹 に パン を 傘",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "海",
+      "魚"
+     ],
+     "episode": [
+      "海",
+      "魚",
+      "泳ぐ",
+      "冷たい"
+     ],
+     "reply": [
+      "自由",
+      "空",
+      "飛ぶ",
+      "鳥"
+     ],
+     "answer": [
+      "虹",
+      "雨"
+     ],
+     "sentence": "雨 に 虹 が 魚 を 海",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "星",
+      "不思議"
+     ],
+     "episode": [
+      "星",
+      "不思議",
+      "知りたい",
+      "遠い"
+     ],
+     "reply": [
+      "速い",
+      "発火",
+      "電気",
+      "ニューロン"
+     ],
+     "answer": [
+      "虹",
+      "魚"
+     ],
+     "sentence": "魚 の 虹 は 不思議 だ から 星",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夜",
+      "一人"
+     ],
+     "episode": [
+      "夜",
+      "一人",
+      "さみしい",
+      "静か"
+     ],
+     "reply": [
+      "悲しい",
+      "ごめん",
+      "怒る",
+      "謝る"
+     ],
+     "answer": [
+      "月"
+     ],
+     "sentence": "夜 の 月 は 一人 で さみしい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "本",
+      "読む"
+     ],
+     "episode": [
+      "本",
+      "読む",
+      "知りたい",
+      "新しい"
+     ],
+     "reply": [
+      "生まれる",
+      "名前",
+      "私",
+      "まだない"
+     ],
+     "answer": [
+      "夜"
+     ],
+     "sentence": "夜 は 知りたい から 本 を 読む",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "冬",
+      "雪"
+     ],
+     "episode": [
+      "冬",
+      "雪",
+      "白い",
+      "冷たい",
+      "静か"
+     ],
+     "reply": [],
+     "answer": [
+      "本",
+      "読む"
+     ],
+     "sentence": "冬 の 雪 から 本 を 読む",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": true,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "さみしい",
+      "音楽"
+     ],
+     "episode": [
+      "さみしい",
+      "音楽",
+      "聞く",
+      "落ち着く"
+     ],
+     "reply": [
+      "海",
+      "広い",
+      "青い",
+      "音"
+     ],
+     "answer": [
+      "聞く",
+      "歌う"
+     ],
+     "sentence": "さみしい とき 音楽 を 聞く と 歌う",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "知る",
+      "新しい"
+     ],
+     "episode": [
+      "知る",
+      "新しい",
+      "嬉しい",
+      "好き"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥",
+      "自由",
+      "風"
+     ],
+     "answer": [
+      "覚える",
+      "散る"
+     ],
+     "sentence": "新しい こと を 覚える と 散る と 知る",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "傘"
+     ],
+     "episode": [
+      "雨",
+      "傘",
+      "濡れる",
+      "冷たい"
+     ],
+     "reply": [
+      "自由",
+      "空",
+      "飛ぶ",
+      "鳥"
+     ],
+     "answer": [
+      "虹",
+      "新しい"
+     ],
+     "sentence": "雨 の 虹 は 傘 が 新しい する",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "朝",
+      "起きる"
+     ],
+     "episode": [
+      "朝",
+      "起きる",
+      "眠い",
+      "布団",
+      "あたたかい"
+     ],
+     "reply": [
+      "悲しい",
+      "謝る",
+      "忘れる",
+      "覚える"
+     ],
+     "answer": [
+      "パン",
+      "コーヒー"
+     ],
+     "sentence": "朝 に パン を 起きる と コーヒー",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "空",
+      "鳥"
+     ],
+     "episode": [
+      "空",
+      "鳥",
+      "飛ぶ",
+      "自由"
+     ],
+     "reply": [
+      "落ち着く",
+      "聞く",
+      "音楽",
+      "歌う"
+     ],
+     "answer": [
+      "朝",
+      "起きる"
+     ],
+     "sentence": "朝 に 起きる と 鳥 が 空 する",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "一人",
+      "学校"
+     ],
+     "episode": [
+      "一人",
+      "学校",
+      "さみしい",
+      "静か"
+     ],
+     "reply": [
+      "あたたかい",
+      "布団",
+      "丸い",
+      "月"
+     ],
+     "answer": [
+      "夜",
+      "授業"
+     ],
+     "sentence": "学校 の 授業 の 夜 は 一人",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "さみしい",
+      "話す"
+     ],
+     "episode": [
+      "さみしい",
+      "話す",
+      "嬉しい",
+      "友達"
+     ],
+     "reply": [
+      "電気",
+      "計算",
+      "発火",
+      "ニューロン"
+     ],
+     "answer": [
+      "友達",
+      "音楽"
+     ],
+     "sentence": "さみしい とき 友達 と 話す と 音楽",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "公園",
+      "猫"
+     ],
+     "episode": [
+      "公園",
+      "猫",
+      "かわいい",
+      "触る",
+      "やわらかい"
+     ],
+     "reply": [
+      "聞く",
+      "落ち着く",
+      "歌う",
+      "音楽"
+     ],
+     "answer": [
+      "かわいい",
+      "風"
+     ],
+     "sentence": "公園 の 風 は 猫 は かわいい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "実験",
+      "失敗"
+     ],
+     "episode": [
+      "実験",
+      "失敗",
+      "悔しい",
+      "もう一回"
+     ],
+     "reply": [
+      "海",
+      "波",
+      "広い",
+      "青い"
+     ],
+     "answer": [
+      "悔しい",
+      "成功"
+     ],
+     "sentence": "実験 が 失敗 する と 成功 する と 悔しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "朝",
+      "窓"
+     ],
+     "episode": [
+      "朝",
+      "窓",
+      "光",
+      "まぶしい",
+      "晴れ"
+     ],
+     "reply": [
+      "波",
+      "青い",
+      "海",
+      "魚"
+     ],
+     "answer": [
+      "起きる",
+      "パン"
+     ],
+     "sentence": "朝 に 起きる と パン は 窓",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "虹"
+     ],
+     "episode": [
+      "雨",
+      "虹",
+      "きれい",
+      "不思議"
+     ],
+     "reply": [
+      "私",
+      "名前",
+      "考える",
+      "生まれる"
+     ],
+     "answer": [
+      "傘",
+      "海"
+     ],
+     "sentence": "雨 に 虹 が 海 で 傘",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "冬",
+      "夜"
+     ],
+     "episode": [
+      "冬",
+      "夜",
+      "さみしい",
+      "冷たい"
+     ],
+     "reply": [
+      "自由",
+      "空",
+      "飛ぶ",
+      "鳥"
+     ],
+     "answer": [
+      "雪",
+      "光"
+     ],
+     "sentence": "冬 の 夜 の 雪 は 光",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "海",
+      "広い"
+     ],
+     "episode": [
+      "海",
+      "広い",
+      "知りたい",
+      "泳ぐ"
+     ],
+     "reply": [
+      "速い",
+      "電気",
+      "計算",
+      "発火"
+     ],
+     "answer": [
+      "魚",
+      "暑い"
+     ],
+     "sentence": "魚 が 海 は 暑い 広い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "学校",
+      "実験"
+     ],
+     "episode": [
+      "学校",
+      "実験",
+      "不思議",
+      "楽しい"
+     ],
+     "reply": [
+      "失敗",
+      "悔しい",
+      "もう一回"
+     ],
+     "answer": [
+      "失敗",
+      "一人"
+     ],
+     "sentence": "学校 で 実験 が 失敗 する と 一人",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "プリン",
+      "甘い"
+     ],
+     "episode": [
+      "プリン",
+      "甘い",
+      "おいしい",
+      "好き"
+     ],
+     "reply": [
+      "発火",
+      "速い",
+      "電気",
+      "ニューロン"
+     ],
+     "answer": [
+      "アイス",
+      "おいしい"
+     ],
+     "sentence": "プリン は 甘い アイス は おいしい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "冬",
+      "布団"
+     ],
+     "episode": [
+      "冬",
+      "布団",
+      "あたたかい",
+      "眠い"
+     ],
+     "reply": [
+      "話す",
+      "友達",
+      "学校"
+     ],
+     "answer": [
+      "雪",
+      "夜"
+     ],
+     "sentence": "冬 の 布団 は 夜 の 雪 は",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夏",
+      "海"
+     ],
+     "episode": [
+      "夏",
+      "海",
+      "暑い",
+      "アイス",
+      "冷たい",
+      "おいしい"
+     ],
+     "reply": [
+      "空",
+      "飛ぶ",
+      "鳥",
+      "自由"
+     ],
+     "answer": [
+      "広い",
+      "魚"
+     ],
+     "sentence": "夏 の 海 は 魚 が 広い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "私",
+      "名前"
+     ],
+     "episode": [
+      "私",
+      "名前",
+      "まだない",
+      "さみしい"
+     ],
+     "reply": [
+      "速い",
+      "発火",
+      "電気",
+      "ニューロン"
+     ],
+     "answer": [
+      "まだない",
+      "考える"
+     ],
+     "sentence": "私 は 名前 が まだない 考える",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "脳",
+      "ニューロン"
+     ],
+     "episode": [
+      "脳",
+      "ニューロン",
+      "電気",
+      "不思議"
+     ],
+     "reply": [
+      "甘い",
+      "アイス",
+      "おいしい",
+      "冷たい"
+     ],
+     "answer": [
+      "発火",
+      "おいしい"
+     ],
+     "sentence": "ニューロン が 発火 する と 脳 は おいしい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "秋",
+      "紅葉"
+     ],
+     "episode": [
+      "秋",
+      "紅葉",
+      "赤い",
+      "きれい"
+     ],
+     "reply": [
+      "波",
+      "青い",
+      "海",
+      "魚"
+     ],
+     "answer": [
+      "赤い",
+      "夏"
+     ],
+     "sentence": "秋 の 紅葉 は 赤い 夏 に",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夜",
+      "寝る"
+     ],
+     "episode": [
+      "夜",
+      "寝る",
+      "夢",
+      "不思議"
+     ],
+     "reply": [
+      "宇宙",
+      "遠い",
+      "不思議"
+     ],
+     "answer": [
+      "夢",
+      "丸い"
+     ],
+     "sentence": "夜 に 寝る と 夢 は 丸い",
+     "reply_same": 0.3333333333333333,
+     "reply_mem": 0.3333333333333333,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "春",
+      "桜"
+     ],
+     "episode": [
+      "春",
+      "桜",
+      "きれい",
+      "散る",
+      "さみしい"
+     ],
+     "reply": [
+      "音",
+      "波",
+      "広い",
+      "青い"
+     ],
+     "answer": [
+      "ごめん",
+      "おいしい"
+     ],
+     "sentence": "春 の 桜 が ごめん と おいしい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.5,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "学校",
+      "友達"
+     ],
+     "episode": [
+      "学校",
+      "友達",
+      "話す",
+      "楽しい"
+     ],
+     "reply": [
+      "発火",
+      "電気",
+      "ニューロン",
+      "計算"
+     ],
+     "answer": [
+      "実験",
+      "失敗"
+     ],
+     "sentence": "学校 で 実験 が 失敗 する と 友達",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "星",
+      "光"
+     ],
+     "episode": [
+      "星",
+      "光",
+      "遠い",
+      "宇宙",
+      "広い"
+     ],
+     "reply": [
+      "海",
+      "波",
+      "広い",
+      "青い"
+     ],
+     "answer": [
+      "不思議",
+      "まぶしい"
+     ],
+     "sentence": "星 は 不思議 光 が まぶしい",
+     "reply_same": 0.25,
+     "reply_mem": 0.25,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "朝",
+      "パン"
+     ],
+     "episode": [
+      "朝",
+      "パン",
+      "食べる",
+      "おいしい"
+     ],
+     "reply": [
+      "あたたかい",
+      "丸い",
+      "月",
+      "寝る"
+     ],
+     "answer": [
+      "窓",
+      "起きる"
+     ],
+     "sentence": "朝 に 起きる と パン は 窓",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "勉強",
+      "難しい"
+     ],
+     "episode": [
+      "勉強",
+      "難しい",
+      "疲れる",
+      "休む"
+     ],
+     "reply": [
+      "悲しい",
+      "謝る",
+      "忘れる",
+      "覚える"
+     ],
+     "answer": [
+      "授業"
+     ],
+     "sentence": "勉強 で 疲れる の 授業 は 難しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "本",
+      "読む"
+     ],
+     "episode": [
+      "本",
+      "読む",
+      "静か",
+      "知る",
+      "楽しい"
+     ],
+     "reply": [
+      "丸い",
+      "月",
+      "寝る",
+      "夜"
+     ],
+     "answer": [
+      "悲しい",
+      "嬉しい"
+     ],
+     "sentence": "悲しい から 本 を 読む と 嬉しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "私",
+      "考える"
+     ],
+     "episode": [
+      "私",
+      "考える",
+      "不思議",
+      "知りたい"
+     ],
+     "reply": [
+      "丸い",
+      "月",
+      "布団",
+      "冬"
+     ],
+     "answer": [
+      "名前",
+      "生まれる"
+     ],
+     "sentence": "私 は 名前 が 考える の は 生まれる",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.5,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "脳",
+      "不思議"
+     ],
+     "episode": [
+      "脳",
+      "不思議",
+      "知りたい",
+      "考える"
+     ],
+     "reply": [
+      "冬",
+      "寝る",
+      "丸い",
+      "月"
+     ],
+     "answer": [
+      "ニューロン",
+      "虹"
+     ],
+     "sentence": "脳 は 不思議 だ から ニューロン と 虹",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "海",
+      "波"
+     ],
+     "episode": [
+      "海",
+      "波",
+      "音",
+      "青い",
+      "広い"
+     ],
+     "reply": [
+      "話す",
+      "友達",
+      "学校"
+     ],
+     "answer": [
+      "広い",
+      "夏"
+     ],
+     "sentence": "夏 の 海 の 波 は 広い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夜",
+      "星"
+     ],
+     "episode": [
+      "夜",
+      "星",
+      "空",
+      "きれい",
+      "遠い"
+     ],
+     "reply": [
+      "自由",
+      "空",
+      "飛ぶ",
+      "鳥"
+     ],
+     "answer": [
+      "光",
+      "寝る"
+     ],
+     "sentence": "夜 に 寝る と 星 を 光",
+     "reply_same": 0.25,
+     "reply_mem": 0.25,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "猫",
+      "寝る"
+     ],
+     "episode": [
+      "猫",
+      "寝る",
+      "丸い",
+      "あたたかい"
+     ],
+     "reply": [
+      "走る",
+      "難しい",
+      "休む"
+     ],
+     "answer": [
+      "公園",
+      "かわいい"
+     ],
+     "sentence": "公園 で 猫 が 寝る と かわいい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "音楽",
+      "聞く"
+     ],
+     "episode": [
+      "音楽",
+      "聞く",
+      "落ち着く",
+      "好き"
+     ],
+     "reply": [
+      "話す",
+      "知る",
+      "一人"
+     ],
+     "answer": [
+      "落ち着く",
+      "歌う"
+     ],
+     "sentence": "音楽 で 歌う を 聞く と 落ち着く",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    }
+   ]
+  },
+  {
+   "seed": 1,
+   "summary": {
+    "reply_same": 0.029166666666666664,
+    "reply_mem": 0.041666666666666664,
+    "reply_empty": 0.0,
+    "ans_same": 0.2125,
+    "ans_mem": 0.225,
+    "ans_empty": 0.0,
+    "rnd_same": 0.05,
+    "rnd_mem": 0.0625
+   },
+   "rows": [
+    {
+     "cue": [
+      "さみしい",
+      "話す"
+     ],
+     "episode": [
+      "さみしい",
+      "話す",
+      "嬉しい",
+      "友達"
+     ],
+     "reply": [
+      "速い",
+      "電気",
+      "計算",
+      "発火"
+     ],
+     "answer": [
+      "難しい"
+     ],
+     "sentence": "疲れる と さみしい と 話す と 難しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "学校",
+      "授業"
+     ],
+     "episode": [
+      "学校",
+      "授業",
+      "難しい",
+      "眠い"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥",
+      "自由",
+      "風"
+     ],
+     "answer": [
+      "難しい"
+     ],
+     "sentence": "学校 の 授業 は 難しい 疲れる",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 1.0,
+     "ans_mem": 1.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "一人",
+      "学校"
+     ],
+     "episode": [
+      "一人",
+      "学校",
+      "さみしい",
+      "静か"
+     ],
+     "reply": [
+      "電気",
+      "計算",
+      "発火",
+      "ニューロン"
+     ],
+     "answer": [
+      "難しい",
+      "授業"
+     ],
+     "sentence": "学校 の 授業 は 一人 は 難しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "花",
+      "赤い"
+     ],
+     "episode": [
+      "花",
+      "赤い",
+      "きれい",
+      "香り"
+     ],
+     "reply": [
+      "秋",
+      "紅葉"
+     ],
+     "answer": [
+      "紅葉",
+      "きれい"
+     ],
+     "sentence": "花 の 紅葉 は 赤い きれい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "友達",
+      "話す"
+     ],
+     "episode": [
+      "友達",
+      "話す",
+      "さみしい",
+      "一人"
+     ],
+     "reply": [
+      "気持ちいい",
+      "飛ぶ",
+      "鳥",
+      "自由"
+     ],
+     "answer": [
+      "難しい"
+     ],
+     "sentence": "さみしい とき 友達 と 話す と 難しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "犬",
+      "散歩"
+     ],
+     "episode": [
+      "犬",
+      "散歩",
+      "走る",
+      "元気"
+     ],
+     "reply": [
+      "甘い",
+      "アイス",
+      "冷たい",
+      "涙"
+     ],
+     "answer": [
+      "走る",
+      "公園"
+     ],
+     "sentence": "犬 と 散歩 を する と 公園 を 走る",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夢",
+      "空"
+     ],
+     "episode": [
+      "夢",
+      "空",
+      "飛ぶ",
+      "自由"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥"
+     ],
+     "answer": [
+      "飛ぶ",
+      "鳥"
+     ],
+     "sentence": "鳥 が 空 を 飛ぶ と 夢",
+     "reply_same": 0.5,
+     "reply_mem": 0.5,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "本",
+      "読む"
+     ],
+     "episode": [
+      "本",
+      "読む",
+      "静か",
+      "知る",
+      "楽しい"
+     ],
+     "reply": [
+      "電気",
+      "計算",
+      "発火",
+      "ニューロン"
+     ],
+     "answer": [
+      "一人",
+      "触る"
+     ],
+     "sentence": "一人 から 本 を 読む と 触る",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "星",
+      "光"
+     ],
+     "episode": [
+      "星",
+      "光",
+      "遠い",
+      "宇宙",
+      "広い"
+     ],
+     "reply": [
+      "赤い",
+      "花",
+      "秋",
+      "紅葉"
+     ],
+     "answer": [
+      "まぶしい",
+      "速い"
+     ],
+     "sentence": "星 は 速い 光 が まぶしい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.5,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "夜",
+      "一人"
+     ],
+     "episode": [
+      "夜",
+      "一人",
+      "さみしい",
+      "静か"
+     ],
+     "reply": [
+      "秋",
+      "赤い",
+      "紅葉",
+      "きれい"
+     ],
+     "answer": [
+      "学校",
+      "月"
+     ],
+     "sentence": "学校 の 夜 は 一人 の 月 は",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "学校",
+      "実験"
+     ],
+     "episode": [
+      "学校",
+      "実験",
+      "不思議",
+      "楽しい"
+     ],
+     "reply": [
+      "悲しい",
+      "忘れる",
+      "謝る",
+      "覚える"
+     ],
+     "answer": [
+      "難しい",
+      "授業"
+     ],
+     "sentence": "学校 で 実験 が 授業 は 難しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "朝",
+      "起きる"
+     ],
+     "episode": [
+      "朝",
+      "起きる",
+      "眠い",
+      "布団",
+      "あたたかい"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥",
+      "自由",
+      "気持ちいい"
+     ],
+     "answer": [
+      "窓",
+      "パン"
+     ],
+     "sentence": "朝 に パン を 窓 と 起きる",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "本",
+      "読む"
+     ],
+     "episode": [
+      "本",
+      "読む",
+      "知りたい",
+      "新しい"
+     ],
+     "reply": [
+      "飛ぶ",
+      "空",
+      "鳥",
+      "夢"
+     ],
+     "answer": [
+      "青い"
+     ],
+     "sentence": "さみしい から 本 を 読む と 青い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夜",
+      "月"
+     ],
+     "episode": [
+      "夜",
+      "月",
+      "丸い",
+      "静か"
+     ],
+     "reply": [
+      "海",
+      "波",
+      "広い",
+      "青い"
+     ],
+     "answer": [
+      "一人",
+      "丸い"
+     ],
+     "sentence": "夜 は 一人 の 月 は 丸い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "知る",
+      "新しい"
+     ],
+     "episode": [
+      "知る",
+      "新しい",
+      "嬉しい",
+      "好き"
+     ],
+     "reply": [
+      "話す",
+      "嬉しい",
+      "友達"
+     ],
+     "answer": [
+      "覚える",
+      "冬"
+     ],
+     "sentence": "新しい こと を 覚える と 知る と 冬",
+     "reply_same": 0.3333333333333333,
+     "reply_mem": 0.3333333333333333,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夜",
+      "寝る"
+     ],
+     "episode": [
+      "夜",
+      "寝る",
+      "夢",
+      "不思議"
+     ],
+     "reply": [
+      "悲しい",
+      "涙",
+      "泣く",
+      "謝る"
+     ],
+     "answer": [
+      "月",
+      "一人"
+     ],
+     "sentence": "夜 の 月 は 一人 から 寝る",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "晴れ",
+      "散歩"
+     ],
+     "episode": [
+      "晴れ",
+      "散歩",
+      "公園",
+      "風",
+      "気持ちいい"
+     ],
+     "reply": [
+      "赤い",
+      "きれい",
+      "桜",
+      "春"
+     ],
+     "answer": [
+      "犬",
+      "公園"
+     ],
+     "sentence": "晴れ の 公園 を 散歩 する と 犬",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "朝",
+      "コーヒー"
+     ],
+     "episode": [
+      "朝",
+      "コーヒー",
+      "苦い",
+      "目が覚める"
+     ],
+     "reply": [
+      "海",
+      "波",
+      "広い",
+      "青い"
+     ],
+     "answer": [
+      "起きる",
+      "苦い"
+     ],
+     "sentence": "朝 に 起きる と コーヒー は 苦い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "春",
+      "桜"
+     ],
+     "episode": [
+      "春",
+      "桜",
+      "きれい",
+      "散る",
+      "さみしい"
+     ],
+     "reply": [
+      "話す",
+      "学校",
+      "知る"
+     ],
+     "answer": [
+      "夢",
+      "夜"
+     ],
+     "sentence": "春 の 桜 は 夢 で 夜",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "虹"
+     ],
+     "episode": [
+      "雨",
+      "虹",
+      "きれい",
+      "不思議"
+     ],
+     "reply": [
+      "海",
+      "波",
+      "暑い",
+      "アイス"
+     ],
+     "answer": [
+      "傘",
+      "コンピュータ"
+     ],
+     "sentence": "雨 の 虹 は コンピュータ で 傘 が",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "脳",
+      "ニューロン"
+     ],
+     "episode": [
+      "脳",
+      "ニューロン",
+      "電気",
+      "不思議"
+     ],
+     "reply": [
+      "速い",
+      "電気",
+      "計算"
+     ],
+     "answer": [
+      "発火",
+      "公園"
+     ],
+     "sentence": "ニューロン が 発火 を する と 脳 を 公園",
+     "reply_same": 0.3333333333333333,
+     "reply_mem": 0.3333333333333333,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "冬",
+      "雪"
+     ],
+     "episode": [
+      "冬",
+      "雪",
+      "白い",
+      "冷たい",
+      "静か"
+     ],
+     "reply": [
+      "あたたかい",
+      "丸い",
+      "月",
+      "寝る"
+     ],
+     "answer": [
+      "白い",
+      "広い"
+     ],
+     "sentence": "冬 の 雪 は 白い 広い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "さみしい",
+      "音楽"
+     ],
+     "episode": [
+      "さみしい",
+      "音楽",
+      "聞く",
+      "落ち着く"
+     ],
+     "reply": [
+      "布団",
+      "雪",
+      "冬",
+      "白い"
+     ],
+     "answer": [
+      "休む"
+     ],
+     "sentence": "さみしい から 音楽 を 疲れる と 休む",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "星",
+      "不思議"
+     ],
+     "episode": [
+      "星",
+      "不思議",
+      "知りたい",
+      "遠い"
+     ],
+     "reply": [
+      "コンピュータ",
+      "名前",
+      "私",
+      "まだない"
+     ],
+     "answer": [
+      "光",
+      "窓"
+     ],
+     "sentence": "星 は 窓 の 光 は 不思議",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夏",
+      "海"
+     ],
+     "episode": [
+      "夏",
+      "海",
+      "暑い",
+      "アイス",
+      "冷たい",
+      "おいしい"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥",
+      "自由",
+      "気持ちいい"
+     ],
+     "answer": [
+      "暑い",
+      "波"
+     ],
+     "sentence": "夏 の 海 の 波 は 暑い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.5,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "私",
+      "名前"
+     ],
+     "episode": [
+      "私",
+      "名前",
+      "まだない",
+      "さみしい"
+     ],
+     "reply": [
+      "朝",
+      "苦い",
+      "コーヒー",
+      "パン"
+     ],
+     "answer": [
+      "まだない",
+      "コンピュータ"
+     ],
+     "sentence": "私 は コンピュータ は 名前 が まだない",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "実験",
+      "失敗"
+     ],
+     "episode": [
+      "実験",
+      "失敗",
+      "悔しい",
+      "もう一回"
+     ],
+     "reply": [
+      "難しい",
+      "走る",
+      "元気"
+     ],
+     "answer": [
+      "学校",
+      "悔しい"
+     ],
+     "sentence": "学校 で 実験 が 失敗 する と 悔しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "傘"
+     ],
+     "episode": [
+      "雨",
+      "傘",
+      "濡れる",
+      "冷たい"
+     ],
+     "reply": [
+      "空",
+      "飛ぶ",
+      "鳥",
+      "夢"
+     ],
+     "answer": [
+      "虹",
+      "濡れる"
+     ],
+     "sentence": "雨 の 虹 は 傘 が 濡れる",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "コンピュータ",
+      "電気"
+     ],
+     "episode": [
+      "コンピュータ",
+      "電気",
+      "計算",
+      "速い"
+     ],
+     "reply": [
+      "話す",
+      "新しい",
+      "嬉しい",
+      "友達"
+     ],
+     "answer": [
+      "計算",
+      "発火"
+     ],
+     "sentence": "コンピュータ は 計算 が 発火 する と 電気",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "脳",
+      "不思議"
+     ],
+     "episode": [
+      "脳",
+      "不思議",
+      "知りたい",
+      "考える"
+     ],
+     "reply": [
+      "発火",
+      "電気",
+      "ニューロン",
+      "速い"
+     ],
+     "answer": [
+      "ニューロン",
+      "星"
+     ],
+     "sentence": "脳 は 不思議 だ から 星 を ニューロン",
+     "reply_same": 0.0,
+     "reply_mem": 0.5,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "虹"
+     ],
+     "episode": [
+      "雨",
+      "虹",
+      "不思議",
+      "知りたい"
+     ],
+     "reply": [
+      "飛ぶ",
+      "夢",
+      "空",
+      "鳥"
+     ],
+     "answer": [
+      "傘",
+      "ニューロン"
+     ],
+     "sentence": "雨 の 虹 は ニューロン が する で 傘 が",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "私",
+      "考える"
+     ],
+     "episode": [
+      "私",
+      "考える",
+      "不思議",
+      "知りたい"
+     ],
+     "reply": [
+      "発火",
+      "電気",
+      "ニューロン",
+      "計算"
+     ],
+     "answer": [
+      "名前",
+      "生まれる"
+     ],
+     "sentence": "私 は 名前 が 考える の は 生まれる",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "冬",
+      "夜"
+     ],
+     "episode": [
+      "冬",
+      "夜",
+      "さみしい",
+      "冷たい"
+     ],
+     "reply": [
+      "海",
+      "波",
+      "広い",
+      "青い"
+     ],
+     "answer": [
+      "雪",
+      "一人"
+     ],
+     "sentence": "冬 の 夜 は 一人 で 雪",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "空",
+      "鳥"
+     ],
+     "episode": [
+      "空",
+      "鳥",
+      "飛ぶ",
+      "自由"
+     ],
+     "reply": [
+      "布団",
+      "あたたかい",
+      "寝る",
+      "丸い"
+     ],
+     "answer": [
+      "夢",
+      "飛ぶ"
+     ],
+     "sentence": "鳥 が 空 を 飛ぶ と 夢",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.5,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "音楽",
+      "聞く"
+     ],
+     "episode": [
+      "音楽",
+      "聞く",
+      "落ち着く",
+      "好き"
+     ],
+     "reply": [
+      "桜",
+      "春",
+      "散る",
+      "赤い"
+     ],
+     "answer": [
+      "落ち着く"
+     ],
+     "sentence": "さみしい から 音楽 を 聞く と 落ち着く",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 1.0,
+     "ans_mem": 1.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "海",
+      "波"
+     ],
+     "episode": [
+      "海",
+      "波",
+      "音",
+      "青い",
+      "広い"
+     ],
+     "reply": [
+      "空",
+      "飛ぶ",
+      "鳥",
+      "夢"
+     ],
+     "answer": [
+      "夏",
+      "暑い"
+     ],
+     "sentence": "夏 の 海 の 波 は 暑い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "冬",
+      "布団"
+     ],
+     "episode": [
+      "冬",
+      "布団",
+      "あたたかい",
+      "眠い"
+     ],
+     "reply": [
+      "発火",
+      "電気",
+      "ニューロン",
+      "速い"
+     ],
+     "answer": [
+      "雪",
+      "夜"
+     ],
+     "sentence": "冬 の 夜 の 布団 は 雪",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.5,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "夜",
+      "星"
+     ],
+     "episode": [
+      "夜",
+      "星",
+      "空",
+      "きれい",
+      "遠い"
+     ],
+     "reply": [
+      "走る",
+      "散歩",
+      "晴れ",
+      "公園"
+     ],
+     "answer": [
+      "月",
+      "一人"
+     ],
+     "sentence": "夜 の 月 は 一人 で 星 が",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "一人"
+     ],
+     "episode": [
+      "雨",
+      "一人",
+      "さみしい",
+      "窓"
+     ],
+     "reply": [
+      "冬",
+      "あたたかい",
+      "布団",
+      "寝る"
+     ],
+     "answer": [
+      "虹",
+      "傘"
+     ],
+     "sentence": "雨 の 虹 は 一人 で 傘 が",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "音"
+     ],
+     "episode": [
+      "雨",
+      "音",
+      "静か",
+      "眠い"
+     ],
+     "reply": [
+      "休む",
+      "勉強",
+      "難しい"
+     ],
+     "answer": [
+      "虹",
+      "傘"
+     ],
+     "sentence": "雨 の 虹 は 傘 が 音",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "summary": {
+    "reply_same": 0.035416666666666666,
+    "reply_mem": 0.035416666666666666,
+    "reply_empty": 0.0,
+    "ans_same": 0.225,
+    "ans_mem": 0.275,
+    "ans_empty": 0.0,
+    "rnd_same": 0.0375,
+    "rnd_mem": 0.0375
+   },
+   "rows": [
+    {
+     "cue": [
+      "雨",
+      "虹"
+     ],
+     "episode": [
+      "雨",
+      "虹",
+      "不思議",
+      "知りたい"
+     ],
+     "reply": [
+      "嬉しい",
+      "話す",
+      "友達",
+      "知る"
+     ],
+     "answer": [
+      "悲しい",
+      "忘れる"
+     ],
+     "sentence": "雨 に 虹 を 忘れる と 悲しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夜",
+      "星"
+     ],
+     "episode": [
+      "夜",
+      "星",
+      "空",
+      "きれい",
+      "遠い"
+     ],
+     "reply": [
+      "空",
+      "飛ぶ",
+      "鳥",
+      "自由"
+     ],
+     "answer": [
+      "空",
+      "月"
+     ],
+     "sentence": "夜 の 空 に 星 を 月",
+     "reply_same": 0.25,
+     "reply_mem": 0.25,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夢",
+      "空"
+     ],
+     "episode": [
+      "夢",
+      "空",
+      "飛ぶ",
+      "自由"
+     ],
+     "reply": [
+      "発火",
+      "電気",
+      "ニューロン",
+      "速い"
+     ],
+     "answer": [
+      "星",
+      "夜"
+     ],
+     "sentence": "夜 の 空 に 星 と 夢",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "朝",
+      "パン"
+     ],
+     "episode": [
+      "朝",
+      "パン",
+      "食べる",
+      "おいしい"
+     ],
+     "reply": [
+      "食べる",
+      "起きる"
+     ],
+     "answer": [
+      "空",
+      "夢"
+     ],
+     "sentence": "朝 に パン と 夢 が 空",
+     "reply_same": 0.5,
+     "reply_mem": 0.5,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "犬",
+      "散歩"
+     ],
+     "episode": [
+      "犬",
+      "散歩",
+      "走る",
+      "元気"
+     ],
+     "reply": [
+      "朝",
+      "パン",
+      "窓",
+      "起きる"
+     ],
+     "answer": [
+      "晴れ",
+      "走る"
+     ],
+     "sentence": "犬 と 散歩 を する と 晴れ が 走る",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "冬",
+      "夜"
+     ],
+     "episode": [
+      "冬",
+      "夜",
+      "さみしい",
+      "冷たい"
+     ],
+     "reply": [
+      "空",
+      "飛ぶ",
+      "鳥",
+      "夢"
+     ],
+     "answer": [
+      "星",
+      "雪"
+     ],
+     "sentence": "冬 の 夜 の 雪 は 星",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 1.0,
+     "rnd_mem": 1.0
+    },
+    {
+     "cue": [
+      "雨",
+      "音"
+     ],
+     "episode": [
+      "雨",
+      "音",
+      "静か",
+      "眠い"
+     ],
+     "reply": [
+      "空",
+      "飛ぶ",
+      "鳥",
+      "夢"
+     ],
+     "answer": [
+      "虹",
+      "忘れる"
+     ],
+     "sentence": "雨 の 虹 の 音 は 忘れる",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "友達",
+      "話す"
+     ],
+     "episode": [
+      "友達",
+      "話す",
+      "さみしい",
+      "一人"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥",
+      "自由",
+      "気持ちいい"
+     ],
+     "answer": [
+      "楽しい",
+      "学校"
+     ],
+     "sentence": "学校 で 友達 と 話す と 楽しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 1.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "本",
+      "読む"
+     ],
+     "episode": [
+      "本",
+      "読む",
+      "知りたい",
+      "新しい"
+     ],
+     "reply": [
+      "悲しい",
+      "覚える",
+      "忘れる",
+      "謝る"
+     ],
+     "answer": [
+      "星",
+      "海"
+     ],
+     "sentence": "本 を 読む と 星 が 海",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "晴れ",
+      "散歩"
+     ],
+     "episode": [
+      "晴れ",
+      "散歩",
+      "公園",
+      "風",
+      "気持ちいい"
+     ],
+     "reply": [
+      "夢",
+      "空",
+      "飛ぶ",
+      "鳥"
+     ],
+     "answer": [
+      "犬",
+      "公園"
+     ],
+     "sentence": "晴れ の 公園 を 散歩 する と 犬",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "花",
+      "赤い"
+     ],
+     "episode": [
+      "花",
+      "赤い",
+      "きれい",
+      "香り"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥",
+      "自由",
+      "気持ちいい"
+     ],
+     "answer": [
+      "紅葉",
+      "きれい"
+     ],
+     "sentence": "花 の 紅葉 は 赤い きれい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "冬",
+      "雪"
+     ],
+     "episode": [
+      "冬",
+      "雪",
+      "白い",
+      "冷たい",
+      "静か"
+     ],
+     "reply": [
+      "飛ぶ",
+      "夢",
+      "空",
+      "鳥"
+     ],
+     "answer": [
+      "夜",
+      "白い"
+     ],
+     "sentence": "冬 の 夜 の 雪 は 白い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "海",
+      "魚"
+     ],
+     "episode": [
+      "海",
+      "魚",
+      "泳ぐ",
+      "冷たい"
+     ],
+     "reply": [
+      "私",
+      "まだない",
+      "コンピュータ",
+      "名前"
+     ],
+     "answer": [
+      "波",
+      "泳ぐ"
+     ],
+     "sentence": "魚 が 海 の 波 は 泳ぐ",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "さみしい",
+      "音楽"
+     ],
+     "episode": [
+      "さみしい",
+      "音楽",
+      "聞く",
+      "落ち着く"
+     ],
+     "reply": [
+      "走る",
+      "休む",
+      "難しい"
+     ],
+     "answer": [
+      "聞く",
+      "歌う"
+     ],
+     "sentence": "さみしい とき 音楽 を 聞く と 歌う",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "コンピュータ",
+      "電気"
+     ],
+     "episode": [
+      "コンピュータ",
+      "電気",
+      "計算",
+      "速い"
+     ],
+     "reply": [
+      "あたたかい",
+      "布団",
+      "冬",
+      "丸い"
+     ],
+     "answer": [
+      "計算",
+      "ニューロン"
+     ],
+     "sentence": "電気 は コンピュータ から 計算 が ニューロン",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "星",
+      "不思議"
+     ],
+     "episode": [
+      "星",
+      "不思議",
+      "知りたい",
+      "遠い"
+     ],
+     "reply": [
+      "話す",
+      "嬉しい",
+      "友達",
+      "知る"
+     ],
+     "answer": [
+      "生まれる",
+      "脳"
+     ],
+     "sentence": "脳 は 不思議 星 から 生まれる",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "勉強",
+      "難しい"
+     ],
+     "episode": [
+      "勉強",
+      "難しい",
+      "疲れる",
+      "休む"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥",
+      "夢",
+      "空"
+     ],
+     "answer": [
+      "授業",
+      "犬"
+     ],
+     "sentence": "犬 の 授業 は 難しい 勉強",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "冬",
+      "布団"
+     ],
+     "episode": [
+      "冬",
+      "布団",
+      "あたたかい",
+      "眠い"
+     ],
+     "reply": [
+      "失敗",
+      "もう一回",
+      "悔しい",
+      "難しい"
+     ],
+     "answer": [
+      "雪",
+      "夜"
+     ],
+     "sentence": "冬 の 夜 の 布団 は 雪",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "傘"
+     ],
+     "episode": [
+      "雨",
+      "傘",
+      "濡れる",
+      "冷たい"
+     ],
+     "reply": [
+      "話す",
+      "友達",
+      "音楽"
+     ],
+     "answer": [
+      "虹",
+      "音"
+     ],
+     "sentence": "雨 の 虹 で 傘 が 音",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "春",
+      "桜"
+     ],
+     "episode": [
+      "春",
+      "桜",
+      "きれい",
+      "散る",
+      "さみしい"
+     ],
+     "reply": [
+      "聞く",
+      "落ち着く",
+      "音楽",
+      "好き"
+     ],
+     "answer": [
+      "プリン",
+      "あたたかい"
+     ],
+     "sentence": "春 の 桜 は プリン は あたたかい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "脳",
+      "不思議"
+     ],
+     "episode": [
+      "脳",
+      "不思議",
+      "知りたい",
+      "考える"
+     ],
+     "reply": [
+      "赤い",
+      "花",
+      "秋",
+      "紅葉"
+     ],
+     "answer": [
+      "星",
+      "ニューロン"
+     ],
+     "sentence": "脳 は 不思議 だ から 星 を ニューロン",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夏",
+      "海"
+     ],
+     "episode": [
+      "夏",
+      "海",
+      "暑い",
+      "アイス",
+      "冷たい",
+      "おいしい"
+     ],
+     "reply": [
+      "飛ぶ",
+      "鳥",
+      "自由",
+      "風"
+     ],
+     "answer": [
+      "魚",
+      "暑い"
+     ],
+     "sentence": "夏 の 海 は 暑い 魚",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "朝",
+      "窓"
+     ],
+     "episode": [
+      "朝",
+      "窓",
+      "光",
+      "まぶしい",
+      "晴れ"
+     ],
+     "reply": [
+      "飛ぶ",
+      "夢",
+      "空",
+      "鳥"
+     ],
+     "answer": [
+      "パン",
+      "コーヒー"
+     ],
+     "sentence": "朝 に パン を コーヒー は 窓",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "海",
+      "波"
+     ],
+     "episode": [
+      "海",
+      "波",
+      "音",
+      "青い",
+      "広い"
+     ],
+     "reply": [
+      "魚",
+      "暑い",
+      "夏"
+     ],
+     "answer": [
+      "夏",
+      "魚"
+     ],
+     "sentence": "夏 の 海 の 波 が 魚",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "公園",
+      "猫"
+     ],
+     "episode": [
+      "公園",
+      "猫",
+      "かわいい",
+      "触る",
+      "やわらかい"
+     ],
+     "reply": [
+      "速い",
+      "発火",
+      "電気",
+      "ニューロン"
+     ],
+     "answer": [
+      "かわいい",
+      "風"
+     ],
+     "sentence": "公園 の 風 は 猫 は かわいい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "学校",
+      "友達"
+     ],
+     "episode": [
+      "学校",
+      "友達",
+      "話す",
+      "楽しい"
+     ],
+     "reply": [
+      "発火",
+      "電気",
+      "ニューロン",
+      "速い"
+     ],
+     "answer": [
+      "話す",
+      "楽しい"
+     ],
+     "sentence": "学校 で 友達 と 話す と 楽しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 1.0,
+     "ans_mem": 1.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "学校",
+      "授業"
+     ],
+     "episode": [
+      "学校",
+      "授業",
+      "難しい",
+      "眠い"
+     ],
+     "reply": [
+      "悲しい",
+      "覚える",
+      "謝る",
+      "ごめん"
+     ],
+     "answer": [
+      "友達",
+      "悲しい"
+     ],
+     "sentence": "学校 の 授業 で 友達 と 悲しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "猫",
+      "寝る"
+     ],
+     "episode": [
+      "猫",
+      "寝る",
+      "丸い",
+      "あたたかい"
+     ],
+     "reply": [
+      "朝",
+      "コーヒー",
+      "苦い",
+      "目が覚める"
+     ],
+     "answer": [
+      "公園",
+      "かわいい"
+     ],
+     "sentence": "公園 で 猫 が 寝る は かわいい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "実験",
+      "失敗"
+     ],
+     "episode": [
+      "実験",
+      "失敗",
+      "悔しい",
+      "もう一回"
+     ],
+     "reply": [
+      "話す",
+      "一人",
+      "楽しい"
+     ],
+     "answer": [
+      "悔しい",
+      "成功"
+     ],
+     "sentence": "実験 が 失敗 する と 成功 する と 悔しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "虹"
+     ],
+     "episode": [
+      "雨",
+      "虹",
+      "きれい",
+      "不思議"
+     ],
+     "reply": [
+      "海",
+      "波",
+      "青い",
+      "音"
+     ],
+     "answer": [
+      "音",
+      "傘"
+     ],
+     "sentence": "雨 の 虹 で 傘 が 音",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夜",
+      "寝る"
+     ],
+     "episode": [
+      "夜",
+      "寝る",
+      "夢",
+      "不思議"
+     ],
+     "reply": [
+      "海",
+      "青い",
+      "音",
+      "波"
+     ],
+     "answer": [
+      "猫",
+      "公園"
+     ],
+     "sentence": "夜 の 公園 で 猫 が 寝る",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "夜",
+      "一人"
+     ],
+     "episode": [
+      "夜",
+      "一人",
+      "さみしい",
+      "静か"
+     ],
+     "reply": [
+      "話す",
+      "新しい",
+      "嬉しい",
+      "友達"
+     ],
+     "answer": [
+      "寝る",
+      "公園"
+     ],
+     "sentence": "公園 の 夜 は 一人 から 寝る",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "プリン",
+      "甘い"
+     ],
+     "episode": [
+      "プリン",
+      "甘い",
+      "おいしい",
+      "好き"
+     ],
+     "reply": [
+      "おいしい",
+      "アイス",
+      "好き"
+     ],
+     "answer": [
+      "おいしい",
+      "アイス"
+     ],
+     "sentence": "プリン は おいしい アイス は 甘い",
+     "reply_same": 0.6666666666666666,
+     "reply_mem": 0.6666666666666666,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "雨",
+      "一人"
+     ],
+     "episode": [
+      "雨",
+      "一人",
+      "さみしい",
+      "窓"
+     ],
+     "reply": [
+      "悲しい",
+      "覚える",
+      "忘れる",
+      "謝る"
+     ],
+     "answer": [
+      "虹",
+      "音"
+     ],
+     "sentence": "雨 の 虹 は 一人 で 音",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.5,
+     "rnd_mem": 0.5
+    },
+    {
+     "cue": [
+      "音楽",
+      "聞く"
+     ],
+     "episode": [
+      "音楽",
+      "聞く",
+      "落ち着く",
+      "好き"
+     ],
+     "reply": [
+      "難しい",
+      "走る",
+      "元気"
+     ],
+     "answer": [
+      "落ち着く"
+     ],
+     "sentence": "さみしい とき 音楽 を 聞く と 落ち着く",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 1.0,
+     "ans_mem": 1.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "私",
+      "名前"
+     ],
+     "episode": [
+      "私",
+      "名前",
+      "まだない",
+      "さみしい"
+     ],
+     "reply": [
+      "悲しい",
+      "忘れる",
+      "謝る",
+      "怒る"
+     ],
+     "answer": [
+      "生まれる",
+      "まだない"
+     ],
+     "sentence": "私 は 名前 が まだない 生まれる",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "知る",
+      "新しい"
+     ],
+     "episode": [
+      "知る",
+      "新しい",
+      "嬉しい",
+      "好き"
+     ],
+     "reply": [
+      "海",
+      "波",
+      "青い",
+      "音"
+     ],
+     "answer": [
+      "覚える",
+      "嬉しい"
+     ],
+     "sentence": "新しい こと を 覚える と 知る と 嬉しい",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.5,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "コンピュータ",
+      "私"
+     ],
+     "episode": [
+      "コンピュータ",
+      "私",
+      "生まれる",
+      "不思議"
+     ],
+     "reply": [
+      "聞く",
+      "落ち着く",
+      "音楽",
+      "好き"
+     ],
+     "answer": [
+      "名前",
+      "電気"
+     ],
+     "sentence": "私 は コンピュータ から 電気 は 名前",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "海",
+      "広い"
+     ],
+     "episode": [
+      "海",
+      "広い",
+      "知りたい",
+      "泳ぐ"
+     ],
+     "reply": [
+      "空",
+      "飛ぶ",
+      "鳥",
+      "自由"
+     ],
+     "answer": [
+      "夏",
+      "波"
+     ],
+     "sentence": "夏 の 海 の 波 は 広い",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.5,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    },
+    {
+     "cue": [
+      "学校",
+      "実験"
+     ],
+     "episode": [
+      "学校",
+      "実験",
+      "不思議",
+      "楽しい"
+     ],
+     "reply": [
+      "発火",
+      "電気",
+      "ニューロン",
+      "計算"
+     ],
+     "answer": [
+      "失敗",
+      "授業"
+     ],
+     "sentence": "学校 の 授業 で 実験 が 失敗 する",
+     "reply_same": 0.0,
+     "reply_mem": 0.0,
+     "reply_empty": false,
+     "ans_same": 0.0,
+     "ans_mem": 0.0,
+     "ans_empty": false,
+     "rnd_same": 0.0,
+     "rnd_mem": 0.0
+    }
+   ]
+  }
+ ]
+}
