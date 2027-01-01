@@ -46,7 +46,7 @@ export class Hippo {
     const ev = new LIF(L.length * KE, { noise, aInc: 0 }, this.rng); let inh = 0;
     const out = on.map((c) => this.inv[c].map((e) => at.get(e)).filter((i) => i !== undefined));
     const norm = L.map((e) => e.s ** 0.3 / Math.sqrt(e.cells.length));
-    const off = L.map((e) => (bias ? bias(e) : 0) - 6 * e.tired);
+    const off = L.map((e) => bias ? bias(e) - 6 * e.tired : 0);   // 飽きは、自然に浮かぶときだけ効く。わざわざ探すときは効かない
     for (let t = 0; t < ms; t++) {
       const s = pair.step(d); for (let i = 0; i < I.length; i++) I[i] *= 0.8;
       for (let q = 0; q < s; q++) for (const i of out[pair.spk[q]]) I[i] += norm[i];
