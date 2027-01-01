@@ -13,7 +13,7 @@ export function host(post) {
   const say = (u) => post({ type: 'say', v: { t: m.now, text: u.text, kind: u.kind, self: !!u.self, from: (u.from || []).filter(Boolean).slice(0, 4).map(line) } });
   const save = () => post({ type: 'save', v: JSON.stringify(m.save()) });
   const start = (s, now) => {
-    m = Mind.load(data, s); wire(); const gap = now - m.now; let log = null;
+    m = Mind.load(data, s, { gram: m && m.seed === s.seed ? m.gram : null }); wire(); const gap = now - m.now; let log = null;
     if (s.fresh) { m.now = m.born = now; for (const e of m.mem.eps) e.t = now - 30 * 86400000; }
     else if (gap > 600000) { const c = Math.min(gap, 3 * 86400000); m.now = now - c; log = m.away(c); m.now = now; }
     else m.now = now;

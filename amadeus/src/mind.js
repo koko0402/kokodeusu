@@ -23,9 +23,9 @@ const dayOf = (t) => Math.floor((t + 9 * 3600000) / DAY);     // 日本時間の
 const hourOf = (t) => Math.floor(((t + 9 * 3600000) % DAY) / 3600000);
 
 export class Mind {
-  constructor(data, { seed = 0, now = Date.now(), flow = true, blank = false } = {}) {
+  constructor(data, { seed = 0, now = Date.now(), flow = true, blank = false, gram = null } = {}) {
     this.data = data; this.seed = seed; this.rng = new Rng(seed + 3); this.now = now; this.born = now; this.flow = flow;
-    this.lx = new Lexicon(data.lexicon); this.mem = new Hippo(seed); this.st = new Stream(460, seed); this.will = new Will(seed); this.gram = new Grammar(seed);
+    this.lx = new Lexicon(data.lexicon); this.mem = new Hippo(seed); this.st = new Stream(460, seed); this.will = new Will(seed); this.gram = gram || new Grammar(seed);
     this.ci = new Map(); this.names = [];
     this.inh = {};                       // 「この性質は仲間どうしで似る」という手ごたえ。見比べるたびに変わる
     this.body = { 眠気: 0.1, さみしさ: 0.2, 知りたさ: 0.3, 退屈: 0 }; this.mood = 0; this.val = new Map();
@@ -35,7 +35,7 @@ export class Mind {
     for (const l of data.kokoro.split('\n')) { const m = l.match(/^([+-]) (.+)/); if (m) for (const w of m[2].split(' ')) this.val.set(w, m[1] === '+' ? 1 : -1); }
     this.anti = new Map(); for (const l of data.kokoro.split('\n')) { const m = l.match(/^反 (\S+) (\S+)/); if (m) { this.anti.set(m[1], m[2]); if (!this.anti.has(m[2])) this.anti.set(m[2], m[1]); } }
     this.greet = data.aisatsu.split('\n').filter((l) => l && l[0] !== '#').map((l) => l.split('|').map((x) => x.trim())).map(([a, b, v]) => ({ a, b: b.split(' / '), v: +v }));
-    this.learnSpeech(data.hanashikata);
+    if (!gram) this.learnSpeech(data.hanashikata);
     if (!blank) for (const l of data.keiken.split('\n')) if (l && l[0] !== '#') this.childhood(l);
   }
   // ---- 育つ ----
