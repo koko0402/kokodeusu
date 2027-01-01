@@ -47,6 +47,9 @@ def main() -> None:
     ap.add_argument("--need-priority", type=float, default=0.0, help="仮説 H15：欲求が強いと気になる印を弱める指数")
     ap.add_argument("--intent-mv", type=float, default=0.0, help="仮説 H16：話す前に、言いたいこと（さみしい）を押す強さ [mV]")
     ap.add_argument("--spoken-drop", type=float, default=0.0, help="仮説 H17：口に出した言葉の舞台の利得を下げる量（0〜1）")
+    ap.add_argument("--std-u", type=float, default=0.0, help="仮説 H30：起きている間の皮質の連想の結合の短期抑圧（既定は使わない）")
+    ap.add_argument("--std-tau", type=float, default=2000.0, help="H30 の回復の時定数 [ms]")
+    ap.add_argument("--std-all", action="store_true", help="H30 の抑圧を、体の状態の言葉の集団にもかける")
     ap.add_argument("--lang", action="store_true", help="仮説 H25・H26：口に出す言葉を、言葉の順番の回路で文にする")
     a = ap.parse_args()
     t_start = time.perf_counter()
@@ -56,7 +59,9 @@ def main() -> None:
                     dcfg=DriveConfig(salience_mv=a.sal_mv, salience_gain=1.0 if a.sal_mv > 0 else 0.0, focus_one=True,
                                      insight_lr=a.insight_lr, need_priority=a.need_priority),
                     cortex_once=a.cortex_once, intent_mv=a.intent_mv,
-                    spoken_drop=a.spoken_drop)
+                    spoken_drop=a.spoken_drop, std_u=a.std_u)
+    from brain.core.agent import set_cortex_std
+    set_cortex_std(ag.brain, a.std_u, a.std_tau, exempt_body=not a.std_all)
     br = ag.brain
     if a.lang:
         from brain.core.language import make_language

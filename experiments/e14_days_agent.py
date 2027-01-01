@@ -51,6 +51,13 @@ def main() -> None:
     ap.add_argument("--wake-ach", type=float, default=0.0,
                     help="仮説 H24：ひとりで考えている間のアセチルコリン（皮質の連想の信号を 1−この値 倍に弱める）")
     ap.add_argument("--habit-tau", type=float, default=120.0, help="H23 の慣れの時定数 [秒]（起きている時間で数える）")
+    ap.add_argument("--soft-bound", type=float, default=0.0,
+                    help="仮説 H29：暮らしている間の皮質の学習に、柔らかい上限（目標の強さ）をつける（0 で使わない）")
+    ap.add_argument("--std-u", type=float, default=0.0,
+                    help="仮説 H30：起きている間の皮質の連想の結合の短期抑圧（1回の発火で使う伝達物質の割合、0 で使わない）")
+    ap.add_argument("--std-tau", type=float, default=2000.0, help="H30 の伝達物質が回復する時定数 [ms]")
+    ap.add_argument("--std-exempt-body", action="store_true", help="H30 の抑圧を、体の状態の言葉の集団にはかけない")
+    ap.add_argument("--save-w", action="store_true", help="5日後の概念どうしの結合の強さを保存する（分析用）")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     t_start = time.perf_counter()
@@ -81,6 +88,24 @@ def main() -> None:
                cortex_once=1.0, habit_k=a.habit_k,
                habit_tau_ms=a.habit_tau * 1000)
     w_total0 = float(br.assoc.w.sum())
+    if a.soft_bound > 0:
+        br.assoc.soft_bound = a.soft_bound
+    from brain.core.agent import set_cortex_std
+    set_cortex_std(br, a.std_u, a.std_tau, exempt_body=a.std_exempt_body)
+    def concept_w():
+        W = br.assoc.w
+        M = np.add.reduceat(np.add.reduceat(W, np.arange(0, W.shape[0], br.cfg.k), axis=0),
+                            np.arange(0, W.shape[1], br.cfg.k), axis=1)
+        return M
+    M0 = concept_w() if a.save_w else None
+    base_recall = None
+    if a.save_w:   # 比べるため：昔の出来事（経験ファイルから20個）を、暮らし始める前に皮質だけで思い出せる割合
+        h = br.hippo
+        br.hippo = False
+        samp = [base[i] for i in np.random.default_rng(99).choice(len(base), 20, replace=False)]
+        base_recall = {"cue1": P.recall_score(br, samp), "cue2": P.recall_score2(br, samp)}
+        br.hippo = h
+        print("昔の出来事の思い出し（皮質だけ）:", base_recall, flush=True)
     if a.no_learn:
         br.assoc.learning = False
         br.hproj.learning = False
@@ -141,8 +166,9 @@ def main() -> None:
         h = br.hippo
         br.hippo = False
         ctx = [P.recall_score(br, s) for s in seen]
+        ctx2 = [P.recall_score2(br, s) for s in seen]   # 2語を手がかりにした思い出し（皮質だけ）
         br.hippo = h
-        row = {"day": d, "surprise": [f"{x}→{y}" for x, y, _ in found], "recall_by_day": by_day, "cortex_by_day": ctx,
+        row = {"day": d, "surprise": [f"{x}→{y}" for x, y, _ in found], "recall_by_day": by_day, "cortex_by_day": ctx, "cortex2_by_day": ctx2,
                "inner_new_word_frac": float(np.mean([w in new_words for w in inner])) if inner else 0.0,
                "n_inner": sum(1 for s in says if not s.aloud), "aloud": [(s.t_ms, " ".join(s.words), s.reason) for s in aloud],
                "lonely_linked": float(np.mean(linked)) if linked else None,
@@ -158,6 +184,15 @@ def main() -> None:
         print("  翌朝の思い出し: " + " ".join(f"{i + 1}日目 {v:.0%}" for i, v in enumerate(by_day))
               + " / 皮質だけ: " + " ".join(f"{i + 1}日目 {v:.0%}" for i, v in enumerate(ctx)), flush=True)
     out = {"seed": a.seed, "days": log, "wall_s": time.perf_counter() - t_start}
+    if a.save_w:
+        M1 = concept_w()
+        def pair_mean(M, eps_):
+            v = [M[br.index[x], br.index[y]] for e in eps_ for x in e for y in e if x != y]
+            return float(np.mean(v))
+        out["base_recall_before"] = base_recall
+        out["w_pairs"] = {"base_before": pair_mean(M0, base), "base_after": pair_mean(M1, base),
+                          "days_after": [pair_mean(M1, days[i]) for i in order]}
+        print("概念どうしの結合の平均（同じ出来事の中）:", out["w_pairs"], flush=True)
     (C.ROOT / "results" / f"e14_days_seed{a.seed}{a.tag}.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"計算 {out['wall_s']:.0f}秒")

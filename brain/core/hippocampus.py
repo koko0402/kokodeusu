@@ -87,13 +87,30 @@ class MemoryBrain(Thinker):
         self.res_h += (1.0 - self.res_h) / h.tau_rec
         self.h_tr *= np.float32(np.exp(-1.0 / h.gate_tau))
         self.h_tr += cnt_h
+        if getattr(self, "std_u_c", 0.0) > 0:
+            if getattr(self, "res_c", None) is None:
+                self.res_c = np.ones(self.nc, dtype=np.float32)
+            self.res_c[sc] -= self.std_u_c * self.res_c[sc]
+            self.res_c += (1.0 - self.res_c) / self.std_tau_c
+            ex = getattr(self, "std_exempt", None)
+            if ex is not None:
+                self.res_c[ex] = 1.0
 
         cur_c = c.w_self_c * cnt_c[self.of_c]
         if mode != "encode":
             # 覚えている最中と眠って移している最中以外は、連想の結合を通して信号を送る
             if mode != "sleep":
                 # アセチルコリンが多い（注意して起きている）ほど、皮質の連想の信号は弱まる
-                cur_c = cur_c + (1.0 - self.ach) * self.assoc.propagate(sc)
+                u_c = getattr(self, "std_u_c", 0.0)
+                if u_c > 0 and mode == "wake":
+                    # 仮説 H30：皮質の連想の結合にも短期抑圧。燃え続けた概念の集団は、ほかの概念へ送る
+                    # 信号が一時的に細る（伝達物質の枯渇、Tsodyks–Markram）。短い手がかりの思い出しには
+                    # ほとんど効かず、同じ記憶が長く居座るのだけを弱める、という予想
+                    idx = np.flatnonzero(sc)
+                    a = (self.assoc.w[idx] * self.res_c[idx, None]).sum(axis=0) if idx.size else 0.0
+                    cur_c = cur_c + (1.0 - self.ach) * a
+                else:
+                    cur_c = cur_c + (1.0 - self.ach) * self.assoc.propagate(sc)
         if self.workspace and self.loop:
             cur_c = cur_c + c.w_gc * cnt_g[self.of_c]
         if self.hippo:

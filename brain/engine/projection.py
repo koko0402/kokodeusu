@@ -35,6 +35,9 @@ class Projection:
         self.y = np.zeros(n_post, dtype=np.float32)  # 後の発火の余韻
         self._d = np.float32(np.exp(-dt / tau_trace))
         self.learning = True
+        # 仮説 H29：強める量を「目標の強さまでの残り」に比例させる（柔らかい上限）。None で使わない。
+        # 何度も再生された記憶でも目標の強さで止まり、昔からの記憶より強くなりすぎない
+        self.soft_bound: float | None = None
 
     def propagate(self, pre: np.ndarray) -> np.ndarray | float:
         idx = np.flatnonzero(pre)
@@ -58,6 +61,9 @@ class Projection:
                 dw = self.lr * self.x[xs][:, None] * np.ones((1, qi.size), dtype=np.float32)
                 if self.mask is not None:
                     dw *= self.mask[np.ix_(xs, qi)]
+                sb = getattr(self, "soft_bound", None)
+                if sb is not None:
+                    dw *= np.clip(1.0 - self.w[np.ix_(xs, qi)] / sb, 0.0, 1.0)
                 self.w[np.ix_(xs, qi)] += dw
                 cols.append(qi)
         if pi.size:
@@ -67,6 +73,9 @@ class Projection:
                 dw = sign * self.lr * np.ones((pi.size, 1), dtype=np.float32) * self.y[ys][None, :]
                 if self.mask is not None:
                     dw *= self.mask[np.ix_(pi, ys)]
+                sb = getattr(self, "soft_bound", None)
+                if sb is not None and sign > 0:
+                    dw *= np.clip(1.0 - self.w[np.ix_(pi, ys)] / sb, 0.0, 1.0)
                 self.w[np.ix_(pi, ys)] += dw
                 cols.append(ys)
         self.x[pi] += 1.0

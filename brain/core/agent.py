@@ -211,6 +211,8 @@ class Agent:
             say = loud[-1]
         if say.reason.startswith("さみしさ"):
             content = [w for w in say.words if w != "さみしい"]
+            if not content:
+                content = ["話す"]   # 「さみしい」だけ言ったときは、話しかけたこと自体が理由の行き先
             return " ".join(self.lang.decode(["さみしい", "から"] + content))
         if say.reason.startswith("気になっていた"):
             # 気になっていた組の2つと「不思議」を文にする（「〜の は 不思議」の形は経験から学ぶ）
@@ -265,8 +267,23 @@ class Agent:
         return rep
 
 
+def set_cortex_std(br, u: float, tau_ms: float = 2000.0, exempt_body: bool = True) -> None:
+    """起きている間の皮質の連想の結合に短期抑圧をつける（H30）。
+
+    exempt_body：体の状態の言葉（さみしい・眠い など）の集団は抑圧しない。体からの入力で燃え続ける
+    ので、抑圧すると自分の連想（友達・話す など）を呼べなくなり、さみしいときの話しかけが
+    「さみしい」1語だけになった（実験E19の1日のデモ）。体からの信号は、連想の結合とは別の道で
+    皮質に届く、という扱い（推測）。
+    """
+    br.std_u_c, br.std_tau_c, br.res_c = u, tau_ms, None
+    br.std_exempt = None
+    if exempt_body:
+        ids = [br.index[w] for w in BODY_WORDS.values() if w in br.index]
+        br.std_exempt = np.isin(br.of_c, ids)
+
+
 def make_agent(concepts: list[str], assoc_w: np.ndarray, seed: int = 0, dcfg: DriveConfig | None = None,
-               **kw) -> Agent:
+               std_u: float = 0.0, **kw) -> Agent:
     """学習ずみの連想から、海馬つきの脳と欲求をそなえた Agent を作る。
 
     気になる印は「一度に1組だけ」（focus_one）。全部の組に同時に印を出すと、驚いた概念が
@@ -274,14 +291,17 @@ def make_agent(concepts: list[str], assoc_w: np.ndarray, seed: int = 0, dcfg: Dr
     起きている間の学習は「わかった」瞬間の2概念だけ（insight_lr, H12）。燃えている概念を
     すべて学ばせると、30秒で考えが10概念の堂々めぐりに落ちた（実験E7）。
     強い欲求があるときは気になる印を弱める（need_priority, H15、実験E11）。
+    std_u > 0 で、起きている間の皮質の連想の結合に短期抑圧をつける（H30、実験E19）。考えの広さは
+    戻るが、考えの移り変わりが連想のつながりを失って、でたらめに近くなったので、既定では使わない。
     """
     from brain.core.thinker import ThinkerConfig
     br = MemoryBrain(concepts, ThinkerConfig(seed=seed), HippoConfig(gate_sleep=True))
     br.assoc.w[:] = assoc_w
+    set_cortex_std(br, std_u)
     # need_priority（H15）：眠気・さみしさ・疲れが強いときは、気になる印を弱める。
     # 弱めないと、さみしいときも気になることばかり考えて、「さみしい」が考えに出なかった（実験E11）。
     dcfg = dcfg or DriveConfig(salience_mv=100.0, focus_one=True, insight_lr=0.5, need_priority=6.0)
     return Agent(br, dcfg=dcfg, **kw)
 
 
-__all__ = ["Agent", "Say", "make_agent", "BODY_WORDS"]
+__all__ = ["Agent", "Say", "make_agent", "set_cortex_std", "BODY_WORDS"]
