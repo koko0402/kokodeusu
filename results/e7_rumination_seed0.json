@@ -1,0 +1,32 @@
+{
+ "0.0": {
+  "topics_per_min": 106.0,
+  "repeat": 0.5283018867924528,
+  "unique": 81,
+  "first_half_tpm": 100.0,
+  "second_half_tpm": 116.0,
+  "assoc_change": 0.0,
+  "follow": 0.5187158701864584,
+  "null": 0.18183940242763771
+ },
+ "0.02": {
+  "topics_per_min": 94.0,
+  "repeat": 0.8723404255319149,
+  "unique": 10,
+  "first_half_tpm": 32.0,
+  "second_half_tpm": 156.0,
+  "assoc_change": 0.13900230824947357,
+  "follow": 0.8325396825396826,
+  "null": 0.7710317460317458
+ },
+ "0.05": {
+  "topics_per_min": 90.0,
+  "repeat": 0.8,
+  "unique": 10,
+  "first_half_tpm": 44.0,
+  "second_half_tpm": 136.0,
+  "assoc_change": 0.13943515717983246,
+  "follow": 0.7423423423423424,
+  "null": 0.6558558558558558
+ }
+}
