@@ -228,7 +228,7 @@ export class Mind {
     this.body.さみしさ *= 0.35; this.body.退屈 *= 0.3; this.ignored *= 0.4; this.mood += 0.1 * (1 - this.mood);
     const wait = this.wait; this.wait = null; const g = this.greet.find((x) => text.replace(/[。！!？?、\s]|ございます|なさい|ね$|よ$/g, '').startsWith(x.a) && text.length < x.a.length + 7);
     if (wait && wait.ch) this.will.feel(wait.ch, g && g.v < 0 ? -1 : fast ? 0.8 : 0.2); else if (g && g.v < 0 && this.last) this.will.feel(this.choice || { a: 0, trace: [0, 0, 0, 1, 0, 0, 0, 0, 1] }, -1);
-    if (g) { this.mood += 0.3 * (g.v - this.mood); if (g.v < 0) { this.quiet = 1; this.want = []; } if (g.a === 'おやすみ') this.goodnight = true; const u = { text: this.rng.pick(g.b), kind: 'あいさつ', from: [] }; this.speak(u); return [u]; }
+    if (g) { this.mood += 0.3 * (g.v - this.mood); if (g.v < 0) this.quiet = 1; if (g.a === 'おやすみ') this.goodnight = true; const u = { text: this.rng.pick(g.b), kind: 'あいさつ', from: [] }; this.speak(u); return [u]; }
     const S = parse(text, this.lx);
     for (const s of S) { const r = this.take(s, wait?.u || (this.last?.ask && this.now - this.lastSaid < 600000 ? this.last : null), text); if (r) for (const u of [].concat(r)) if (u && u.text) { out.push(u); this.speak(u); } }
     if (!out.length) { const u = this.react(); if (u) { out.push(u); this.speak(u); } }
@@ -322,14 +322,14 @@ export class Mind {
       const r = wh[1], rs = wh[0] === 'どこ' ? ['に', 'で', 'から'] : wh[0] === '何' && r === '対' ? ['対'] : [r];
       if (wh[0] === 'いつ') { const q = this.mem.recall(cue, { ok: (e) => e.day !== undefined && this.real(e), need: 0.97 }); return q ? { text: this.say('伝える', q.e), kind: '答え', from: [q.e], p: q.e } : dk(c); }
       if (r === '述' && get(c, '主')) return this.about(get(c, '主'), false, true);
-      const ok = (e) => ok0(e) && rs.some((z) => get(e, z)) && !e.neg === !c.neg && cue.every(([w, z]) => get(e, z) === w);
+      const ok = (e) => ok0(e) && rs.some((z) => get(e, z)) && !e.neg === !c.neg;   // 誰が・何を の照合は、結びつきの細胞の重なり（need 0.97）だけで決まる
       if (!cue.length) return dk(c);
       const es = this.all(cue, ok, 3).sort((a, b) => (b.day || 0) - (a.day || 0) || b.t - a.t).filter((e) => this.real(e) || e.conf > 0.5);
       if (es.length) { const e = es.find((q) => this.real(q)) || es[0]; const u = { text: this.say(this.real(e) ? '伝える' : '仮説', e), kind: '答え', from: [e], p: e }; const more = es.filter((q) => q !== e && this.real(q) && this.frame(q) === this.frame(e) && day === undefined && q.day === e.day); return more.length ? [u, { text: this.say('伝える', more[0]), kind: '答え', from: [more[0]], p: more[0] }] : u; }
       const x = get(c, '主'); if (x && day === undefined && !c.past) { const h = this.imagine(x, get(c, '述') + ':' + r); if (h && h.conf >= 0.4) { const e = this.hypo(h, '置きかえ') || h.p; return { text: this.say('仮説', e), kind: '予想', from: h.from, p: e }; } this.wonder(x, get(c, '述') + ':' + r, 0); }
       return dk(c);
     }
-    const p = this.fill({ ...c0, q: 1 }), cu = p.f; const e = this.mem.recall(cu, { ok: (q) => this.real(q) && cu.every(([w, r]) => get(q, r) === w) && (day === undefined || q.day === day), need: 0.97 })?.e;
+    const p = this.fill({ ...c0, q: 1 }), cu = p.f; const e = this.mem.recall(cu, { ok: (q) => this.real(q) && (day === undefined || q.day === day), need: 0.97 })?.e;
     if (e) return { text: (!e.neg === !p.neg ? 'はい、' : 'いいえ、') + this.say('伝える', e), kind: '答え', from: [e], p: e };
     const x = get(p, '主'); if (x && isa(p)) { const k = this.cats(x); for (const q of k) { if (this.cats(q.c).some((z) => z.c === get(p, '述'))) return { text: 'はい、' + this.say('仮説', p), kind: '予想', from: [q.e], p }; } if (k.length) return { text: 'いいえ、' + this.say('伝える', k[0].e), kind: '答え', from: [k[0].e], p: k[0].e }; return dk(p); }
     if (x) { const fr = this.frame(p), own = this.facts(x, fr).filter((q) => this.rest(q) !== this.rest(p)); if (own.length && !/好き|嫌い|得意/.test(fr) && p.day === undefined) return { text: 'いいえ、' + this.say('伝える', own[0]), kind: '答え', from: [own[0]], p: own[0] }; const h = p.day === undefined && this.imagine(x, fr); if (h && h.conf >= 0.4) { const same = this.rest(h.p) === this.rest(p); return { text: (same ? '' : 'たぶん違います。') + this.say('仮説', h.p), kind: '予想', from: h.from, p: this.hypo(h, '置きかえ') || h.p }; } }

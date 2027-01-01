@@ -1,0 +1,65 @@
+// 検証をまとめて実行する：node experiments/run.mjs A1 100 20
+import fs from 'fs'; import { Mind, key, get } from '../src/mind.js'; import { data } from '../src/node.js'; import { World, V, KINDS } from './world.mjs'; import { Rng } from '../src/lif.js'; import { Grammar } from '../src/grammar.js'; import { Hippo } from '../src/memory.js';
+const [, , T, s0 = '0', n = '3', tag = ''] = process.argv, seeds = Array.from({ length: +n }, (_, i) => +s0 + i), NOW = Date.parse('2027-01-04T10:00:00+09:00'), DAY = 86400000;
+const blank = (seed) => new Mind(data, { seed, now: NOW, flow: false, blank: true });
+const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN, pct = (x) => (100 * x).toFixed(1) + '%';
+const sign = (a, b) => { let w = 0, l = 0; a.forEach((x, i) => { if (x > b[i]) w++; else if (x < b[i]) l++; }); let p = 0; const N = w + l; for (let k = w; k <= N; k++) { let c = 1; for (let i = 0; i < k; i++) c = c * (N - i) / (i + 1); p += c / 2 ** N; } return { 勝: w, 負: l, p: N ? +p.toPrecision(3) : 1 }; };
+function teach(m, W, { mix = false } = {}) { const ks = mix ? new Rng(m.seed + 5).shuffle(W.ents.map((e) => e.k)) : null; W.ents.forEach((e, i) => { const p = W.kind(e, ks ? ks[i] : e.k); m.mem.store(p, 'heard', NOW); m.concepts(p); }); for (const s of W.seen) { const p = W.fact(s); m.mem.store(p, 'heard', NOW); m.concepts(p); } }
+const E = {
+  A1(seed) {
+    const out = {}; for (const [name, o] of [['考える', {}], ['見比べなし', { cmp: false }], ['なかま入れ替え', { mix: true }]]) {
+      const W = new World(seed), m = blank(seed); m.opt.compare = o.cmp !== false; teach(m, W, o); const pre = m.mem.eps.length;
+      for (let i = 0; i < 400; i++) { m.now += 3000; m.tick(3000, 0); m.think(); }
+      const H = m.mem.eps.filter((e) => e.src === 'hyp').map((e) => W.check(e)).filter(Boolean), sh = W.hid.filter((h) => W.shared.has(h.v)).length;
+      out[name] = { 思いつき: H.length, 適合率: mean(H.map((h) => +h.ok)) || 0, 埋めた: H.filter((h) => h.ok && h.shared).length / sh };
+      if (!o.mix && o.cmp !== false) { const I = (s) => mean(V.filter((v) => W.shared.has(v[0]) === s).map((v) => m.inh[v[0] + ':' + v[1]] ?? 0.5)); out.手ごたえ = { なかまで同じ: I(true), ばらばら: I(false) }; }
+    } return out;
+  },
+  A2(seed) {
+    const W = new World(seed), m = blank(seed); teach(m, W); for (let i = 0; i < 300; i++) { m.tick(3000, 0); m.think(); } let hit = 0, tot = 0; const log = [];
+    for (let i = 0; i < 400 && tot < 12; i++) { m.tick(3000, 0); m.think(); m.ask.sort((a, b) => b.w - a.w); if (i % 5) continue; const q = m.ask.shift(); if (!q || !q.fr) continue; const u = m.question(q); const e = W.ents.find((x) => x.n === q.x), v = q.fr.split(':')[0]; if (!e || !V.some((x) => x[0] === v)) continue; tot++; if (!W.shared.has(v)) hit++; log.push(u?.text); m.keep({ ...W.fact({ e, v, ro: V.find((x) => x[0] === v)[1] }) }); }
+    const rnd = W.hid.filter((h) => !W.shared.has(h.v)).length / W.hid.length; return { 聞く価値: tot ? hit / tot : 0, 質問数: tot, でたらめ: rnd, 例: log.slice(0, 3) };
+  },
+  A3(seed) {
+    const run = (bind) => {
+      const r = new Rng(seed + 40), m = new Mind(data, { seed, now: NOW, flow: false }); if (!bind) { const c = m.mem.cells.bind(m.mem); m.mem.cells = (w) => c(w, '主'); }
+      const P = ['ケン', 'ミナ', 'サトル', 'ユイ', 'ハルカ', 'リョウ', 'マコト', 'アヤ'], Q = [['本', '買う', 'を', '何'], ['映画', '見る', 'を', '何'], ['ピザ', '食べる', 'を', '何'], ['歌', '歌う', 'を', '何'], ['図書館', '行く', 'に', 'どこ'], ['駅', '行く', 'に', 'どこ'], ['川', '行く', 'に', 'どこ'], ['ギター', '弾く', 'を', '何'], ['手紙', '書く', 'を', '何'], ['写真', '撮る', 'を', '何'], ['うどん', '食べる', 'を', '何'], ['靴', '買う', 'を', '何'], ['漫画', '読む', 'を', '何'], ['水族館', '行く', 'に', 'どこ'], ['カメラ', '借りる', 'を', '何']];
+      const THINGS = ['本', '傘', '自転車', 'カメラ', 'ペン', 'ゲーム', '服', '靴'], ta = (v) => m.form(v, 'た'), asks = [], used = new Set();
+      for (let d = 0; d < 5; d++) { for (let i = 0; i < 8; i++) { if (i % 2) { let a, b, t; do { a = r.pick(P); b = r.pick(P); t = r.pick(THINGS); } while (a === b || used.has(a + b) || used.has('T' + t + a)); let t2; do { t2 = r.pick(THINGS); } while (t2 === t); used.add(a + b); used.add(b + a); m.now += 300000; m.hear(`${a}が${b}に${t}を貸したよ`); m.now += 300000; m.hear(`今日、${b}は${a}に${t2}を貸しました`); asks.push([a, [t, '貸す', 'を', '何', b]]); asks.push([b, [t2, '貸す', 'を', '何', a]]); continue; } let who, x, k; do { who = r.pick(P); x = r.pick(Q); k = who + x[1]; } while (used.has(k)); used.add(k); const st = [`${who}が${x[0]}${x[2]}${ta(x[1])}よ`, `今日、${who}は${x[0]}${x[2]}${m.lx.stem[x[1]]}ました`, `${who}は${x[0]}${x[2]}${ta(x[1])}んだ`][r.int(3)]; m.now += 600000; m.hear(st); asks.push([who, x]); } m.sleep(14, 60); }
+      let ok = 0; const bad = []; for (const [who, x] of asks) { m.now += 60000; const u = m.hear(`${who}は${x[4] ? x[4] + 'に' : ''}${x[3]}${x[2]}${ta(x[1])}？`); const hit = u[0] && u[0].kind === '答え' && u[0].text.includes(who + 'は') && u[0].text.includes(x[0]); ok += hit; if (!hit) bad.push([who + x[0] + x[1], u.map((z) => z.text).join('')]); }
+      let dk = 0, nd = 0; for (const who of P) for (const x of Q) { if (used.has(who + x[1]) || nd >= 20) continue; used.add(who + x[1]); nd++; const u = m.hear(`${who}は${x[3]}${x[2]}${ta(x[1])}？`); dk += u.every((z) => z.kind === 'わからない'); }
+      return { 正答: ok / asks.length, 知らないと言う: nd ? dk / nd : 1, 外れ: bad.slice(0, 3) };
+    }; return { 結びつけあり: run(true), 結びつけなし: run(false) };
+  },
+  A4(seed) {
+    const run = (kind, plastic) => {
+      const m = new Mind(data, { seed, now: NOW, flow: false }); m.will.plastic = plastic; const day = [], F = ['タマは猫だよ', '昨日、公園でクレープを食べました', 'ポチは犬だよ', '今日テストがありました', 'ココは鳥だよ', '僕は音楽が好き', '昨日、友達と映画を見ました', 'レオはうさぎだよ', '今日、試合に負けました'];
+      for (let d = 0; d < 3; d++) { m.now = NOW + d * DAY; let n = 0; for (let i = 0; i < 3; i++) { m.hear(F[d * 3 + i]); m.now += 20000; } m.quiet = 0; for (let i = 0; i < 720; i++) { m.tick(20000, 0); const u = m.beat({ think: i % 2 === 0 }); if (u) { n++; m.tick(8000, 0); m.hear(kind === '喜ぶ' ? 'ありがとう' : '静かにして'); m.quiet = 0; } } day.push(n); m.sleep(10, 40); } return day;
+    }; return { 喜ぶ: run('喜ぶ', true), 嫌がる: run('嫌がる', true), 学ばない喜ぶ: run('喜ぶ', false), 学ばない嫌がる: run('嫌がる', false) };
+  },
+  A5(seed) {
+    const m = grown(seed), S = m.st, snap = [S.W.slice()]; const rel = (w) => { const i = m.ci.get(w), a = []; for (let j = 0; j < S.m; j++) a.push([S.W[i * S.cap + j], j]); return new Set([i, ...a.sort((x, y) => y[0] - x[0]).slice(0, 5).map((x) => x[1])]); };
+    const run = (b) => { const k = grown(seed); Object.assign(k.body, { 眠気: 0.1, さみしさ: 0.1 }, b); const c = { 眠い: 0, さみしい: 0 }, R = { 眠い: rel('眠い'), さみしい: rel('さみしい') }; let n = 0; for (let t = 0; t < 600; t++) { const on = k.tick(1, 100); if (t < 20) continue; n += on.length; for (const w in R) c[w] += on.filter((i) => R[w].has(i)).length; } return { 眠い: c.眠い / (n || 1), さみしい: c.さみしい / (n || 1) }; };
+    return { ふつう: run({}), 眠いとき: run({ 眠気: 1 }), さみしいとき: run({ さみしさ: 1 }) };
+  },
+  A6(seed) {
+    const m = grown(seed), S = m.st; m.body.眠気 = 0.1; m.body.さみしさ = 0.1; const H = [], t0 = performance.now(); let lit = 0; const all = new Set();
+    for (let t = 0; t < 6000; t++) { const on = m.tick(1, 100); H.push(new Set(on)); if (on.length) lit++; on.forEach((i) => all.add(i)); if (t % 25 === 24) m.think(on); }
+    const r = new Rng(seed + 9), top = [], isT = (a, b) => { if (!top[a]) { const q = []; for (let j = 0; j < S.m; j++) q.push([S.W[a * S.cap + j], j]); top[a] = new Set(q.sort((x, y) => y[0] - x[0]).slice(0, 8).map((x) => x[1])); } return top[a].has(b); };
+    let hit = 0, rnd = 0, n = 0; for (let t = 6; t < H.length; t++) { const p = H[t - 1]; if (!p.size) continue; for (const c of H[t]) { let seen = false; for (let k = 1; k <= 5; k++) if (H[t - k].has(c)) seen = true; if (seen) continue; n++; hit += [...p].some((a) => isT(a, c)); let q; do { q = H[r.int(H.length)]; } while (!q.size); rnd += [...q].some((a) => isT(a, c)); } }
+    return { 燃えていた: lit / H.length, 概念: all.size, 直前の話題とつながる: hit / n, 無作為な時刻: rnd / n, 一度に: mean(H.map((h) => h.size)), 実時間比: 600 / ((performance.now() - t0) / 1000) };
+  },
+  A7(seed) {
+    const r = new Rng(seed + 60), ex = data.hanashikata.split('\n').filter((l) => l[0] === '['); const ix = r.shuffle(ex.map((_, i) => i)), test = ix.slice(0, Math.round(ex.length * 0.2)).map((i) => ex[i]), tr = ex.filter((l) => !test.includes(l));
+    const run = (mixed) => { const m = { rng: new Rng(seed), gram: new Grammar(seed) }; Mind.prototype.learnSpeech.call(m, mixed ? tr.map((l) => { const [a, b] = [l.slice(0, l.indexOf(']') + 2), l.slice(l.indexOf(']') + 2).split(' ')]; return a + r.shuffle(b).join(' '); }).join('\n') : tr.join('\n')); let ok = 0; const bad = []; for (const l of test) { const c = l.slice(1, l.indexOf(']')).split(' '), t = l.slice(l.indexOf(']') + 2).split(' ').map((x) => { const i = x.lastIndexOf('/'); return i > 0 ? [x.slice(0, i), x.slice(i + 1)] : [x]; }); const w = {}; for (const x of t) if (x[1]) w[x[1]] = x[0]; const s = m.gram.say(w, c).join(''), g = t.map((x) => x[0]).join(''); if (s === g) ok++; else bad.push([g, s]); } return [ok / test.length, bad]; };
+    const a = run(false), b = run(true); return { 手本どおり: a[0], 混ぜて学ぶ: b[0], 外れ: a[1].slice(0, 6) };
+  },
+};
+const G = new Map(); function grown(seed) { if (!G.has(seed)) { const m = new Mind(data, { seed, now: NOW }); m.grow(2); G.set(seed, JSON.stringify(m.save())); } return Mind.load(data, JSON.parse(G.get(seed))); }
+const R = []; for (const s of seeds) { const t = performance.now(), r = E[T](s); R.push({ 個体: s, ...r }); if (+n <= 3) console.log(JSON.stringify(r), Math.round(performance.now() - t) + 'ms'); }
+const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'number' ? [[p + k, v]] : v && typeof v === 'object' && !Array.isArray(v) ? flat(v, p + k + '.') : Array.isArray(v) && typeof v[0] === 'number' ? [[p + k + '.最終日', v.at(-1)]] : []);
+const col = {}; for (const r of R) for (const [k, v] of flat(r)) (col[k] ||= []).push(v); const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+const sum = Object.fromEntries(Object.entries(col).filter(([k]) => k !== '個体').map(([k, v]) => [k, { 平均: +mean(v).toFixed(3), 中央値: +med(v).toFixed(3), 最小: +Math.min(...v).toFixed(3), 最大: +Math.max(...v).toFixed(3) }]));
+const cmp = { A1: ['考える.適合率', '見比べなし.適合率'], A2: ['聞く価値', 'でたらめ'], A3: ['結びつけあり.正答', '結びつけなし.正答'], A4: ['喜ぶ.最終日', '嫌がる.最終日'], A6: ['直前の話題とつながる', '無作為な時刻'], A7: ['手本どおり', '混ぜて学ぶ'] }[T];
+const res = { 試験: T, 個体: seeds, まとめ: sum, 符号検定: cmp ? { 比べたもの: cmp, ...sign(col[cmp[0]], col[cmp[1]]) } : T === 'A5' ? { 眠い: sign(col['眠いとき.眠い'], col['ふつう.眠い']), さみしい: sign(col['さみしいとき.さみしい'], col['ふつう.さみしい']) } : null, 生: R };
+if (+s0 >= 100) fs.writeFileSync(new URL(`../results/${T}${tag}.json`, import.meta.url), JSON.stringify(res, null, 1)); console.log(T, JSON.stringify(sum, null, 0).replace(/},/g, '},\n  '), JSON.stringify(res.符号検定));

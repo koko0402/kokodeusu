@@ -20,7 +20,7 @@ export class Will {
     this.count = c; return { a, trace: on };
   }
   // r：うれしい＋1 〜 いや−1。予想との差だけが結合を変える
-  feel(ch, r, lr = 0.12) {
+  feel(ch, r, lr = 0.3) {
     if (!this.plastic) return 0; let n = 0, v = 0; ch.trace.forEach((x, i) => { n += x; v += x * this.v[i]; }); v /= n || 1; const d = r - v;
     ch.trace.forEach((x, i) => { this.v[i] += 0.15 * d * x; this.w[i][ch.a] = Math.min(1.4, Math.max(0, this.w[i][ch.a] + lr * d * x)); }); return d;
   }

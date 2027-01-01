@@ -37,19 +37,21 @@ export class Hippo {
   link(a, b) { if (a !== b) { if (!a.nx.includes(b.id)) a.nx.push(b.id); if (!b.pv.includes(a.id)) b.pv.push(a.id); } }
   // 手がかり [[語,役],...] から出来事を1つ思い出す。結びつきの細胞の発火が、出来事の細胞の競争に勝たせる
   recall(cue, { ok = () => true, need = 0, bias = null, ms = 40, noise = 1.2 } = {}) {
-    const d = new Float32Array(NP), total = new Set(); let any = false;
-    for (const [w, r] of cue) for (const c of this.cells(w, r)) { d[c] = 22; total.add(c); any = true; }
-    if (!any) return null;
+    const total = new Set(); for (const [w, r] of cue) for (const c of this.cells(w, r)) total.add(c);
+    if (!total.size) return null;
+    const on = [...total], pair = new LIF(on.length, { noise: 0.3 }, this.rng), d = new Float32Array(on.length).fill(22);   // 入力のない細胞は雑音（0.3mV）だけでは燃えないので、計算を省く
     const cand = new Map(); for (const c of total) for (const e of this.inv[c]) cand.set(e, (cand.get(e) || 0) + 1);
     const L = [...cand.keys()].filter((e) => cand.get(e) / total.size >= need && ok(e)); if (!L.length) return null;
     const at = new Map(L.map((e, i) => [e, i])), I = new Float32Array(L.length), dr = new Float32Array(L.length), cnt = new Float32Array(L.length);
-    const ev = new LIF(L.length * KE, { noise, aInc: 0 }, this.rng); let inh = 0; this.pair.reset();
+    const ev = new LIF(L.length * KE, { noise, aInc: 0 }, this.rng); let inh = 0;
+    const out = on.map((c) => this.inv[c].map((e) => at.get(e)).filter((i) => i !== undefined));
     const norm = L.map((e) => e.s ** 0.3 / Math.sqrt(e.cells.length));
+    const off = L.map((e) => (bias ? bias(e) : 0) - 6 * e.tired);
     for (let t = 0; t < ms; t++) {
-      const s = this.pair.step(d); I.forEach((_, i) => { I[i] *= 0.8; });
-      for (let q = 0; q < s; q++) for (const e of this.inv[this.pair.spk[q]]) { const i = at.get(e); if (i !== undefined) I[i] += norm[i]; }
+      const s = pair.step(d); for (let i = 0; i < I.length; i++) I[i] *= 0.8;
+      for (let q = 0; q < s; q++) for (const i of out[pair.spk[q]]) I[i] += norm[i];
       let mx = 1e-9; for (const x of I) if (x > mx) mx = x;
-      for (let i = 0; i < L.length; i++) dr[i] = 26 * I[i] / mx - 6 * L[i].tired + (bias ? bias(L[i]) : 0);
+      for (let i = 0; i < L.length; i++) dr[i] = 26 * I[i] / mx + off[i];
       inh = inh * 0.8 + 0.12 * ev.step(dr, KE, inh);
       for (let q = 0; q < ev.ns; q++) cnt[(ev.spk[q] / KE) | 0]++;
     }
