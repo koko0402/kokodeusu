@@ -20,6 +20,7 @@ export class Hippo {
   }
   store(p, src, t, extra = {}) {
     const k = key(p); let e = this.byKey.get(k);
+    if (e && extra.day !== undefined && e.day !== extra.day && e.src !== 'hyp') e = null;   // 同じ言葉でも、別の日の出来事は別の記憶
     if (e) { e.s = Math.min(1.5, e.s + 0.4); e.n++; if (src !== 'hyp' && e.src === 'hyp') { e.src = src; e.conf = 1; } e.t = t; Object.assign(e, extra); return e; }
     e = { id: this.next++, f: p.f.map((x) => [...x]), c: p.c, src, t, s: 1, n: 1, tired: 0, sal: 0, nx: [], pv: [], conf: 1, ...extra };
     for (const q of ['past', 'neg', 'want', 'prog']) if (p[q]) e[q] = 1;

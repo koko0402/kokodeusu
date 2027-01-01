@@ -23,3 +23,4 @@ test('保存して読み直しても同じことを覚えている', () => { con
 test('静かにしてと言われると、話しかけにくくなる', () => { const m = mk(); const w0 = m.will.w[8][0]; m.choice = { a: 0, trace: [0, 1, 0, 0, 0, 0.5, 0, 0, 0.8] }; m.last = { text: '' }; m.hear('静かにして'); assert.ok(m.will.w[8][0] < w0); });
 test('閉じていた時間も、考えと眠りが進む', () => { const m = mk(); talk(m, 'タマは猫だよ'); const r = m.away(DAY); assert.ok(r.slept >= 1 && r.think > 0 && r.hyp.length > 0); });
 test('めちゃくちゃな入力でも止まらない', () => { const m = mk(); for (const s of ['？？？', 'ああああああああ', '<script>alert(1)</script>', '😀😀', 'a'.repeat(500), '。', 'のはがをに', '1234567890', 'です', 'なんで', 'うん', '違う']) assert.ok(Array.isArray(m.hear(s))); });
+test('同じ言葉でも、別の日の出来事は別に覚える', () => { const m = mk(); talk(m, '明日テストがある'); assert.ok(m.mem.eps.some((e) => e.src === 'heard' && e.future && get(e, '主') === 'テスト')); assert.ok(m.mem.eps.some((e) => e.src === 'child' && e.day === undefined && get(e, '主') === 'テスト')); });
