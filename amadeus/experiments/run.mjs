@@ -1,5 +1,5 @@
 // 検証をまとめて実行する：node experiments/run.mjs A1 100 20
-import fs from 'fs'; import { Mind, key, get } from '../src/mind.js'; import { data } from '../src/node.js'; import { World, V, KINDS } from './world.mjs'; import { Rng } from '../src/lif.js'; import { Grammar } from '../src/grammar.js'; import { Hippo } from '../src/memory.js';
+import fs from 'fs'; import { Mind, key, get } from '../src/mind.js'; import { data } from '../src/node.js'; import { World, V, KINDS } from './world.mjs'; import { Rng } from '../src/lif.js'; import { Grammar } from '../src/grammar.js'; import { Hippo } from '../src/memory.js'; import { rels, fact } from '../src/rules.js';
 const [, , T, s0 = '0', n = '3', tag = ''] = process.argv, seeds = Array.from({ length: +n }, (_, i) => +s0 + i), NOW = Date.parse('2027-01-04T10:00:00+09:00'), DAY = 86400000;
 const blank = (seed) => new Mind(data, { seed, now: NOW, flow: false, blank: true });
 const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN, pct = (x) => (100 * x).toFixed(1) + '%';
@@ -55,6 +55,30 @@ const E = {
     const a = run(false), b = run(true); return { 手本どおり: a[0], 混ぜて学ぶ: b[0], 外れ: a[1].slice(0, 6) };
   },
 };
+Object.assign(E, {
+  B1(seed) {
+    const r = new Rng(seed + 300), SY = [...'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワ'], used = new Set(), nm = () => { let n; do { n = r.pick(SY) + r.pick(SY) + r.pick(SY); } while (used.has(n)); used.add(n); return n; };
+    const P = Array.from({ length: 24 }, nm), F = {}, laws = [], der = new Set(), rel = () => nm() + '|の', fn = (R) => { F[R] = P.map((a) => { let b; do { b = r.pick(P); } while (b === a); return [a, b]; }); return R; }, to = (R, a) => F[R].filter((z) => z[0] === a).map((z) => z[1]), fr = (R, b) => F[R].filter((z) => z[1] === b).map((z) => z[0]);
+    const mk = { 対称() { const R = rel(), q = r.shuffle([...P]); F[R] = []; for (let i = 0; i < 24; i += 2) F[R].push([q[i], q[i + 1]], [q[i + 1], q[i]]); laws.push([R, [[[R, -1]]]]); }, 逆() { const A = fn(rel()), B = rel(); F[B] = F[A].map(([a, b]) => [b, a]); laws.push([B, [[[A, -1]]]]); }, 合成() { const A = fn(rel()), B = fn(rel()), C = rel(); F[C] = F[A].flatMap(([a, y]) => to(B, y).filter((z) => z !== a).map((z) => [a, z])); laws.push([C, [[[A, 1], [B, 1]]]]); }, 推移() { const R = rel(), q = r.shuffle([...P]); F[R] = []; for (let c = 0; c < 4; c++) for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) F[R].push([q[c * 6 + i], q[c * 6 + j]]); laws.push([R, [[[R, 1], [R, 1]]]]); }, 逆合成() { const A = fn(rel()), B = fn(rel()), C = rel(); F[C] = F[A].flatMap(([y, a]) => to(B, y).filter((z) => z !== a).map((z) => [a, z])); laws.push([C, [[[A, -1], [B, 1]]]]); } };
+    const kinds = r.shuffle(Object.keys(mk)).slice(0, 3); kinds.forEach((k) => mk[k]()); for (let i = 0; i < 3; i++) fn(rel()); for (const R in F) { const s = new Set(); F[R] = F[R].filter((z) => !s.has(z.join()) && s.add(z.join())); }
+    const run = (on, mix) => {
+      const m = blank(seed); m.rules.on = on; const T = {}, K = {}, q = new Rng(seed + 77); for (const R in F) { const L = mix ? q.shuffle(F[R].map((z) => z[1])) : null; T[R] = new Set(); K[R] = new Set(); F[R].forEach(([a, b], i) => { const z = [a, mix ? L[i] : b]; if (z[0] === z[1]) return; T[R].add(z.join('>')); if (q.next() < 0.65) { K[R].add(z.join('>')); m.mem.store(fact(R, ...z), 'heard', NOW); } }); }
+      for (const e of q.shuffle([...m.mem.eps])) m.concepts(e); for (let i = 0; i < 600; i++) { m.tick(3000, 0); m.think(); }
+      const H = m.mem.eps.filter((e) => e.src === 'hyp').map((e) => rels(e)[0]).filter((z) => z && F[z[0]]), ok = H.filter((z) => T[z[0]].has(z[1] + '>' + z[2]));
+      // 聞いた事実だけから法則で導ける空欄
+      const can = new Set(); if (!mix) for (const [h, [b]] of laws) { const go = (x, [R, d]) => [...K[R]].map((k) => k.split('>')).filter((z) => z[d > 0 ? 0 : 1] === x).map((z) => z[d > 0 ? 1 : 0]); for (const a of P) { let Y = [a]; for (const hp of b) Y = Y.flatMap((y) => go(y, hp)); for (const y of Y) if (y !== a && T[h].has(a + '>' + y) && !K[h].has(a + '>' + y)) can.add(h + a + '>' + y); } }
+      const U = m.rules.L.filter((z) => m.rules.ok(z)), found = laws.filter(([h, [b]]) => U.some((z) => z.k === m.rules.key(h, b))).length / laws.length;
+      if (process.env.DBG && on && !mix) for (const [h, [b]] of laws) { const z = m.rules.L.find((w) => w.k === m.rules.key(h, b)); console.log(z ? [z.hit, z.miss, z.conf.toFixed(2), Object.keys(z.t).length] : 'なし', m.rules.key(h, b), 'この結論の型', m.rules.L.filter((w) => w.h === h).length, '全', m.rules.L.length, '使用', U.map((w) => w.k + w.conf.toFixed(2)).join(' / ')); }
+      return { 見つけた法則: found, 使い始めた型: U.length, 思いつき: H.length, 正しさ: H.length ? ok.length / H.length : 0, 埋めた: can.size ? H.filter((z) => can.has(z[0] + z[1] + '>' + z[2])).length / can.size : 0 };
+    }; return { 法則: kinds, 型をさがす: run(true), さがさない: run(false), でたらめな世界: run(true, true) };
+  },
+  B2(seed) {
+    const r = new Rng(seed + 500), SY = [...'カキクケコサシスセタチツテトナニヌネノマミムメモラリルレロ'], used = new Set(), nm = () => { let n; do { n = r.pick(SY) + r.pick(SY) + r.pick(SY); } while (used.has(n)); used.add(n); return n; }, R1 = nm(), R2 = nm(), R3 = nm(), six = Array.from({ length: 5 }, () => [nm(), nm(), nm()]), lone = [nm(), nm(), nm(), nm(), nm()];
+    const run = (on) => { const m = new Mind(data, { seed, now: NOW, flow: false }); m.rules.on = on; six.forEach(([a, b, c], i) => { const L = [`${a}の${R1}は${b}だよ`, `${b}の${R2}は${c}です`]; if (i < 4) L.push(r.next() < 0.5 ? `${a}の${R3}は${c}だよ` : `${c}は${a}の${R3}だよ`); for (const s of L) { m.now += 20000; m.hear(s); } }); for (const x of lone) { m.now += 20000; m.hear(`${x}は犬だよ`); } for (let i = 0; i < 200; i++) { m.tick(3000, 0); m.think(); }
+      const q = (x) => { m.now += 20000; return m.hear(`${x}の${R3}は誰？`).map((u) => u.text).join(''); }, a = q(six[4][0]); return { 正答: +(a.includes(six[4][2])), 知らない: mean(lone.map((x) => +/知りません|わかりません/.test(q(x)))), 答え: a }; };
+    return { 型をさがす: run(true), さがさない: run(false) };
+  },
+});
 const G = new Map(); function grown(seed) { if (!G.has(seed)) { const m = new Mind(data, { seed, now: NOW }); m.grow(2); G.set(seed, JSON.stringify(m.save())); } return Mind.load(data, JSON.parse(G.get(seed))); }
 if (process.env.ONE) { console.log(JSON.stringify({ 個体: +s0, ...E[T](+s0) })); process.exit(0); }
 const R = [];
@@ -66,6 +90,6 @@ if (+n > 3) {                                            // 個体ごとに別�
 const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'number' ? [[p + k, v]] : v && typeof v === 'object' && !Array.isArray(v) ? flat(v, p + k + '.') : Array.isArray(v) && typeof v[0] === 'number' ? [[p + k + '.最終日', v.at(-1)]] : []);
 const col = {}; for (const r of R) for (const [k, v] of flat(r)) (col[k] ||= []).push(v); const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
 const sum = Object.fromEntries(Object.entries(col).filter(([k]) => k !== '個体').map(([k, v]) => [k, { 平均: +mean(v).toFixed(3), 中央値: +med(v).toFixed(3), 最小: +Math.min(...v).toFixed(3), 最大: +Math.max(...v).toFixed(3) }]));
-const cmp = { A1: ['考える.適合率', '見比べなし.適合率'], A2: ['聞く価値', 'でたらめ'], A3: ['結びつけあり.正答', '結びつけなし.正答'], A4: ['喜ぶ.最終日', '嫌がる.最終日'], A6: ['直前の話題とつながる', '無作為な時刻'], A7: ['手本どおり', '混ぜて学ぶ'] }[T];
+const cmp = { A1: ['考える.適合率', '見比べなし.適合率'], A2: ['聞く価値', 'でたらめ'], A3: ['結びつけあり.正答', '結びつけなし.正答'], A4: ['喜ぶ.最終日', '嫌がる.最終日'], A6: ['直前の話題とつながる', '無作為な時刻'], A7: ['手本どおり', '混ぜて学ぶ'], B1: ['型をさがす.埋めた', 'さがさない.埋めた'], B2: ['型をさがす.正答', 'さがさない.正答'] }[T];
 const res = { 試験: T, 個体: seeds, まとめ: sum, 符号検定: cmp ? { 比べたもの: cmp, ...sign(col[cmp[0]], col[cmp[1]]) } : T === 'A5' ? { 眠い: sign(col['眠いとき.眠い'], col['ふつう.眠い']), さみしい: sign(col['さみしいとき.さみしい'], col['ふつう.さみしい']) } : null, 生: R };
 if (+s0 >= 100) fs.writeFileSync(new URL(`../results/${T}${tag}.json`, import.meta.url), JSON.stringify(res, null, 1)); console.log(T, JSON.stringify(sum, null, 0).replace(/},/g, '},\n  '), JSON.stringify(res.符号検定));

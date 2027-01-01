@@ -11,7 +11,7 @@ for (let t = 0; t < 500; t++) {
   P.forEach((p, i) => { const l = Math.hypot(...F[i]) || 1, s = Math.min(l, 1) / l; p[0] += h * F[i][0] * s; p[1] += h * F[i][1] * s; });
 }
 const R = P.map((p) => Math.hypot(...p)).sort((a, b) => a - b)[Math.floor(n * 0.97)], pos = P.map(([x, y]) => { const l = Math.hypot(x, y), k = Math.min(1, R / l) / R; return [+(x * k).toFixed(3), +(y * k).toFixed(3)]; });
-const mods = ['src/lif', 'src/parse', 'src/stream', 'src/memory', 'src/grammar', 'src/will', 'src/mind', 'app/host']; let js = 'const M = {};\n';
+const mods = ['src/lif', 'src/parse', 'src/stream', 'src/rules', 'src/memory', 'src/grammar', 'src/will', 'src/mind', 'app/host']; let js = 'const M = {};\n';
 for (const f of mods) {
   let s = read(f + '.js'); const out = [];
   s = s.replace(/^import \{(.+?)\} from '.*?(\w+)\.js';$/gm, (_, a, b) => `const {${a}} = M.${b};`).replace(/^export \{(.+?)\};$/gm, (_, a) => { out.push(...a.split(',').map((x) => x.trim())); return ''; });

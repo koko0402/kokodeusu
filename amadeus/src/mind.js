@@ -246,7 +246,7 @@ export class Mind {
     if (g) { this.mood += 0.5 * (g.v - this.mood); if (g.v < 0) this.quiet = 1; if (g.a === 'おやすみ') this.goodnight = true; const u = { text: this.rng.pick(g.b), kind: 'あいさつ', from: [] }; this.speak(u); return [u]; }
     const sp = this.small(text); if (sp) { const L = [].concat(sp).filter((u) => u && u.text); if (L.length) { L.forEach((u) => this.speak(u)); return L; } }
     const S = parse(text, this.lx);
-    for (const s of S) { const r = this.take(s, wait?.u || (this.last?.ask && this.now - this.lastSaid < 600000 ? this.last : null), text); if (r) for (const u of [].concat(r)) if (u && u.text) { out.push(u); this.speak(u); } }
+    for (const s of S) { const r = this.take(s, wait?.u || ((this.last?.ask || this.last?.kind === '予想') && this.now - this.lastSaid < 600000 ? this.last : null), text); if (r) for (const u of [].concat(r)) if (u && u.text) { out.push(u); this.speak(u); } }
     if (!out.length) { const u = this.react(); if (u) { out.push(u); this.speak(u); } }
     return out;
   }
@@ -326,13 +326,13 @@ export class Mind {
     if (this.confirmed) L.push({ w: 1.4, text: 'やっぱり。そう思っていました。', kind: '予想が当たった', from: (e.from || []).map((i) => this.mem.id.get(i)).filter(Boolean), p: e });
     if (x === 'あなた' && FEEL.test(v) && !get(e, 'で') && !e.pv.length && e.n < 2 && e.c !== 'V' && !/好き|嫌い|得意|苦手/.test(v) || x === 'あなた' && !get(e, 'で') && !e.pv.length && /喧嘩する|泣く|怒る|疲れる|落ち込む|緊張する/.test(v)) L.push({ w: 1.05, q: { kind: 'なんで', p: e } });
     if (e.want && x === 'あなた') { const w = this.means(e), t = w && this.render(w.p.f.filter((z) => z[1] !== '主'), ['すすめ', 'V']); if (t) L.push({ w: 1.2, text: t, kind: '手順', from: w.from, p: w.p }); }
-    if (x === 'あなた' && e.day !== undefined && !e.pv.length && !e.want && !first?.nx?.length) { const b = this.next(e, true); if (b && !this.mem.byKey.get(key(b.p))?.day) { const t = this.render(b.p.f.filter((z) => !STATE.test(z[0])), ['さかのぼる', b.p.c, '過', ...(b.p.neg ? ['否'] : [])]); if (t) L.push({ w: 0.72 + 0.3 * b.conf, text: t, kind: '原因', from: b.from, p: b.p, ask: { cause: { p: b.p, e } } }); } }
+    if (e.day !== undefined && !e.pv.length && !e.want && !first?.nx?.length) { const b = this.next(e, true); if (b && !this.mem.byKey.get(key(b.p))?.day) { const t = this.render(b.p.f.filter((z) => !STATE.test(z[0])), ['さかのぼる', b.p.c, '過', ...(b.p.neg ? ['否'] : [])]); if (t) L.push({ w: 0.8 + 0.3 * b.conf, text: t, kind: '原因', from: b.from, p: b.p, ask: { cause: { p: b.p, e } } }); } }
     for (const n of [...new Set([first || e, e])].map((z) => this.next(z))) if (n && !this.mem.byKey.get(key(n.p))?.day && (x === 'あなた' || e.day !== undefined) && key(n.p) !== key(e)) L.push({ w: 0.6 + 0.4 * n.conf, text: this.say('仮説', { ...n.p, past: 0, day: undefined }), kind: '予想', from: n.from, p: n.p });
     if (x && !STATE.test(x)) {
-      if (!x.includes('の') && !this.known(x) && !isa(e) && !/こと$/.test(x) && !this.cats(x).length && !this.askedOf.has(x + '|何:')) L.push({ w: 0.95, q: { kind: '聞く', x, fr: '何:', k: x + '|何:' } });
+      if (!x.includes('の') && !get(e, 'より') && !this.known(x) && !isa(e) && !/こと$/.test(x) && !this.cats(x).length && !this.askedOf.has(x + '|何:')) L.push({ w: 0.95, q: { kind: '聞く', x, fr: '何:', k: x + '|何:' } });
       for (let i = 0; i < 4; i++) { const fr = this.pickFrame(x, e); if (!fr || this.facts(x, fr).length) continue; const h = this.imagine(x, fr); if (h && h.conf >= 0.5) { const p = this.hypo(h, '置きかえ'); if (p) { L.push({ w: 0.6 + 0.4 * h.conf, text: this.say('仮説', p), kind: '予想', from: h.from, p }); break; } } else if (!this.askedOf.has(x + '|' + fr)) L.push({ w: 0.75, q: { kind: '聞く', x, fr, k: x + '|' + fr } }); }
     }
-    for (const r of ['対', 'を', 'に', 'で', 'と']) { const w = get(e, r); if (!w || STATE.test(w)) continue; const m = this.mem.recall([[w, '主']], { ok: (q) => q !== e && get(q, '主') === w && this.now - (this.told.get(key(q)) || 0) > DAY, need: 0.97 }); if (m) L.push({ w: 0.62, text: this.say('伝える', m.e).replace(/。$/, 'ね。'), kind: '連想', from: [e, m.e], p: m.e }); else if (!this.cats(w).length && !this.lx.stem[w] && !this.askedOf.has(w + '|何:') && !this.known(w)) L.push({ w: 0.8, q: { kind: '聞く', x: w, fr: '何:', k: w + '|何:' } }); }
+    for (const r of ['対', 'を', 'に', 'で', 'と']) { const w = get(e, r); if (!w || STATE.test(w) || get(e, 'より')) continue; const m = this.mem.recall([[w, '主']], { ok: (q) => q !== e && get(q, '主') === w && this.now - (this.told.get(key(q)) || 0) > DAY, need: 0.97 }); if (m) L.push({ w: 0.62, text: this.say('伝える', m.e).replace(/。$/, 'ね。'), kind: '連想', from: [e, m.e], p: m.e }); else if (!this.cats(w).length && !this.lx.stem[w] && !this.askedOf.has(w + '|何:') && !this.known(w)) L.push({ w: 0.8, q: { kind: '聞く', x: w, fr: '何:', k: w + '|何:' } }); }
     for (const o of L) o.w += 0.06 * this.rng.normal(); L.sort((a, b) => b.w - a.w);
     for (const o of L) { const u = o.q ? this.question(o.q) : o; if (u && u.text) { if (o.q?.kind === 'なんで') e.asked = 1; return u; } }
     return { text: this.rng.pick(['覚えました。', 'そうなのですね。', 'なるほど。']), kind: '相づち', from: [], p: e };
@@ -342,7 +342,7 @@ export class Mind {
     const cz = prev?.ask?.cause; if (cz) { if (!yes) return { text: 'そうですか。わたしの予想は違いました。', kind: '驚き', from: [] }; const b = this.keep(this.fill({ f: cz.p.f.map((z) => [...z]), c: cz.p.c, neg: cz.p.neg, past: 1 })); this.mem.link(b, cz.e); return { text: this.reason(b, cz.e).replace(/。$/, 'ね。'), kind: '納得', from: [b, cz.e] }; }
     const p = prev?.ask?.yes || (prev?.kind === '予想' && prev.p); if (!p) return null;
     const e = this.mem.byKey.get(key(p)), fr = this.frame(p);
-    if (yes) { this.keep({ ...p, f: p.f, day: undefined }); this.stat.right += e?.src === 'hyp' ? 0 : 1; this.body.さみしさ *= 0.7; this.mood += 0.3 * (1 - this.mood); return { text: prev.ask?.yes ? '覚えました。' : 'よかった。当たりました。', kind: '予想が当たった', from: [], p }; }
+    if (yes) { this.keep({ ...p, f: p.f, day: get(p, '主') === 'あなた' ? dayOf(this.now) : undefined }); this.stat.right += e?.src === 'hyp' ? 0 : 1; this.body.さみしさ *= 0.7; this.mood += 0.3 * (1 - this.mood); return { text: prev.ask?.yes ? '覚えました。' : 'よかった。当たりました。', kind: '予想が当たった', from: [], p }; }
     if (e && e.src === 'hyp') this.mem.drop(e); this.stat.wrong++; this.inh[fr] = (this.inh[fr] ?? 0.5) * 0.75;
     if (!p.neg && !(s && s.clauses.length)) this.mem.store({ f: p.f, c: p.c, neg: 1 }, 'heard', this.now, { sal: 1 }); return { text: 'そうですか。わたしの予想は違いました。', kind: '驚き', from: [], p: { ...p, neg: 1 } };
   }
@@ -379,7 +379,7 @@ export class Mind {
     if (e) return { text: (!e.neg === !p.neg ? 'はい、' : 'いいえ、') + this.say('伝える', e), kind: '答え', from: [e], p: e };
     const op = this.anti.get(get(p, '述')); if (op) { const f2 = cu.map(([w, r]) => [r === '述' ? op : w, r]), o = this.mem.recall(f2, { ok: (q) => this.real(q), need: 0.97 })?.e; if (o) return { text: (!o.neg === !p.neg ? 'いいえ、' : 'はい、') + this.say('伝える', o), kind: '答え', from: [o], p: o }; }
     { const h = this.byRule(p); if (h) return this.hop1(h);
-      const z = rels({ ...p, rl: undefined })[0]; if (z && z[2] && this.rules.oneway(z[0])) { const o = this.rules.hop(z[2], [z[0], 1]).find((q) => q.y === z[1]), h2 = o ? { p: o.e, from: [o.e] } : this.rules.solve(z[0], z[2], z[1]); if (h2) return { text: 'いいえ、' + this.say(o ? '伝える' : '仮説', h2.p), kind: o ? '答え' : '予想', from: h2.from, p: h2.p, rule: h2.rule }; } }
+      const z = rels({ ...p, rl: undefined })[0]; if (z && z[2] && this.rules.oneway(z[0])) { const o = this.rules.hop(z[2], [z[0], 1]).find((q) => q.y === z[1]), h2 = o ? { p: o.e, from: [o.e] } : this.rules.solve(z[0], z[2], z[1]); if (h2) return { text: (o ? 'いいえ、' : 'たぶん違います。') + this.say(o ? '伝える' : '仮説', h2.p), kind: o ? '答え' : '予想', from: h2.from, p: h2.p, rule: h2.rule }; } }
     if (sbj === 'わたし' && lk) return this.opinion(lk);
     if (sbj && !STATE.test(sbj) && c0.c === 'V') { const f2 = [['わたし', '主'], [sbj, 'を'], [get(p, '述'), '述']], o = this.mem.recall(f2, { ok: (q) => this.real(q), need: 0.97 })?.e; if (o) return { text: 'はい、' + this.say('伝える', o), kind: '答え', from: [o], p: o }; }
     const x = get(p, '主'); if (x && isa(p)) { const k = this.cats(x); for (const q of k) { if (this.cats(q.c).some((z) => z.c === get(p, '述'))) return { text: 'はい、' + this.say('仮説', p), kind: '予想', from: [q.e], p }; } if (k.length) return { text: 'いいえ、' + this.say('伝える', k[0].e), kind: '答え', from: [k[0].e], p: k[0].e }; return dk(p); }
@@ -404,7 +404,8 @@ export class Mind {
   }
   // ---- 自分のことを言う（中身は、そのときの状態をそのまま読む） ----
   explain() {
-    const u = [...this.said].reverse().find((x) => x.me && x.from?.length), L = u ? u.from.map((i) => this.mem.id.get(i)).filter(Boolean) : []; if (!L.length) return { text: 'はっきりした理由はありません。なんとなく浮かびました。', kind: '理由', from: [] };
+    let u = [...this.said].reverse().find((x) => x.me && x.from?.length); if (u && u.from.length === 1) { const h = this.mem.id.get(u.from[0]); if (h && !this.real(h) && h.from) u = { from: h.from, rule: h.rule }; }   // 思いつきを答えたなら、その思いつきのもとへ
+    const L = u ? u.from.map((i) => this.mem.id.get(i)).filter(Boolean) : []; if (!L.length) return { text: 'はっきりした理由はありません。なんとなく浮かびました。', kind: '理由', from: [] };
     const hy = u.rule && this.rules.L.find((r) => r.k === u.rule), seen = new Set(), t = L.filter((e) => !seen.has(e.id) && seen.add(e.id)).slice(0, 3).map((e) => this.say(e.src === 'heard' ? '思い出す' : '伝える', e).replace(/^そういえば、/, '')); return { text: t.join('') + (hy ? `そこから考えました。この考え方は、これまで${hy.hit}回当たっています。` : 'そこから考えました。'), kind: '理由', from: L };
   }
   confess() {

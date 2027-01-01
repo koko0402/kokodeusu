@@ -20,7 +20,7 @@ const add = (e) => { const n = near(); $('log').append(e); while ($('log').child
 const note = (x) => add(el('p', 'note', x));
 const bubble = (v, me) => { const b = el('div', 'm ' + (me ? 'me' : 'ai')); b.append(el('p', '', v.text)); if (!me && v.self) b.append(el('small', '', '自分から ' + clock(v.t))); if (!me && v.from && v.from.length && !/^(答え|理由|内省)$/.test(v.kind)) { const d = el('details'); d.append(el('summary', '', '思いついたもと')); for (const x of v.from) d.append(el('p', '', x)); b.append(d); } add(b); };
 const awayNote = (a) => { note(`${span(a.ms)}ぶりです。そのあいだに${a.think}回考え${a.slept ? `、${a.slept}回眠り` : ''}ました。`); if (a.hyp.length) note('思いついたこと：' + a.hyp.slice(-3).join('')); };
-const LABEL = { 思い出す: '思い出しています', 見比べる: '見比べています', 先を思う: '先のことを思い描いています', 思いつく: '思いつきました' };
+const LABEL = { 思い出す: '思い出しています', 見比べる: '見比べています', 先を思う: '先のことを思い描いています', 思いつく: '思いつきました', 自分の型で考える: '自分で見つけた考え方を使いました', 考え方を見つける: '新しい考え方を見つけました' };
 function got(d) {
   if (d.type === 'ready') { $('log').textContent = ''; if (!d.said.length) note('生まれたばかりで、あなたのことはまだ何も知りません。話しかけると覚えていきます。'); for (const s of d.said.slice(-60)) bubble({ ...s, from: [] }, !s.me); if (d.away) awayNote(d.away); $('p0').scrollTop = 1e9; }
   else if (d.type === 'net') { net = d; place(); } else if (d.type === 'view') view(d);
@@ -54,7 +54,7 @@ let mem = null;
 function memory() {
   if (!mem) return; const L = (g, h, empty) => { const q = mem.list.filter((x) => x.guess === g), u = el('ul', 'l'); u.append(...q.slice(0, 80).map((x) => { const li = el('li'), a = el('div'); a.append(el('span', '', x.text), el('small', '', clock(x.t) + (g ? `　確かさ ${Math.round(x.conf * 100)}%` : ''))); const b = el('button', '', '忘れさせる'); b.setAttribute('aria-label', x.text + 'を忘れさせる'); b.onclick = () => send({ type: 'forget', id: x.id }); li.append(a, b); return li; })); return [el('h2', '', `${h}（${q.length}）`), q.length ? u : el('p', '', empty)]; };
   const B = [el('h2', '', 'なかまどうしで似る、と感じていること'), el('p', '', '見比べるたびに変わる手ごたえです。高いほど「なかまがそうなら、これもそうだろう」と考えます。'), ...mem.learned.slice(0, 12).map(([k, v]) => { const r = el('div', 'bar'), s = el('span'), i = el('i'); i.style.width = 100 * v + '%'; s.append(i); r.append(el('span', '', k), s, el('span', '', Math.round(v * 100) + '%')); return r; })];
-  $('mem').replaceChildren(...L(false, 'あなたから聞いたこと', 'まだありません。'), ...L(true, '自分で思いついたこと', 'まだありません。'), ...B, el('p', '', `このほかに、子ども時代の経験が${mem.child}個あります。`));
+  $('mem').replaceChildren(el('h2', '', '自分で見つけた考え方'), ...((mem.rules || []).length ? mem.rules.map((r) => { const d = el('div', 't'); d.append(el('p', '', r.text), el('small', '', `当たり ${r.hit}回　はずれ ${r.miss}回`)); return d; }) : [el('p', '', 'まだありません。同じ関係の例をいくつか教えると、見つけやすくなります。')]), ...L(false, 'あなたから聞いたこと', 'まだありません。'), ...L(true, '自分で思いついたこと', 'まだありません。'), ...B, el('p', '', `このほかに、子ども時代の経験が${mem.child}個あります。`));
 }
 // ---- 操作
 const tab = (k) => { for (let i = 0; i < 4; i++) { $('t' + i).setAttribute('aria-selected', i === k); $('p' + i).hidden = i !== k; } if (k === 1) thoughts(); if (k === 2) memory(); $('try').hidden = k > 0; if (k === 0) $('p0').scrollTop = 1e9; }; for (let i = 0; i < 4; i++) $('t' + i).onclick = () => tab(i);

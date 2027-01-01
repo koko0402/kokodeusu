@@ -4,12 +4,12 @@ export function host(post) {
   let m = null, data = null, born = null, last = 0, tThink = 0, tBeat = 0, tSave = 0, tView = 0, queue = [], spikes = 0;
   const line = (e) => m.say(m.real(e) ? '伝える' : '仮説', e);
   const thought = (T) => ({
-    t: m.now, kind: T.kind, text: T.cmp ? line(T.cmp.e) + line(T.cmp.other) : line(T.p), conf: T.conf, same: T.cmp?.same,
-    from: (T.cmp ? [] : T.from || []).slice(0, 4).map(line), ids: m.concepts(T.p),
+    t: m.now, kind: T.kind, text: T.rule ? m.rules.text(T.rule) : T.cmp ? line(T.cmp.e) + line(T.cmp.other) : line(T.p), conf: T.conf, same: T.cmp?.same,
+    from: (T.cmp || T.rule ? [] : T.from || []).slice(0, 4).map(line), ids: m.concepts(T.p),
   });
   const wire = () => { m.onThink = (T) => post({ type: 'think', v: thought(T) }); };
   const names = () => { const S = m.st, E = []; for (let a = 0; a < S.m; a++) { const r = []; for (let b = 0; b < S.m; b++) { const w = S.W[a * S.cap + b]; if (b !== a && w > 0.15) r.push([b, w]); } r.sort((x, y) => y[1] - x[1]); for (const [b, w] of r.slice(0, 4)) E.push([a, b, +w.toFixed(2)]); } post({ type: 'net', names: m.names, edges: E }); };
-  const mems = () => post({ type: 'mem', list: m.mem.eps.filter((e) => e.src !== 'child').sort((a, b) => b.t - a.t).slice(0, 300).map((e) => ({ id: e.id, text: line(e), t: e.t, guess: !m.real(e), conf: e.conf, n: e.n })), child: m.mem.eps.filter((e) => e.src === 'child').length, learned: Object.entries(m.inh).filter(([k]) => !/^(ある|いる):/.test(k)).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k.split(':')[0], +v.toFixed(2)]), stat: m.stat });
+  const mems = () => post({ type: 'mem', list: m.mem.eps.filter((e) => e.src !== 'child').sort((a, b) => b.t - a.t).slice(0, 300).map((e) => ({ id: e.id, text: line(e), t: e.t, guess: !m.real(e), conf: e.conf, n: e.n })), child: m.mem.eps.filter((e) => e.src === 'child').length, learned: Object.entries(m.inh).filter(([k]) => !/^(ある|いる):/.test(k)).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k.split(':')[0], +v.toFixed(2)]), stat: m.stat, rules: m.rules.L.filter((r) => m.rules.ok(r)).sort((a, b) => b.conf - a.conf).slice(0, 12).map((r) => ({ text: m.rules.text(r), hit: r.hit, miss: Object.values(r.t).filter((x) => x === 0).length })) });
   const say = (u) => post({ type: 'say', v: { t: m.now, text: u.text, kind: u.kind, self: !!u.self, from: (u.from || []).filter(Boolean).slice(0, 4).map(line) } });
   const save = () => post({ type: 'save', v: JSON.stringify(m.save()) });
   const start = (s, now) => {
