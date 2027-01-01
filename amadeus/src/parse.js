@@ -29,6 +29,7 @@ export class Lexicon {
     }
     this.verb('する', 'す'); this.verb('来る', 'く');
   }
+  addVerb(w) { if (!this.cls[w]) { this.verb(w, 'す'); this.made = (this.made || new Set()).add(w); } }
   put(s, o) {
     if (!this.surf.has(s)) this.surf.set(s, o);
     const k = s[0]; if (!this.first.has(k)) this.first.set(k, 0);
@@ -90,6 +91,7 @@ export function tokenize(s, lx) {
     if (prev && (prev.k === 'w' || prev.k === 'u' || prev.k === 'wh')) {
       const noun = prev.c === 'N' || prev.c === 'T';
       if (noun || (prev.k === 'w' && prev.c === 'V')) for (const p of PART) if (sub.startsWith(p)) go(i, i + p.length, noun ? 0.5 : 1.2, { k: 'p', s: p });
+      if (prev.k === 'w' && (prev.c === 'V' || prev.c === 'A') && !prev.te) for (const p of ['のが', 'のは', 'のを', 'のも', 'ことが', 'ことは', 'ことを']) if (sub.startsWith(p)) go(i, i + p.length, 0.5, { k: 'nom', s: p.at(-1) });
       for (const [p, o] of COP) if (sub.startsWith(p)) go(i, i + p.length, p === 'な' ? 0.9 : 0.5, { k: 'cop', s: p, ...o });
     }
     if (prev) for (const p of TAIL) if (sub.startsWith(p) && (prev.k === 'cop' || prev.k === 'tail' || (prev.k === 'w' && prev.c !== 'T') || p === 'か' || p === 'かな' || p === 'よね' || p === 'ね' || p === 'よ')) go(i, i + p.length, 0.55, { k: 'tail', s: p });
@@ -114,6 +116,7 @@ export function parse(text, lx, { person = true } = {}) {
     let q = /[？?]/.test(raw);
     raw = raw.replace(/[。！!？?\n\s「」『』…〜～]/g, '');
     if (!raw) continue;
+    const ab = raw.match(/^(.+?)のこと(を)?(覚えて|知って|わか|分か).*$/); if (ab && !/[はがを]/.test(ab[1])) { out.push({ clauses: [], q: true, why: false, raw, about: person && SELF[ab[1]] || ab[1] }); continue; }
     raw = raw.replace(/って言ってた|って知ってる$|知ってる$|(か|こと|の|のを)?覚えて(い)?(る|ますか|ます)?$/, (m) => { q = true; return /か/.test(m[0]) ? 'か' : ''; });
     let about = raw.match(/^(.+?)(について|のこと)(を)?(教えて|話して|どう思う|どう思いますか|教えてください).*$/) || raw.match(/^(.+?)(って)(何|なに|どう|どんな|誰)/);
     const sent = { clauses: [], q, why: false, raw };
@@ -141,8 +144,14 @@ export function parse(text, lx, { person = true } = {}) {
         if (t.k === 'wh') sent.q = true;
         if (t.k === 'w' || t.k === 'u' || t.k === 'wh') {
           if (t.c === 'T') { put(t.b, '時'); if (nx && nx.k === 'p') i++; continue; }
+          const noun = nx && nx.c === 'N' && (nx.k === 'u' || nx.k === 'w') && !(lx.na && lx.na.has(nx.b));
+          if (t.c === 'V' && !t.te && !t.cond && !/ます|ました|ません|です/.test(t.s) && (nx && nx.k === 'nom' || noun)) {   // 「絵を描くのが好き」「昨日見た映画」：節をまるごと1つの名詞として聞く
+            const top = cur.f.filter((x) => x[1] === '時' || x[1] === '主' && !cur.ga), inn = cur.f.filter((x) => !top.includes(x)); cur.f = top; cur.ga = 0;
+            const w = inn.map(([a, r]) => a + (r === '主' ? 'が' : r === '対' ? 'が' : r)).join('') + (noun ? t.s + nx.b : t.b + 'こと');
+            if (noun) { nx.b = w; nx.k = 'u'; nx.rel = 1; } else { i++; if (nx.s === 'を') put(w, 'を'); else put(w, has('主') && nx.s !== 'は' ? '対' : '主'); } continue;
+          }
           if (t.c === 'V' || t.c === 'A') {
-            if (t.c === 'A' && nx && (nx.k === 'u' || nx.k === 'w' && nx.c === 'N')) { nx.b = t.s + nx.b; nx.c = 'N'; nx.k = 'u'; continue; }   // 「赤い花」は1つの語として聞く
+            if (t.c === 'A' && nx && (nx.k === 'u' || nx.k === 'w' && nx.c === 'N')) { nx.b = t.s + nx.b; nx.c = 'N'; nx.k = 'u'; nx.mod = 1; continue; }   // 「赤い花」は1つの語として聞く
             if (has('述') && !pend) close('て');
             pred(t);
             if (t.te) { if (nx) close('て'); } else if (t.cond) close('たら');
@@ -155,16 +164,19 @@ export function parse(text, lx, { person = true } = {}) {
             if (p === 'の') { pend = w + 'の'; continue; }
             if (p === 'について') { sent.about = w; sent.q = true; continue; }
             if (p === 'とは' || p === 'って') { put(w, '主'); continue; }
+            if (p === 'が') cur.ga = 1;
             if (p === 'は' || p === 'が' || p === 'も') put(w, has('主') && p !== 'は' ? '対' : '主');
             else if (p === 'や') put(w, 'と');
             else put(w, { へ: 'に', には: 'に', では: 'で', まで: 'に' }[p] || p);
             continue;
           }
+          if (nx && nx.k === 'w' && nx.b === 'する' && t.k !== 'wh') { nx.b = w + 'する'; lx.addVerb(nx.b); continue; }   // 知らない語＋する → 新しい動詞
           const a = nx && (nx.k === 'u' || nx.k === 'w' || nx.k === 'wh') && nx.c === 'N' && !(lx.na && lx.na.has(nx.b));
           if (a) { nx.b = w + nx.b; nx.c = 'N'; continue; }                // 複合語
           const bare = nx && (nx.k === 'w' && (nx.c === 'V' || nx.c === 'A') || nx.k === 'w' && lx.na && lx.na.has(nx.b));
           if (bare) { put(w, nx.c === 'V' && !has('を') && !/^(いる|ある|なる|降る|すく|鳴る|咲く|渇く|痛む|終わる|始まる|晴れる)$/.test(nx.b) ? 'を' : has('主') ? '対' : '主'); continue; }   // 助詞なし
-          put(w, '述'); cur.c = 'N';
+          if (has('述')) close('て');
+          put(w, '述'); cur.c = 'N'; if (t.mod) cur.mod = 1;
           continue;
         }
         if (t.k === 'cop') { for (const k of ['past', 'neg']) if (t[k]) cur[k] = 1; continue; }
@@ -173,7 +185,7 @@ export function parse(text, lx, { person = true } = {}) {
         if (t.k === 'tail') {
           if (t.s === 'から' || t.s === 'ので') close('から'); else if (t.s === 'と') close('と');
           else if (t.s === 'けど' || t.s === 'のに' || t.s === 'けれど' || t.s === 'し') close('けど');
-          else if (/^(か|かな|かなあ)$/.test(t.s)) sent.q = true;
+          else if (/^(か|かな|かなあ)$/.test(t.s) && i >= toks.length - 2) sent.q = true;
           else if (t.s === 'の' && i === toks.length - 1 && q) sent.q = true;
         }
       }
@@ -182,7 +194,7 @@ export function parse(text, lx, { person = true } = {}) {
     for (let i = sent.clauses.length - 2; i >= 0; i--) {                   // 「負けて悔しかった」：時は後ろの節にそろう
       const a = sent.clauses[i], b = sent.clauses[i + 1]; if (b.rel === 'て' && b.past) a.past = 1;
     }
-    const t0 = sent.clauses[0]?.f.find((x) => x[1] === '時'); if (t0) for (const c of sent.clauses.slice(1)) if (['て', 'から'].includes(c.rel) && !c.f.some((x) => x[1] === '時') && (t0[0] !== '明日' || c.past)) c.f.push([...t0]);
+    const t0 = sent.clauses[0]?.f.find((x) => x[1] === '時'); if (t0) for (const c of sent.clauses.slice(1)) if (['て', 'から'].includes(c.rel) && !c.f.some((x) => x[1] === '時') && (c.past || t0[0] === '今日')) c.f.push([...t0]);
     for (const c of sent.clauses) {
       const g = (r) => c.f.find((x) => x[1] === r);
       const pr = g('述');

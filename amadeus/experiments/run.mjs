@@ -56,7 +56,13 @@ const E = {
   },
 };
 const G = new Map(); function grown(seed) { if (!G.has(seed)) { const m = new Mind(data, { seed, now: NOW }); m.grow(2); G.set(seed, JSON.stringify(m.save())); } return Mind.load(data, JSON.parse(G.get(seed))); }
-const R = []; for (const s of seeds) { const t = performance.now(), r = E[T](s); R.push({ 個体: s, ...r }); if (+n <= 3) console.log(JSON.stringify(r), Math.round(performance.now() - t) + 'ms'); }
+if (process.env.ONE) { console.log(JSON.stringify({ 個体: +s0, ...E[T](+s0) })); process.exit(0); }
+const R = [];
+if (+n > 3) {                                            // 個体ごとに別のプロセスで並列に計算する
+  const { execFile } = await import('child_process'), q = [...seeds], me = new URL(import.meta.url).pathname;
+  const go = async () => { while (q.length) { const s = q.shift(); R.push(JSON.parse(await new Promise((ok, ng) => execFile(process.execPath, [me, T, s], { env: { ...process.env, ONE: 1 }, maxBuffer: 1e8 }, (e, o) => e ? ng(e) : ok(o))))); } };
+  await Promise.all(Array.from({ length: +(process.env.JOBS || 3) }, go)); R.sort((a, b) => a.個体 - b.個体);
+} else for (const s of seeds) { const t = performance.now(), r = E[T](s); R.push({ 個体: s, ...r }); if (+n <= 3) console.log(JSON.stringify(r), Math.round(performance.now() - t) + 'ms'); }
 const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'number' ? [[p + k, v]] : v && typeof v === 'object' && !Array.isArray(v) ? flat(v, p + k + '.') : Array.isArray(v) && typeof v[0] === 'number' ? [[p + k + '.最終日', v.at(-1)]] : []);
 const col = {}; for (const r of R) for (const [k, v] of flat(r)) (col[k] ||= []).push(v); const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
 const sum = Object.fromEntries(Object.entries(col).filter(([k]) => k !== '個体').map(([k, v]) => [k, { 平均: +mean(v).toFixed(3), 中央値: +med(v).toFixed(3), 最小: +Math.min(...v).toFixed(3), 最大: +Math.max(...v).toFixed(3) }]));
