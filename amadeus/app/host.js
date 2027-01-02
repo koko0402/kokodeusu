@@ -4,7 +4,7 @@ export function host(post) {
   let m = null, data = null, born = null, last = 0, tThink = 0, tBeat = 0, tSave = 0, tView = 0, queue = [], spikes = 0;
   const line = (e) => m.say(m.real(e) ? '伝える' : '仮説', e);
   const thought = (T) => ({
-    t: m.now, kind: T.kind, text: T.rule ? m.rules.text(T.rule) : T.cmp ? line(T.cmp.e) + line(T.cmp.other) : line(T.p), conf: T.conf, same: T.cmp?.same,
+    t: m.now, kind: T.kind, text: T.dream ? m.seek.text(T.dream) : T.rule ? m.rules.text(T.rule) : T.cmp ? line(T.cmp.e) + line(T.cmp.other) : line(T.p), conf: T.conf, same: T.cmp?.same,
     from: (T.cmp || T.rule ? [] : T.from || []).slice(0, 4).map(line), ids: m.concepts(T.p),
   });
   const wire = () => { m.onThink = (T) => post({ type: 'think', v: thought(T) }); };

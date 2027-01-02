@@ -30,3 +30,7 @@ test('教わった新しい関係から、考え方を自分で見つけて使�
 test('見つけた考え方は、保存して読み直しても残る', () => { const m = mk(); teach4(m); steps(m, 200); const k = Mind.load(data, JSON.parse(JSON.stringify(m.save())), { flow: false }), on = (x) => x.rules.L.filter((r) => x.rules.ok(r)).map((r) => r.k).sort(); assert.ok(on(m).length > 0); assert.deepEqual(on(k), on(m)); });
 test('考え方がさがせないと、同じ質問に知らないと答える', () => { const m = mk(); m.rules.on = false; m.rules.L = []; teach4(m); steps(m, 50); assert.match(talk(m, 'ユズのソラノは誰？'), /知りません/); });
 test('くらべる文：逆向きには、はいと言わない', () => { const m = mk(); assert.match(talk(m, '象はねずみより大きいよ', 'ねずみは象より大きい？'), /^(いいえ|たぶん違います|わかりません)/); });
+test('行きづまると、もしもを考え、聞きたいことができる', () => { const m = mk(); steps(m, 500); const d = m.seek.stat.dream; steps(m, 100); assert.ok(m.seek.dry > 0.5); assert.ok(m.seek.stat.dream - d >= 10); assert.ok(m.ask.some((q) => q.v > 0)); });
+test('想像したことを、事実として答えない', () => { const m = mk(); steps(m, 400); assert.ok(!m.mem.eps.some((e) => e.by === '想像')); assert.match(talk(m, '兄は傘を忘れた？'), /知りません|わかりません/); });
+test('「それぞれ違う」と教わると、なかまで似るとは考えなくなる', () => { const m = mk(); m.seek.varies('走る:'); const v = m.inh['走る:']; m.last = { ask: { yes: { f: [['動物', '主'], ['走る', '述']], c: 'V' }, fr: '走る:' } }; m.lastSaid = m.now; assert.match(talk(m, 'それぞれ違うよ'), /それぞれ違うのですね/); assert.ok(m.inh['走る:'] < v); });
+test('もしもの文：活用が崩れない', () => { const m = mk(); assert.equal(m.seek.text({ a: { f: [['先生', '主'], ['夜', 'に'], ['眠る', '述']], c: 'V', neg: 1 }, p: { f: [['朝', '主'], ['眠い', '述']], c: 'A' } }), 'もし、先生が夜に眠らなかったら、朝は眠いかもしれません。'); });

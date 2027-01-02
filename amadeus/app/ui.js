@@ -20,7 +20,7 @@ const add = (e) => { const n = near(); $('log').append(e); while ($('log').child
 const note = (x) => add(el('p', 'note', x));
 const bubble = (v, me) => { const b = el('div', 'm ' + (me ? 'me' : 'ai')); b.append(el('p', '', v.text)); if (!me && v.self) b.append(el('small', '', '自分から ' + clock(v.t))); if (!me && v.from && v.from.length && !/^(答え|理由|内省)$/.test(v.kind)) { const d = el('details'); d.append(el('summary', '', '思いついたもと')); for (const x of v.from) d.append(el('p', '', x)); b.append(d); } add(b); };
 const awayNote = (a) => { note(`${span(a.ms)}ぶりです。そのあいだに${a.think}回考え${a.slept ? `、${a.slept}回眠り` : ''}ました。`); if (a.hyp.length) note('思いついたこと：' + a.hyp.slice(-3).join('')); };
-const LABEL = { 思い出す: '思い出しています', 見比べる: '見比べています', 先を思う: '先のことを思い描いています', 思いつく: '思いつきました', 自分の型で考える: '自分で見つけた考え方を使いました', 考え方を見つける: '新しい考え方を見つけました' };
+const LABEL = { 思い出す: '思い出しています', 見比べる: '見比べています', 先を思う: '先のことを思い描いています', 思いつく: '思いつきました', 自分の型で考える: '自分で見つけた考え方を使いました', 考え方を見つける: '新しい考え方を見つけました', もしもを考える: 'もしもを考えています' };
 function got(d) {
   if (d.type === 'ready') { $('log').textContent = ''; if (!d.said.length) note('生まれたばかりで、あなたのことはまだ何も知りません。話しかけると覚えていきます。'); for (const s of d.said.slice(-60)) bubble({ ...s, from: [] }, !s.me); if (d.away) awayNote(d.away); $('p0').scrollTop = 1e9; }
   else if (d.type === 'net') { net = d; place(); } else if (d.type === 'view') view(d);
