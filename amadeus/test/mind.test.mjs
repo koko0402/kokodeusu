@@ -1,8 +1,8 @@
 // node --test test/
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Mind, get } from '../src/mind.js'; import { data } from '../src/node.js'; import { Lexicon, parse } from '../src/parse.js';
-const T = Date.parse('2027-01-04T10:00:00+09:00'), DAY = 86400000, born = JSON.stringify(new Mind(data, { seed: 3, now: T, flow: false }).save());
-const mk = () => Mind.load(data, JSON.parse(born), { flow: false });
+const T = Date.parse('2027-01-04T10:00:00+09:00'), DAY = 86400000, first = new Mind(data, { seed: 3, now: T, flow: false }), born = JSON.stringify(first.save());
+const mk = () => Mind.load(data, JSON.parse(born), { flow: false, gram: first.gram });   // 文の形の学習は1回だけ
 const talk = (m, ...L) => { let u; for (const s of L) { m.now += 20000; u = m.hear(s); } return u.map((x) => x.text).join(''); };
 const lx = new Lexicon(data.lexicon), P = (s) => parse(s, lx)[0].clauses.map((c) => c.f.map((x) => x.join('/')).join(' '));
 test('耳：語と役に分ける', () => {
