@@ -65,6 +65,7 @@ export class Mind {
   frame(p) { return get(p, '述') + ':' + p.f.map((x) => x[1]).filter((r) => r !== '主' && r !== '述').sort().join(','); }
   rest(p) { return p.f.filter((x) => x[1] !== '主' && x[1] !== '述').map((x) => x.join('/')).sort().join('|') + (p.neg ? '否' : ''); }
   real(e) { return e.src !== 'hyp'; }
+  isa(e) { return isa(e); }
   // 手がかりに合う出来事を、思い出しては疲れさせて、次々に思い出す
   all(cue, ok, max = 6, need = 0.97) { const o = [], skip = new Set(); while (o.length < max) { const r = this.mem.recall(cue, { ok: (e) => !skip.has(e) && ok(e), need, ms: 24 }); if (!r) break; skip.add(r.e); o.push(r.e); } return o; }
   cats(x) { return this.all([[x, '主']], (e) => isa(e) && this.real(e) && get(e, '主') === x, 3).map((e) => ({ c: get(e, '述'), e })); }

@@ -95,9 +95,9 @@ Object.assign(E, {
   },
   C3(seed, p = 0.25) {
     const run = (mode) => { const W = new World(seed), r = new Rng(seed + 61), m = blank(seed); W.seen = W.ents.flatMap((e) => V.map(([v, ro]) => ({ e, v, ro }))).filter(() => r.next() < p); teach(m, W); m.seek.on = mode !== '前の版'; const cnt = () => m.mem.eps.filter((e) => e.src === 'hyp' && W.check(e)?.ok).length, go = (n) => { for (let i = 0; i < n; i++) { m.tick(2600, 0); m.think(); } };
-      go(500); const a = cnt(); let asked = 0; for (let t = 0; t < 60 && asked < 8; t++) { go(5); m.ask = m.ask.filter((q) => q.fr && !q.fr.startsWith('何') && q.kind === '聞く'); if (!m.ask.length || t < 5) continue; m.seek.refresh(); if (!m.ask.length) continue; const q = m.ask.splice(mode === 'でたらめに聞く' ? r.int(m.ask.length) : 0, 1)[0], v = q.fr.split(':')[0], ro = q.fr.split(':')[1]; m.question(q); const e = W.ents.find((z) => z.n === q.x); asked++; if (e) m.keep(W.fact({ e, v, ro })); else if (!W.shared.has(v)) m.seek.varies(q.fr); else m.keep({ ...W.fact({ e: { ...W.ents.find((z) => z.k === q.x), n: q.x }, v, ro }) }); }
-      go(200); return { 増えた正しい思いつき: cnt() - a, 質問数: asked }; };
-    return { 見込みで選ぶ: run('見込み'), でたらめに聞く: run('でたらめに聞く') };
+      go(500); const a = cnt(), Q = []; let asked = 0; for (let t = 0; t < 60 && asked < 8; t++) { go(5); m.ask = m.ask.filter((q) => q.fr && !q.fr.startsWith('何') && q.kind === '聞く'); if (!m.ask.length || t < 5) continue; m.seek.refresh(); if (!m.ask.length) continue; const K = m.ask.filter((z) => KINDS.includes(z.x)), q = m.ask.splice(mode === 'でたらめに聞く' ? r.int(m.ask.length) : mode === '仲間からでたらめ' && K.length ? m.ask.indexOf(r.pick(K)) : 0, 1)[0], v = q.fr.split(':')[0], ro = q.fr.split(':')[1]; m.question(q); const e = W.ents.find((z) => z.n === q.x); asked++; Q.push(`${e ? '個' : '仲間'}${W.shared.has(v) ? '似' : '別'}`); if (e) m.keep(W.fact({ e, v, ro })); else if (!W.shared.has(v)) m.seek.varies(q.fr); else m.keep({ ...W.fact({ e: { ...W.ents.find((z) => z.k === q.x), n: q.x }, v, ro }) }); }
+      go(200); const H = m.mem.eps.filter((e) => e.src === 'hyp').map((e) => W.check(e)).filter(Boolean); return { 増えた正しい思いつき: cnt() - a, 質問数: asked, 正しさ: H.filter((h) => h.ok).length / (H.length || 1), 問い: Q }; };
+    return { 見込みで選ぶ: run('見込み'), でたらめに聞く: run('でたらめに聞く'), 仲間からでたらめ: run('仲間からでたらめ') };
   },
   C3b(seed) { return E.C3(seed, 0.1); },
 });

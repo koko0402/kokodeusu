@@ -6,7 +6,7 @@ const g = (p, r) => p.f.find((x) => x[1] === r)?.[0];
 const STATE = /^(わたし|あなた)$/;
 const side = (p) => p.f.filter((x) => x[1] !== '主').map((x) => x.join('/')).sort().join('|') + (p.neg ? '否' : '');
 export class Seek {
-  constructor(mind) { this.m = mind; this.dry = 0; this.seen = new Map(); this.on = true; this.pick = true; this.kin = true; this.stat = { dream: 0, gap: 0 }; }
+  constructor(mind) { this.m = mind; this.dry = 0; this.seen = new Map(); this.on = true; this.pick = true; this.kin = true; this.stat = { dream: 0, gap: 0 }; this.vary = {}; }
   // 新しいことを思いつかない考えが続くほど 1 に近づく
   feel(fresh) { this.dry += 0.08 * ((fresh ? 0 : 1) - this.dry); }
   same(x, y) { if (x === y) return true; const a = this.m.cats(x).map((z) => z.c); return a.length > 0 && this.m.cats(y).some((z) => a.includes(z.c)); }
@@ -42,19 +42,54 @@ export class Seek {
     return { k, a: p, p: s, conf, from: [...new Set(from)].slice(0, 6), steps, x };
   }
   text(d) { const x = g(d.a, '主'), q = this.m, a = q.render(d.a.f, ['もし', d.a.c, ...(d.a.neg ? ['否'] : [])]).replace(/。$/, '、'), b = { ...d.p, f: d.p.f.filter((z) => !(z[1] === '主' && z[0] === x)) }; return a + q.say('仮説', b.f.length ? b : d.p); }
-  // 分かったら、いくつ新しく思いつけそうか
-  value(x, fr) { const q = this.m, M = q.members(x, ''), inh = q.inh[fr] ?? 0.5; let n = 0; for (const m of M) if (!q.facts(m.x, fr).length) { const h = q.imagine(m.x, fr); if (!h || h.conf < 0.5) n++; } return M.length ? n * inh * (M.some((m) => q.members(m.x, '').length) ? 0.6 : 1) : 0; }   // なかまの中にまた別のなかまがいる広いくくりは、割り引く
-  weigh(v) { return 0.6 + 0.6 * Math.tanh(v / 2); }
+  // いま知っていることを1回だけ見渡して、なかまの顔ぶれと、誰のどの性質を知っているかを並べる
+  survey() {
+    const q = this.m, kinds = new Map(), has = new Map(); for (const e of q.mem.eps) {
+      const x = g(e, '主'); if (!x || !q.real(e) || e.day !== undefined || STATE.test(x) || x.includes('の')) continue;
+      if (q.isa(e)) { const c = g(e, '述'); if (!kinds.has(c)) kinds.set(c, new Set()); kinds.get(c).add(x); continue; }
+      const fr = q.frame(e); if (!has.has(fr)) has.set(fr, new Map()); const M = has.get(fr); if (!M.has(x)) M.set(x, new Set()); M.get(x).add(q.rest(e));
+    }
+    return { kinds, has, sh: new Map(), un: new Map(), im: new Map() };
+  }
+  // 同じ見渡しの中では、同じことを2度推論しない
+  sure(x, fr, s) { const k = x + '|' + fr; if (!s.im.has(k)) s.im.set(k, (this.m.imagine(x, fr)?.conf ?? 0) >= 0.5); return s.im.get(k); }
+  // ふだんの考えの中では、見渡しを少しのあいだ使い回す（聞く直前には必ず見渡し直す）
+  glance() { const q = this.m, k = q.mem.eps.filter((e) => q.real(e)).length; if (!this.view || this.viewK !== k || ++this.viewN > 30) { this.view = this.survey(); this.viewK = k; this.viewN = 0; } return this.view; }
+  // その性質が、なかまなら同じになる見込み。知っている例を全部見比べ、偶然そろう割合と比べて決める
+  shared(fr, s) {
+    if (s.sh.has(fr)) return s.sh.get(fr); const H = s.has.get(fr) || new Map(), all = [...H.values()].map((v) => [...v][0]), n = new Map(); for (const v of all) n.set(v, (n.get(v) || 0) + 1);
+    const luck = Math.min(0.8, Math.max(0.1, [...n.values()].reduce((a, k) => a + k * (k - 1), 0) / (all.length * (all.length - 1) || 1))); let L = 0;
+    for (const [c, M] of s.kinds) { if (H.has(c)) L += 1; const V = [...M].filter((x) => H.has(x)).map((x) => H.get(x)); for (let i = 1; i < V.length; i++) L += [...V[i]].some((v) => V[0].has(v)) ? Math.log(0.9 / luck) : Math.log(0.1 / (1 - luck)); }
+    L -= 1.4 * (this.vary[fr] || 0); const p = 1 / (1 + Math.exp(-Math.max(-5, Math.min(5, L)))); s.sh.set(fr, p); return p;
+  }
+  // 「なかまで似る性質だ」と分かるだけで、ほかのなかまについても思いつけるようになる数
+  unlock(fr, s) {
+    if (s.un.has(fr)) return s.un.get(fr); const q = this.m, H = s.has.get(fr) || new Map(), old = q.inh[fr] ?? 0.5, up = old + 0.25 * (1 - old), by = new Map(); let sum = 0;
+    for (const [c, M] of s.kinds) { if (![...M].some((x) => H.has(x))) continue; let k = 0; for (const x of M) { if (H.has(x) || this.sure(x, fr, s)) continue; q.inh[fr] = up; const b = q.imagine(x, fr); q.inh[fr] = old; if (b && b.conf >= 0.5) k++; } by.set(c, k); sum += k; }
+    if (q.inh[fr] === old && !(fr in q.inh)) delete q.inh[fr]; const r = { by, sum }; s.un.set(fr, r); return r;
+  }
+  // その性質が、そのなかまにも当てはまりそうか。なかまの誰かにあれば 1、なければ、となりのなかまのうち持っている割合
+  fits(c, fr, s) {
+    const H = s.has.get(fr) || new Map(), M = s.kinds.get(c) || new Set(), any = (k) => H.has(k) || [...(s.kinds.get(k) || [])].some((x) => H.has(x)); if ([...M].some((x) => H.has(x))) return 1;
+    const ups = this.m.cats(c).map((z) => z.c), near = [...s.kinds.keys()].filter((k) => k !== c && !ups.includes(k) && !M.has(k) && (!ups.length || ups.some((u) => s.kinds.get(u)?.has(k)))), r = near.filter(any).length / (near.length + 1); return r >= 0.5 ? r : 0;
+  }
+  // 分かったら、いくつ新しく思いつけそうか：似る見込み ×（直接埋まる数 ＋ ほかのなかまで埋まる数）
+  value(x, fr, s = this.survey()) {
+    const q = this.m, H = s.has.get(fr) || new Map(), p = this.shared(fr, s), blank = (M, no) => [...M].filter((m) => m !== no && !H.has(m) && !this.sure(m, fr, s)).length, M = s.kinds.get(x);
+    if (M) { const broad = [...M].some((m) => s.kinds.has(m)), u = this.unlock(fr, s); return this.fits(x, fr, s) * p * (blank(M) * (broad ? 0.6 * [...M].filter((m) => H.has(m)).length / M.size : 1) + (broad ? 0 : 0.7 * (u.sum - (u.by.get(x) || 0)))); }
+    // 1人について聞く：なかまに例がなければ、その答えが最初の例になる
+    let n = 0; for (const { c } of q.cats(x)) { const K = s.kinds.get(c); if (!K) continue; const ex = [...K].filter((m) => H.has(m)).length, i = q.inh[fr] ?? 0.5; if (i * (ex ? 1.25 : 0.85) >= 0.5) n = Math.max(n, this.fits(c, fr, s) * blank(K, x)); } return 0.3 + 0.9 * p * n;
+  }
+  weigh(v) { return 0.6 + 0.6 * Math.tanh(v / 4); }
   // 聞く直前に、見込みを今の知識で数え直す（前の答えで、もう分かるようになったことは聞かない）
-  refresh() { const q = this.m; for (const o of q.ask) if (o.kind === '聞く' && o.fr !== '何:') { if (o.own === undefined) o.own = !q.members(o.x, '').length; const h = q.imagine(o.x, o.fr); o.v = h && h.conf >= 0.5 ? 0 : (o.own ? 0.5 : this.value(o.x, o.fr)) * (o.far ?? 1); o.w = this.weigh(o.v); } q.ask = q.ask.filter((o) => o.v !== 0); q.ask.sort((a, b) => b.w - a.w); }
+  refresh() { const q = this.m, L = q.ask.filter((o) => o.kind === '聞く' && o.fr !== '何:'); if (!L.length) { q.ask.sort((a, b) => b.w - a.w); return; } const s = this.survey(); for (const o of L) { const h = q.imagine(o.x, o.fr); o.v = h && h.conf >= 0.5 ? 0 : this.value(o.x, o.fr, s); o.w = this.weigh(o.v); } q.ask = q.ask.filter((o) => !(o.v < 0.3)); q.ask.sort((a, b) => b.w - a.w || (b.v ?? 0) - (a.v ?? 0)); }
   // 「それぞれ違う」と教わったら、その性質はなかまで似ないと覚える
-  varies(fr) { this.m.inh[fr] = (this.m.inh[fr] ?? 0.5) * 0.6; }
+  varies(fr) { this.m.inh[fr] = (this.m.inh[fr] ?? 0.5) * 0.6; this.vary[fr] = (this.vary[fr] || 0) + 1; }
   gap(e) {
-    const q = this.m, x = e && g(e, '主'); if (!x || STATE.test(x) || x.includes('の')) return null; const C = q.cats(x); if (!C.length) return null; const c = q.rng.pick(C).c, M = q.members(c, '');
-    const F = new Map(); const see = (z, k = 1) => { for (const f of q.facts(z)) if (f.c !== 'N' || f.f.length > 2) F.set(q.frame(f), Math.max(k, F.get(q.frame(f)) || 0)); }; for (const m of q.rng.shuffle([...M]).slice(0, 5)) see(m.x); for (const { c: up } of q.cats(c)) { see(up); for (const s of q.members(up, c).slice(0, 4)) see(s.x, 0.4); }   // となりのなかまの性質は、当てはまるかどうか怪しいので割り引く
-    const fr = q.rng.pick([...F.keys()].filter((f) => !/^(ある|いる):/.test(f) && f.split(',').length === 1 && !f.endsWith(':より'))); if (!fr) return null;
-    const own = q.mine(x) && q.rng.next() < 0.5, t = own ? x : c; if (q.askedOf.has(t + '|' + fr) || q.facts(t, fr).length) return null; const h = q.imagine(t, fr); if (h && h.conf >= 0.5) return null;
-    const k = F.get(fr), v = (own ? 0.5 : this.value(c, fr)) * k; return v > 0 ? { x: t, fr, v, own, k } : null;
+    const q = this.m, x = e && g(e, '主'); if (!x || STATE.test(x) || x.includes('の')) return null; const C = q.cats(x); if (!C.length) return null; const c = q.rng.pick(C).c, s = this.glance();
+    const F = [...s.has.keys()].filter((f) => !/^(ある|いる):/.test(f) && f !== '何:' && f.split(',').length === 1 && !f.endsWith(':より') && this.fits(c, f, s) > 0); if (!F.length) return null; const fr = q.rng.pick(F);
+    const t = q.mine(x) && q.rng.next() < 0.5 ? x : c; if (q.askedOf.has(t + '|' + fr) || q.facts(t, fr).length) return null; if (this.sure(t, fr, s)) return null;
+    const v = this.value(t, fr, s); return v >= 0.3 ? { x: t, fr, v } : null;
   }
   // 聞いたことを、なかまへ広げて考える：「ラピは石を飲む」なら、ラピのなかまで、まだ知らないのは誰か
   spread(e) {
@@ -66,7 +101,7 @@ export class Seek {
   // 1回の考えの中で、行きづまりの度合いに応じて働く
   step(e, T) {
     if (!this.on) return; const q = this.m;
-    if (q.rng.next() < 0.5 * this.dry) { const z = this.gap(e); if (z) { const k = z.x + '|' + z.fr, w = this.weigh(z.v); if (!q.ask.some((o) => o.k === k)) { q.ask.push({ kind: '聞く', k, x: z.x, fr: z.fr, w, v: z.v, own: z.own, far: z.k, t: q.now }); this.stat.gap++; q.ask.sort((a, b) => b.w - a.w); q.ask.length = Math.min(q.ask.length, 30); } } }
+    if (q.rng.next() < 0.5 * this.dry) { const z = this.gap(e); if (z) { const k = z.x + '|' + z.fr, w = this.weigh(z.v); if (!q.ask.some((o) => o.k === k)) { q.ask.push({ kind: '聞く', k, x: z.x, fr: z.fr, w, v: z.v, t: q.now }); this.stat.gap++; q.ask.sort((a, b) => b.w - a.w); q.ask.length = Math.min(q.ask.length, 30); } } }
     if (T.kind !== '思い出す' || q.rng.next() > 0.8 * this.dry) return;
     const d = this.dream(e); if (!d) return; T.kind = 'もしもを考える'; T.dream = d; T.p = d.p; T.from = d.from; T.conf = d.conf;
     // 口に出したくなるのは、聞いた話に出てきた相手や出来事につながる想像だけ。1つ話したら、しばらくは黙って想像する
@@ -75,6 +110,6 @@ export class Seek {
     // 起きるかどうか自信のない想像は、確かめたくなる（答えは新しい材料になる）
     if (d.x && !STATE.test(d.x) && g(d.p, '主') === d.x && d.conf < 0.9 && d.p.c === 'V' && !d.p.neg && !this.person(d.x)) { const k = '確|' + d.x + side(d.p), p = { f: d.p.f, c: d.p.c, neg: d.p.neg }; if (!q.askedOf.has(k) && !q.ask.some((o) => o.k === k) && !q.facts(d.x, q.frame(p)).length) q.ask.push({ kind: 'ほんと', k, x: d.x, p2: p, w: 0.42 + (mine ? 0.15 : 0), t: q.now }); }
   }
-  save() { return { dry: +this.dry.toFixed(3), seen: [...this.seen.keys()].slice(-400), stat: this.stat }; }
-  load(s) { if (!s) return; this.dry = s.dry; this.seen = new Map(s.seen.map((k) => [k, 1])); this.stat = s.stat; }
+  save() { return { dry: +this.dry.toFixed(3), seen: [...this.seen.keys()].slice(-400), stat: this.stat, vary: this.vary }; }
+  load(s) { if (!s) return; this.dry = s.dry; this.seen = new Map(s.seen.map((k) => [k, 1])); this.stat = s.stat; this.vary = s.vary || {}; }
 }
