@@ -285,6 +285,7 @@ export class Mind {
     if (s.q && s.clauses.length) return this.answer(s);
     const ask = prev?.ask;
     if (ask?.fr && /^(それぞれ|いろいろ|色々|さまざま|様々|ばらばら|バラバラ|種類による|ものによる|人による|場合による|違うのもい)/.test(bare)) { this.seek.varies(ask.fr); return { text: 'それぞれ違うのですね。', kind: '納得', from: [] }; }
+    if (/^(それぞれ|いろいろ|人による|場合による)(違う|ちがう|だ|です|ある)?(よ|ね|かな)*$/.test(bare)) return { text: 'そうですか。', kind: '相づち', from: [] };
     if (ask && ask.role && s.clauses.length === 1 && !s.no) {                    // 聞いたことへの、短い答え（「犬だよ」）
       const c = s.clauses[0], w = c.f.length === 1 ? c.f[0][0] : null;
       if (/^(わからない|知らない)/.test(bare) || w === '分かる' || w === '知る' || w === 'わかる') return { text: 'そうですか。', kind: '相づち', from: [] };
